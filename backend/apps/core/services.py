@@ -1,0 +1,107 @@
+"""Generic soft delete / restore operations used by every module."""
+
+from django.db import IntegrityError, models, transaction
+from django.utils import timezone
+from django.utils.translation import gettext as _
+
+from .context import get_current_user
+from .exceptions import ConflictError, ProtectedError
+from .models import ALIVE, SoftDeleteModel
+
+
+def _active_dependents(instance: SoftDeleteModel) -> list[dict]:
+    """Reverse relations that still point at ``instance`` from alive rows.
+
+    Hidden relations (``related_name="+"``, e.g. created_by, history tables)
+    are bookkeeping, not business dependencies, and are skipped.
+    """
+    blockers = []
+    for rel in instance._meta.related_objects:
+        if rel.hidden or rel.many_to_many:
+            continue
+        if rel.get_accessor_name() in instance.soft_delete_ignored_relations:
+            continue
+        related_model = rel.related_model
+        count = related_model._default_manager.filter(**{rel.field.name: instance}).count()
+        if count:
+            blockers.append(
+                {
+                    "model": related_model._meta.label_lower,
+                    "name": str(related_model._meta.verbose_name_plural),
+                    "count": count,
+                }
+            )
+    return blockers
+
+
+def _deleted_parents(instance: SoftDeleteModel) -> list[dict]:
+    """Forward relations of ``instance`` pointing at soft-deleted rows."""
+    parents = []
+    for field in instance._meta.concrete_fields:
+        if not isinstance(field, models.ForeignKey) or field.remote_field.hidden:
+            continue
+        target = field.related_model
+        if not issubclass(target, SoftDeleteModel):
+            continue
+        target_id = getattr(instance, field.attname)
+        if target_id is None:
+            continue
+        if target.all_objects.filter(pk=target_id).deleted().exists():
+            parents.append({"field": field.name, "name": str(field.verbose_name)})
+    return parents
+
+
+def _state_fields(instance: SoftDeleteModel) -> list[str]:
+    fields = ["deleted_at", "deleted_by", "deleted_marker"]
+    if any(f.name == "updated_at" for f in instance._meta.concrete_fields):
+        fields.append("updated_at")
+    return fields
+
+
+def _lock(instance: SoftDeleteModel) -> SoftDeleteModel:
+    return type(instance).all_objects.select_for_update().get(pk=instance.pk)
+
+
+@transaction.atomic
+def soft_delete(instance: SoftDeleteModel) -> None:
+    """Mark ``instance`` as deleted. Refuses while alive records depend on it."""
+    locked = _lock(instance)
+    if not locked.is_deleted:
+        locked.check_can_soft_delete()
+        blockers = _active_dependents(locked)
+        if blockers:
+            raise ProtectedError(
+                _("The record is used by other active records and cannot be deleted."),
+                details={"dependents": blockers},
+            )
+        locked.deleted_at = timezone.now()
+        locked.deleted_by = get_current_user()
+        locked.deleted_marker = locked.pk
+        locked.save(update_fields=_state_fields(locked))
+    instance.refresh_from_db()
+
+
+@transaction.atomic
+def restore(instance: SoftDeleteModel) -> None:
+    """Bring a soft-deleted record back.
+
+    Fails if a record it points to is itself deleted, or if an alive record
+    now holds the same unique values (e.g. a new room with the same number).
+    """
+    locked = _lock(instance)
+    if locked.is_deleted:
+        parents = _deleted_parents(locked)
+        if parents:
+            raise ProtectedError(
+                _("The record refers to deleted records. Restore them first."),
+                details={"deleted_parents": parents},
+            )
+        locked.deleted_at = None
+        locked.deleted_by = None
+        locked.deleted_marker = ALIVE
+        try:
+            with transaction.atomic():
+                locked.save(update_fields=_state_fields(locked))
+        except IntegrityError as exc:
+            raise ConflictError(_("An active record with the same unique data already exists.")) from exc
+    instance.refresh_from_db()
