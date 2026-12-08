@@ -110,6 +110,24 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/health/:
+    get:
+      operationId: health_retrieve
+      description: |-
+        Liveness/readiness for Docker and monitoring: the app runs and reaches the database.
+
+        Reveals nothing beyond "ok"/"error".
+      tags:
+      - health
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
 components:
   schemas:
     ChangePasswordRequest:
@@ -167,6 +185,13 @@ components:
       - language
       - last_name
       - must_change_password
+    Health:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+      - status
     LanguageEnum:
       enum:
       - bg

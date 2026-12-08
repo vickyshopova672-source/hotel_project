@@ -1,0 +1,35 @@
+# Application: Django (backend) + nginx with the React build (web).
+# Always combine with ONE database file:
+#   docker compose -f compose.yml -f compose.mysql.yml up -d --build
+#   docker compose -f compose.yml -f compose.postgres.yml up -d --build
+# Configuration: deploy/.env (copy from .env.example).
+name: hotel
+
+services:
+  backend:
+    build: ../backend
+    env_file: .env
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+      NUM_PROXIES: "1"
+      DB_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - media:/app/media
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/web/Dockerfile
+    ports:
+      - "${WEB_PORT:-80}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  media:

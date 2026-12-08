@@ -6,8 +6,11 @@ Django + DRF backend (API-first) and a React single-page frontend.
 backend/    Django project (config/ = settings, apps/ = business modules)
 frontend/   React + TypeScript + Vite + Mantine
 docs/       operating documentation (e.g. docs/recovery/ - superadmin recovery)
-deploy/     docker-compose, nginx (step 1d)
+deploy/     Docker Compose, nginx - see deploy/README.md
+scripts/    developer scripts (test-all-dbs.ps1: tests on MySQL and PostgreSQL)
 ```
+
+Production / server installation: [deploy/README.md](deploy/README.md).
 
 ## Backend architecture
 

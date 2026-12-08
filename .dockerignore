@@ -1,0 +1,9 @@
+# Build context of the web (nginx + SPA) image is the repository root.
+.git
+.claude
+backend
+docs
+**/node_modules
+frontend/dist
+**/.env
+**/.env.*

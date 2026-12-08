@@ -14,6 +14,7 @@ from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 
 from apps.accounts import services
+from apps.accounts.models import User
 from apps.core.exceptions import DomainError
 
 PASSWORD_ENV = "DJANGO_SUPERADMIN_PASSWORD"
@@ -31,8 +32,16 @@ class Command(BaseCommand):
             action="store_true",
             help=f"Read the password from ${PASSWORD_ENV} and require a change at first login.",
         )
+        parser.add_argument(
+            "--if-missing",
+            action="store_true",
+            help="Do nothing (and succeed) when a superadmin already exists. For container start-up.",
+        )
 
-    def handle(self, *args, email, first_name, last_name, no_input, **options):
+    def handle(self, *args, email, first_name, last_name, no_input, if_missing, **options):
+        if if_missing and User.all_objects.filter(superadmin_flag=True).exists():
+            self.stdout.write("Superadmin already exists; nothing to do.")
+            return
         if no_input:
             password = os.environ.get(PASSWORD_ENV, "")
             if not password:

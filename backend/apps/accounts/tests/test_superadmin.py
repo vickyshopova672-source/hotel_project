@@ -68,6 +68,16 @@ def test_bootstrap_command_non_interactive(monkeypatch):
     assert AuditEvent.objects.filter(event_type=AuditEventType.SUPERADMIN_CREATED).count() == 1
 
 
+def test_bootstrap_if_missing_skips_when_superadmin_exists(superadmin, capsys):
+    call_command(
+        "bootstrap_superadmin", "--email", "x@example.com", "--first-name", "X", "--last-name", "Y",
+        "--no-input", "--if-missing",
+    )  # fmt: skip
+
+    assert "already exists" in capsys.readouterr().out
+    assert User.objects.get_superadmin() == superadmin
+
+
 def test_bootstrap_refuses_second_superadmin(superadmin, monkeypatch):
     monkeypatch.setenv("DJANGO_SUPERADMIN_PASSWORD", STRONG_PASSWORD)
     with pytest.raises(CommandError, match="already exists"):
