@@ -15,13 +15,14 @@ import { IconSearch } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 
 import { ApiError } from "../../api/errors";
 import { useAction } from "../../crud/useAction";
 import { useErrorMessage } from "../../i18n/useErrorMessage";
 import { useLabels } from "../../i18n/useLabels";
 import { useHotelOptions } from "../organizations/options";
+import { addDays, toIso } from "../pricing/dates";
 import { OfferCard } from "../pricing/OfferCard";
 import { emptyStayFields, newStay, StayFields, stayInput, type StayValues } from "../pricing/StayFields";
 import { findRooms, type RoomOffer, reservations } from "./api";
@@ -32,6 +33,8 @@ import { useGuestsText } from "./useGuestsText";
 interface Choice {
   key: number;
   offer: RoomOffer;
+  /** A certain room, when started from the room chart. */
+  room?: { id: string; number: string };
   stay: ReturnType<typeof stayInput>;
 }
 
@@ -40,12 +43,18 @@ export function NewReservationPage() {
   const { t } = useTranslation();
   const errorMessage = useErrorMessage();
   const hotelOptions = useHotelOptions();
-  const [chosenHotel, setHotel] = useState<string | null>(null);
+  // From the room chart: ?hotel=&arrival=&room=&number=&type=
+  const [params] = useSearchParams();
+  const arrival = params.get("arrival");
+  const wantedRoom = { id: params.get("room") ?? "", number: params.get("number") ?? "" };
+  const [chosenHotel, setHotel] = useState<string | null>(params.get("hotel"));
   const hotel = chosenHotel ?? (hotelOptions.length === 1 ? hotelOptions[0]!.value : null);
   const [choices, setChoices] = useState<Choice[]>([]);
 
   const form = useForm({
-    initialValues: newStay(),
+    initialValues: arrival
+      ? { ...newStay(), arrival, departure: toIso(addDays(new Date(`${arrival}T00:00`), 1)) }
+      : newStay(),
     validate: (values) => emptyStayFields(values, t("validation.required")),
   });
   const search = useMutation({
@@ -55,6 +64,16 @@ export function NewReservationPage() {
     },
   });
   const searchErrors = search.error instanceof ApiError ? Object.values(search.error.fieldErrors).flat() : [];
+
+  const choose = (offer: RoomOffer, stay: Choice["stay"]) => {
+    const isWanted =
+      wantedRoom.id !== "" &&
+      hotel === params.get("hotel") &&
+      offer.room_type === params.get("type") &&
+      !choices.some(({ room }) => room);
+    const room = isWanted ? { room: wantedRoom } : {};
+    setChoices([...choices, { key: (choices.at(-1)?.key ?? 0) + 1, offer, stay, ...room }]);
+  };
 
   /** Free rooms without those already chosen here for the same nights. */
   const leftOf = (offer: RoomOffer, stay: Choice["stay"]) =>
@@ -74,6 +93,11 @@ export function NewReservationPage() {
       <Title order={2}>{t("reservations.create")}</Title>
       <Paper withBorder p="md">
         <form noValidate onSubmit={form.onSubmit((values) => search.mutate(values))}>
+          {wantedRoom.number && (
+            <Text size="sm" mb="sm">
+              {t("chart.wantedRoom", { number: wantedRoom.number })}
+            </Text>
+          )}
           <Group align="flex-end">
             <Select
               label={t("fields.property")}
@@ -114,11 +138,7 @@ export function NewReservationPage() {
             <Text size="sm" c={left > 0 ? undefined : "red"}>
               {left > 0 ? t("reservations.free", { total: left }) : t("reservations.noneFree")}
             </Text>
-            <Button
-              size="xs"
-              disabled={left < 1}
-              onClick={() => setChoices([...choices, { key: Date.now() + choices.length, offer, stay }])}
-            >
+            <Button size="xs" disabled={left < 1} onClick={() => choose(offer, stay)}>
               {t("reservations.choose")}
             </Button>
           </OfferCard>
@@ -163,10 +183,11 @@ function Details({ hotel, choices, onRemove }: DetailsProps) {
         hold_until: isInquiry ? values.hold_until : null,
         property: hotel,
         confirmed: !isInquiry,
-        rooms: choices.map(({ offer, stay }) => ({
+        rooms: choices.map(({ offer, stay, room }) => ({
           ...stay,
           room_type: offer.room_type,
           rate_plan: offer.rate_plan,
+          ...(room && { room: room.id }),
         })),
       });
       await navigate(`/reservations/${id}`);
@@ -195,10 +216,13 @@ function Details({ hotel, choices, onRemove }: DetailsProps) {
       >
         <Stack>
           <Title order={3}>{t("reservations.chosenRooms")}</Title>
-          {choices.map(({ key, offer, stay }) => (
+          {choices.map(({ key, offer, stay, room }) => (
             <Group key={key} justify="space-between">
               <div>
-                <Text fw={600}>{offer.room_type_name}</Text>
+                <Text fw={600}>
+                  {offer.room_type_name}
+                  {room && `, ${t("chart.room", { number: room.number })}`}
+                </Text>
                 <Text size="sm" c="dimmed">
                   {formatDate(stay.arrival)} – {formatDate(stay.departure)} · {guestsText(stay)} ·{" "}
                   {offer.rate_plan_name}

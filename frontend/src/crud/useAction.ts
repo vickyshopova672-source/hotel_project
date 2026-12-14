@@ -1,6 +1,7 @@
 import { notifications } from "@mantine/notifications";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { ApiError } from "../api/errors";
 import { useErrorMessage } from "../i18n/useErrorMessage";
 
 interface Options {
@@ -24,7 +25,9 @@ export function useAction<V>(action: (variables: V) => Promise<unknown>, options
       void queryClient.invalidateQueries();
     },
     onError: (error) => {
-      if (!options.silentError) notifications.show({ color: "red", message: errorMessage(error) });
+      if (options.silentError) return;
+      const reasons = error instanceof ApiError && error.code === "validation_error" ? error.allMessages : [];
+      notifications.show({ color: "red", message: reasons.join(" ") || errorMessage(error) });
     },
   });
 }

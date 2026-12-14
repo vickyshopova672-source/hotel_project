@@ -8,7 +8,7 @@ from apps.pricing.api.serializers import LocalNameField, OfferSerializer, StaySe
 from apps.pricing.models import RatePlan
 from apps.reservations.models import Payment, Reservation, ReservedNight, ReservedRoom, Status
 from apps.rooms.api.serializers import room_field, room_type_field
-from apps.rooms.models import MAX_GUESTS, Room
+from apps.rooms.models import MAX_GUESTS, Room, RoomOutage
 
 
 def child_ages_field(**kwargs):
@@ -185,3 +185,72 @@ class PaymentSerializer(CreateOnlyFieldsMixin, serializers.ModelSerializer):
         ]
         read_only_fields = ["is_deleted"]
         create_only_fields = ["reservation"]
+
+
+# --------------------------------------------------------------------------
+# Room chart
+# --------------------------------------------------------------------------
+class ChartPeriodSerializer(serializers.Serializer):
+    property = property_field()
+    date_from = serializers.DateField()
+    days = serializers.IntegerField(min_value=1, max_value=62, default=14)
+
+
+class ChartTypeSerializer(serializers.Serializer):
+    id = serializers.UUIDField(source="room_type.public_id")
+    name = LocalNameField(source="room_type")
+    free = serializers.ListField(child=serializers.IntegerField(), help_text="For every night in turn.")
+
+
+class ChartRoomSerializer(serializers.ModelSerializer):
+    id = serializers.UUIDField(source="public_id")
+    room_type = serializers.UUIDField(source="room_type.public_id")
+
+    class Meta:
+        model = Room
+        fields = ["id", "number", "floor", "room_type"]
+        read_only_fields = fields
+
+
+class ChartStaySerializer(serializers.ModelSerializer):
+    id = serializers.UUIDField(source="public_id")
+    reservation = serializers.UUIDField(source="reservation.public_id")
+    number = serializers.IntegerField(source="reservation.number")
+    client_name = serializers.CharField(source="reservation.client.display_name")
+    room = serializers.UUIDField(source="room.public_id", default=None, allow_null=True)
+    room_type = serializers.UUIDField(source="room_type.public_id")
+    children_ages = child_ages_field()
+
+    class Meta:
+        model = ReservedRoom
+        fields = [
+            "id",
+            "reservation",
+            "number",
+            "client_name",
+            "room",
+            "room_type",
+            "arrival",
+            "departure",
+            "adults",
+            "children_ages",
+            "status",
+        ]
+        read_only_fields = fields
+
+
+class ChartOutageSerializer(serializers.ModelSerializer):
+    id = serializers.UUIDField(source="public_id")
+    room = serializers.UUIDField(source="room.public_id")
+
+    class Meta:
+        model = RoomOutage
+        fields = ["id", "room", "valid_from", "valid_to", "reason"]
+        read_only_fields = fields
+
+
+class RoomChartSerializer(serializers.Serializer):
+    types = ChartTypeSerializer(many=True)
+    rooms = ChartRoomSerializer(many=True)
+    stays = ChartStaySerializer(many=True)
+    outages = ChartOutageSerializer(many=True)

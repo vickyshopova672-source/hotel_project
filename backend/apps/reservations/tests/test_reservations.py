@@ -455,3 +455,69 @@ def test_extra_guest_is_in_the_price(boss, book, plan):
     adult = AgeGroup.objects.get(to_age=None)
     ExtraPersonCharge.objects.create(rate_plan=plan, age_group=adult, mode="amount", value=40)
     assert book(boss, {"adults": 3})["total"] == "280.00"
+
+
+# --------------------------------------------------------------------------
+# Room chart
+# --------------------------------------------------------------------------
+def chart(client, hotel, start=10, days=5):
+    query = {"property": str(hotel.public_id), "date_from": day(start), "days": days}
+    return client.get(f"{API}room-chart/", query)
+
+
+def test_chart(boss, book, hotel, rooms, double):
+    first = book(boss, {"room": str(rooms[0].public_id)})
+    waiting = book(boss, {"arrival": day(11), "departure": day(30), "children_ages": [], "adults": 1})
+    dropped = book(boss, {"arrival": day(13), "departure": day(14)})
+    post(boss, f"reservations/{dropped['id']}/cancel")
+    body = chart(boss, hotel).json()
+    assert [room["number"] for room in body["rooms"]] == ["101", "102"]
+    assert body["types"] == [{"id": str(double.public_id), "name": "Double", "free": [1, 0, 1, 1, 1]}]
+    assert [(stay["number"], stay["room"]) for stay in body["stays"]] == [
+        (first["number"], str(rooms[0].public_id)),
+        (waiting["number"], None),
+    ]
+    assert body["stays"][0]["client_name"] == "Мария Иванова"
+    assert (body["stays"][1]["arrival"], body["stays"][1]["departure"]) == (day(11), day(30))
+
+
+def test_chart_shows_the_day_of_departure(boss, book, hotel):
+    book(boss)
+    assert len(chart(boss, hotel, start=12).json()["stays"]) == 1
+    assert chart(boss, hotel, start=13).json()["stays"] == []
+    assert chart(boss, hotel, start=5, days=5).json()["stays"] == []
+
+
+def test_chart_hides_expired_inquiries(boss, book, hotel):
+    book(boss, confirmed=False, hold_until=day(0))
+    assert chart(boss, hotel).json()["stays"][0]["status"] == "inquiry"
+    Reservation.objects.update(hold_until=timezone.localdate() - timedelta(days=1))
+    assert chart(boss, hotel).json()["stays"] == []
+
+
+def test_chart_rooms_that_cannot_be_sold(boss, book, hotel, rooms):
+    book(boss, {"room": str(rooms[0].public_id)})
+    Room.objects.update(is_active=False)
+    body = chart(boss, hotel).json()
+    assert [room["number"] for room in body["rooms"]] == ["101"]  # still has guests
+    Room.objects.update(is_active=True)
+    today = timezone.localdate()
+    outage = {"valid_from": today, "valid_to": today + timedelta(days=10), "reason": "Ремонт"}
+    RoomOutage.objects.create(room=rooms[1], **outage)
+    assert [item["reason"] for item in chart(boss, hotel).json()["outages"]] == ["Ремонт"]
+    assert chart(boss, hotel, start=11).json()["outages"] == []
+
+
+def test_chart_rights_and_queries(
+    boss, book, hotel, other_hotel, make_manager, django_assert_max_num_queries
+):
+    for start in range(4):
+        book(boss, {"arrival": day(10 + start), "departure": day(11 + start)})
+    with django_assert_max_num_queries(14):
+        assert len(chart(boss, hotel).json()["stays"]) == 4
+    assert "days" in errors(chart(boss, hotel, days=63))
+    codes = ["reservations.view"]
+    stranger = client_for(make_manager("s@example.com", properties=[other_hotel], codes=codes))
+    assert "property" in errors(chart(stranger, hotel))
+    outsider = client_for(make_manager("o@example.com", properties=[hotel], codes=["clients.view"]))
+    assert chart(outsider, hotel).status_code == 403

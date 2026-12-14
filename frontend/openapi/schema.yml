@@ -6500,6 +6500,41 @@ paths:
                 items:
                   $ref: '#/components/schemas/PermissionModule'
           description: ''
+  /api/v1/room-chart/:
+    get:
+      operationId: room_chart_list
+      description: Who stays in which room, day by day.
+      parameters:
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date
+        required: true
+      - in: query
+        name: days
+        schema:
+          type: integer
+          maximum: 62
+          minimum: 1
+          default: 14
+      - in: query
+        name: property
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - room-chart
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomChart'
+          description: ''
   /api/v1/room-offers/:
     post:
       operationId: room_offers_create
@@ -10324,6 +10359,126 @@ components:
       required:
       - current_password
       - new_password
+    ChartOutage:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        room:
+          type: string
+          format: uuid
+        valid_from:
+          type: string
+          format: date
+          readOnly: true
+          title: From
+        valid_to:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+          title: Until
+        reason:
+          type: string
+          readOnly: true
+      required:
+      - id
+      - reason
+      - room
+      - valid_from
+      - valid_to
+    ChartRoom:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+          readOnly: true
+        floor:
+          type: integer
+          readOnly: true
+        room_type:
+          type: string
+          format: uuid
+      required:
+      - floor
+      - id
+      - number
+      - room_type
+    ChartStay:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        reservation:
+          type: string
+          format: uuid
+        number:
+          type: integer
+        client_name:
+          type: string
+        room:
+          type: string
+          format: uuid
+          nullable: true
+        room_type:
+          type: string
+          format: uuid
+        arrival:
+          type: string
+          format: date
+          readOnly: true
+        departure:
+          type: string
+          format: date
+          readOnly: true
+        adults:
+          type: integer
+          readOnly: true
+        children_ages:
+          type: array
+          items:
+            type: integer
+            maximum: 17
+            minimum: 0
+          maxItems: 50
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusEnum'
+          readOnly: true
+      required:
+      - adults
+      - arrival
+      - children_ages
+      - client_name
+      - departure
+      - id
+      - number
+      - reservation
+      - room_type
+      - status
+    ChartType:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          readOnly: true
+        free:
+          type: array
+          items:
+            type: integer
+          description: For every night in turn.
+      required:
+      - free
+      - id
+      - name
     Client:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -14940,6 +15095,30 @@ components:
           type: integer
       required:
       - updated
+    RoomChart:
+      type: object
+      properties:
+        types:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChartType'
+        rooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChartRoom'
+        stays:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChartStay'
+        outages:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChartOutage'
+      required:
+      - outages
+      - rooms
+      - stays
+      - types
     RoomOffer:
       type: object
       properties:

@@ -6,6 +6,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django_filters import rest_framework as filters
+from drf_spectacular.helpers import forced_singular_serializer
 from drf_spectacular.utils import extend_schema
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -21,13 +22,16 @@ from apps.pricing.calculator import calculate_offers
 from apps.reservations import services
 from apps.reservations.availability import free_by_night, free_rooms_for
 from apps.reservations.models import DROPPED, Payment, Reservation, ReservedRoom, Status
+from apps.reservations.selectors import room_chart
 
 from .serializers import (
+    ChartPeriodSerializer,
     FreeRoomSerializer,
     PaymentSerializer,
     ReasonSerializer,
     ReservationSerializer,
     ReservedRoomSerializer,
+    RoomChartSerializer,
     RoomOfferSerializer,
     RoomSearchSerializer,
 )
@@ -249,3 +253,24 @@ class RoomOfferViewSet(GenericViewSet):
         for offer in offers:
             offer.free = max(0, min(free[offer.room_type.pk].values()))
         return Response(RoomOfferSerializer(offers, many=True).data)
+
+
+class RoomChartViewSet(GenericViewSet):
+    """Who stays in which room, day by day."""
+
+    queryset = Reservation.objects.none()  # only for the API description
+    serializer_class = ChartPeriodSerializer
+    permission_classes = [*api_settings.DEFAULT_PERMISSION_CLASSES, ModulePermission]
+    permission_module = "reservations"
+    pagination_class = None
+    filter_backends = []
+
+    @extend_schema(
+        parameters=[ChartPeriodSerializer], responses={200: forced_singular_serializer(RoomChartSerializer)}
+    )
+    def list(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.query_params)
+        serializer.is_valid(raise_exception=True)
+        period = serializer.validated_data
+        chart = room_chart(period["property"], period["date_from"], period["days"])
+        return Response(RoomChartSerializer(chart).data)

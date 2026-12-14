@@ -3,6 +3,7 @@ import {
   IconBed,
   IconBuildingBank,
   IconCalendarCheck,
+  IconLayoutGrid,
   IconClipboardList,
   IconLayoutDashboard,
   IconListDetails,
@@ -25,6 +26,12 @@ export interface NavItem {
 /** Main menu. Each module adds its entry here. */
 export const NAV_ITEMS: NavItem[] = [
   { path: "/", label: "nav.dashboard", icon: IconLayoutDashboard },
+  {
+    path: "/room-chart",
+    label: "nav.roomChart",
+    icon: IconLayoutGrid,
+    permission: "reservations.view",
+  },
   {
     path: "/reservations",
     label: "nav.reservations",

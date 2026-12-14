@@ -1,0 +1,117 @@
+.scroll {
+  overflow-x: auto;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  min-width: calc(150px + var(--days) * 46px);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.row[data-type] {
+  background: var(--mantine-color-default-hover);
+  font-weight: 600;
+}
+
+/* While a stay is moved: rooms of another type cannot take it. */
+.row[data-disabled] {
+  opacity: 0.35;
+}
+
+.row[data-over] {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: -2px;
+}
+
+.label {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  padding: 4px 10px;
+  background: var(--mantine-color-body);
+  border-right: 1px solid var(--mantine-color-default-border);
+}
+
+.row[data-type] .label {
+  background: var(--mantine-color-default-hover);
+}
+
+.track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--days), minmax(0, 1fr));
+  min-height: 36px;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-left: 1px solid var(--mantine-color-default-border);
+  background: transparent;
+  padding: 0;
+}
+
+.day[data-weekend] {
+  background: var(--mantine-color-default-hover);
+}
+
+.day[data-today] {
+  background: var(--mantine-primary-color-light);
+}
+
+button.day {
+  cursor: pointer;
+  color: transparent;
+}
+
+button.day:hover {
+  background: var(--mantine-primary-color-light-hover);
+  color: var(--mantine-primary-color-filled);
+}
+
+.outage,
+.stay {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  overflow: hidden;
+  padding: 0 8px;
+  line-height: 28px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.outage {
+  top: 0;
+  bottom: 0;
+  line-height: 36px;
+  color: var(--mantine-color-gray-8);
+  background: repeating-linear-gradient(
+    45deg,
+    var(--mantine-color-gray-3),
+    var(--mantine-color-gray-3) 6px,
+    var(--mantine-color-gray-4) 6px,
+    var(--mantine-color-gray-4) 12px
+  );
+}
+
+.stay {
+  z-index: 1;
+  border-inline: 1px solid var(--mantine-color-body);
+  border-radius: var(--mantine-radius-sm);
+  color: var(--mantine-color-black);
+  text-decoration: none;
+}
+
+.stay[draggable="true"] {
+  cursor: grab;
+}

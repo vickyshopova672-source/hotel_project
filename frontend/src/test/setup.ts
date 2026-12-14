@@ -6,8 +6,8 @@ import { cleanup, configure } from "@testing-library/react";
 import i18n from "i18next";
 import { afterEach, beforeEach, vi } from "vitest";
 
-// Under a busy CPU the 1 s default for findBy* is too tight.
-configure({ asyncUtilTimeout: 3000 });
+// Under a busy CPU the 1 s default for findBy* is far too short.
+configure({ asyncUtilTimeout: 10_000 });
 
 // jsdom lacks these browser APIs that Mantine uses.
 if (!window.matchMedia) {

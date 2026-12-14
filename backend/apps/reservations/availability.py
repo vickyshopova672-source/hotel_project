@@ -20,7 +20,7 @@ def nights(arrival: date, departure: date) -> list[date]:
     return [arrival + timedelta(days=number) for number in range((departure - arrival).days)]
 
 
-def _outages(arrival: date, departure: date):
+def outages_in(arrival: date, departure: date):
     """Both days of an outage are included."""
     return RoomOutage.objects.filter(
         Q(valid_to__isnull=True) | Q(valid_to__gte=arrival), valid_from__lt=departure
@@ -46,7 +46,7 @@ def free_by_night(
             if start <= day and (end is None or day < end):
                 taken[type_id, day] += 1
 
-    for outage in _outages(arrival, departure).filter(room__in=rooms):
+    for outage in outages_in(arrival, departure).filter(room__in=rooms):
         end = outage.valid_to + timedelta(days=1) if outage.valid_to else None
         take(rooms[outage.room_id], outage.valid_from, end)
     for reserved in _others(hotel, arrival, departure, exclude):
@@ -64,5 +64,5 @@ def free_rooms_for(reserved: ReservedRoom):
     return (
         Room.objects.filter(property=hotel, room_type=reserved.room_type_id, is_active=True)
         .exclude(pk__in=taken.values("room_id"))
-        .exclude(pk__in=_outages(*period).values("room_id"))
+        .exclude(pk__in=outages_in(*period).values("room_id"))
     )

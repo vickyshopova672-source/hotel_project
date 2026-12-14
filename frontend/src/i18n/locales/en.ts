@@ -19,6 +19,7 @@ const en: Messages = {
     en: "English",
   },
   nav: {
+    roomChart: "Room chart",
     reservations: "Reservations",
     dashboard: "Dashboard",
     users: "Users",
@@ -537,6 +538,24 @@ const en: Messages = {
     lineRoom: "Room",
     lineDiscount: "Discount for {{total}} guests",
     lineExtra: "Extra guest ({{name}})",
+  },
+  chart: {
+    room: "Room {{number}}",
+    noRoom: "no room yet",
+    outage: "Out of order",
+    newStay: "New reservation, room {{room}}, {{day}}",
+    from: "From",
+    period: "Show",
+    days: "{{total}} days",
+    today: "Today",
+    earlier: "Earlier",
+    later: "Later",
+    moved: "The room is changed.",
+    noRooms: "The hotel has no active rooms.",
+    wantedRoom: "From the room chart: room {{number}}. It is given to the first chosen room of its type.",
+    hint: "Click a reservation to open it, or a free day for a new one. Drag a reservation to change its room. The numbers next to a room type show how many are free for the night.",
+    viewHint:
+      "Click a reservation to open it. The numbers next to a room type show how many are free for the night.",
   },
   reservations: {
     create: "New reservation",

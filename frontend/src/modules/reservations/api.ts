@@ -35,3 +35,19 @@ export const reopenRoom = (id: string) =>
 
 /** Rooms that can still be changed. */
 export const isOpen = (status: Status) => status === "inquiry" || status === "confirmed";
+
+export type RoomChartData = Schemas["RoomChart"];
+export type ChartRoom = Schemas["ChartRoom"];
+export type ChartStay = Schemas["ChartStay"];
+export const ROOM_CHART_KEY = "/api/v1/room-chart/";
+export const fetchRoomChart = (property: string, date_from: string, days: number) =>
+  unwrap(api.GET(ROOM_CHART_KEY, { params: { query: { property, date_from, days } } }));
+
+export const STATUS_COLORS: Record<Status, string> = {
+  inquiry: "yellow",
+  confirmed: "teal",
+  checked_in: "blue",
+  checked_out: "gray",
+  cancelled: "red",
+  no_show: "red",
+};

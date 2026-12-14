@@ -3279,6 +3279,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/room-chart/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Who stays in which room, day by day. */
+        get: operations["room_chart_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/room-offers/": {
         parameters: {
             query?: never;
@@ -5210,6 +5227,57 @@ export interface components {
         ChangePasswordRequest: {
             current_password: string;
             new_password: string;
+        };
+        ChartOutage: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            room: string;
+            /**
+             * From
+             * Format: date
+             */
+            readonly valid_from: string;
+            /**
+             * Until
+             * Format: date
+             */
+            readonly valid_to: string | null;
+            readonly reason: string;
+        };
+        ChartRoom: {
+            /** Format: uuid */
+            id: string;
+            readonly number: string;
+            readonly floor: number;
+            /** Format: uuid */
+            room_type: string;
+        };
+        ChartStay: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            reservation: string;
+            number: number;
+            client_name: string;
+            /** Format: uuid */
+            room?: string | null;
+            /** Format: uuid */
+            room_type: string;
+            /** Format: date */
+            readonly arrival: string;
+            /** Format: date */
+            readonly departure: string;
+            readonly adults: number;
+            children_ages: number[];
+            readonly status: components["schemas"]["StatusEnum"];
+        };
+        ChartType: {
+            /** Format: uuid */
+            id: string;
+            readonly name: string;
+            /** @description For every night in turn. */
+            free: number[];
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         Client: {
@@ -7533,6 +7601,12 @@ export interface components {
         };
         RoomBulkUpdateResult: {
             updated: number;
+        };
+        RoomChart: {
+            types: components["schemas"]["ChartType"][];
+            rooms: components["schemas"]["ChartRoom"][];
+            stays: components["schemas"]["ChartStay"][];
+            outages: components["schemas"]["ChartOutage"][];
         };
         RoomOffer: {
             /** Format: uuid */
@@ -12847,6 +12921,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PermissionModule"][];
+                };
+            };
+        };
+    };
+    room_chart_list: {
+        parameters: {
+            query: {
+                date_from: string;
+                days?: number;
+                property: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomChart"];
                 };
             };
         };
