@@ -188,31 +188,52 @@ def _offer(room_type, rate_plan, days, party, prices, rules) -> Offer:
     return offer
 
 
-def calculate_offers(
-    hotel: Property, *, arrival: date, departure: date, adults: int, children_ages: Iterable[int] = ()
-) -> list[Offer]:
-    """Every active room type under every active plan of the hotel, the cheapest first."""
-    if departure <= arrival:
-        raise ValidationError({"departure": _("The departure must be after the arrival.")})
-    if (departure - arrival).days > MAX_NIGHTS:
-        raise ValidationError({"departure": _("The stay is longer than a year.")})
-    party = make_party(adults, children_ages)
-    days = [arrival + timedelta(days=number) for number in range((departure - arrival).days)]
-
-    room_types = list(RoomType.objects.filter(property=hotel, is_active=True))
-    plans = list(RatePlan.objects.filter(property=hotel, is_active=True))
-    rates = DailyRate.objects.filter(rate_plan__in=plans, day__gte=arrival, day__lt=departure)
+def _calculate(room_types: list, plans: list, days: list[date], party: Party) -> list[Offer]:
+    rates = DailyRate.objects.filter(
+        rate_plan__in=plans, room_type__in=room_types, day__gte=min(days), day__lte=max(days)
+    )
     prices = {(rate.rate_plan_id, rate.room_type_id, rate.day): rate.price for rate in rates}
     rules = {plan.pk: PlanRules([], []) for plan in plans}
     for discount in OccupancyDiscount.objects.filter(rate_plan__in=plans):
         rules[discount.rate_plan_id].discounts.append(discount)
     for charge in ExtraPersonCharge.objects.filter(rate_plan__in=plans):
         rules[charge.rate_plan_id].charges.append(charge)
-
-    offers = [
+    return [
         _offer(room_type, plan, days, party, prices, rules[plan.pk])
         for room_type in room_types
         for plan in plans
     ]
+
+
+def check_stay(arrival: date, departure: date) -> None:
+    if departure <= arrival:
+        raise ValidationError({"departure": _("The departure must be after the arrival.")})
+    if (departure - arrival).days > MAX_NIGHTS:
+        raise ValidationError({"departure": _("The stay is longer than a year.")})
+
+
+def calculate_offers(
+    hotel: Property, *, arrival: date, departure: date, adults: int, children_ages: Iterable[int] = ()
+) -> list[Offer]:
+    """Every active room type under every active plan of the hotel, the cheapest first."""
+    check_stay(arrival, departure)
+    party = make_party(adults, children_ages)
+    days = [arrival + timedelta(days=number) for number in range((departure - arrival).days)]
+    room_types = list(RoomType.objects.filter(property=hotel, is_active=True))
+    plans = list(RatePlan.objects.filter(property=hotel, is_active=True))
+    offers = _calculate(room_types, plans, days, party)
     # Those without a price are last.
     return sorted(offers, key=lambda o: (o.total is None, o.total or 0, o.room_type.name, o.rate_plan.name))
+
+
+def calculate_nights(
+    room_type: RoomType, rate_plan: RatePlan, days: list[date], *, adults: int, children_ages: Iterable[int]
+) -> Offer:
+    """The given nights in one room type under one plan. Refuses guests who do not fit."""
+    party = make_party(adults, children_ages)
+    if not _fits(room_type, party):
+        raise ValidationError({"adults": _("The guests are too many for this room type.")})
+    if not days:
+        return Offer(room_type, rate_plan)
+    (offer,) = _calculate([room_type], [rate_plan], days, party)
+    return offer

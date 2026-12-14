@@ -49,6 +49,12 @@ from apps.pricing.api.views import (
     RateChangeViewSet,
     RatePlanViewSet,
 )
+from apps.reservations.api.views import (
+    PaymentViewSet,
+    ReservationViewSet,
+    ReservedRoomViewSet,
+    RoomOfferViewSet,
+)
 from apps.rooms.api.views import RoomOutageViewSet, RoomTypeViewSet, RoomViewSet
 
 router = SimpleRouter()
@@ -84,6 +90,10 @@ router.register("rate-changes", RateChangeViewSet, basename="rate-change")
 router.register("occupancy-discounts", OccupancyDiscountViewSet, basename="occupancy-discount")
 router.register("extra-person-charges", ExtraPersonChargeViewSet, basename="extra-person-charge")
 router.register("price-quotes", PriceQuoteViewSet, basename="price-quote")
+router.register("reservations", ReservationViewSet, basename="reservation")
+router.register("reserved-rooms", ReservedRoomViewSet, basename="reserved-room")
+router.register("payments", PaymentViewSet, basename="payment")
+router.register("room-offers", RoomOfferViewSet, basename="room-offer")
 router.register("clients", ClientViewSet, basename="client")
 router.register("supplier-categories", SupplierCategoryViewSet, basename="supplier-category")
 router.register("suppliers", SupplierViewSet, basename="supplier")

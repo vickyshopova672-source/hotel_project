@@ -55,7 +55,11 @@ def _active_dependents(instance: SoftDeleteModel) -> list[dict]:
         related_model = rel.related_model
         if rel.one_to_one and not issubclass(related_model, SoftDeleteModel):
             continue
-        count = related_model._default_manager.filter(**{rel.field.name: instance}).count()
+        dependents = related_model._default_manager.filter(**{rel.field.name: instance})
+        whole = getattr(related_model, "part_of", None)
+        if whole:
+            dependents = dependents.filter(**{f"{whole}__deleted_marker": ALIVE})
+        count = dependents.count()
         if count:
             blockers.append(
                 {
@@ -82,6 +86,15 @@ def _deleted_parents(instance: SoftDeleteModel) -> list[dict]:
         if target.all_objects.filter(pk=target_id).deleted().exists():
             parents.append({"field": field.name, "name": str(field.verbose_name)})
     return parents
+
+
+def check_parents_alive(instance: SoftDeleteModel) -> None:
+    parents = _deleted_parents(instance)
+    if parents:
+        raise ProtectedError(
+            _("The record refers to deleted records. Restore them first."),
+            details={"deleted_parents": parents},
+        )
 
 
 def _state_fields(instance: SoftDeleteModel) -> list[str]:
@@ -123,12 +136,7 @@ def restore(instance: SoftDeleteModel) -> None:
     """
     locked = _lock(instance)
     if locked.is_deleted:
-        parents = _deleted_parents(locked)
-        if parents:
-            raise ProtectedError(
-                _("The record refers to deleted records. Restore them first."),
-                details={"deleted_parents": parents},
-            )
+        check_parents_alive(locked)
         locked.deleted_at = None
         locked.deleted_by = None
         locked.deleted_marker = ALIVE

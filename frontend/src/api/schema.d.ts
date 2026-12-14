@@ -2108,6 +2108,147 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/payments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["payments_list"];
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["payments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["payments_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        delete: operations["payments_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        patch: operations["payments_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/payments/{public_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["payments_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/{public_id}/restore/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["payments_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/price-quotes/": {
         parameters: {
             query?: never;
@@ -2546,6 +2687,440 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reservations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["reservations_list"];
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["reservations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reservations/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["reservations_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        delete: operations["reservations_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        patch: operations["reservations_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/reservations/{public_id}/cancel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["reservations_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reservations/{public_id}/confirm/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["reservations_confirm_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reservations/{public_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["reservations_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reservations/{public_id}/restore/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["reservations_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reserved-rooms/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["reserved_rooms_list"];
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["reserved_rooms_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reserved-rooms/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["reserved_rooms_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        delete: operations["reserved_rooms_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        patch: operations["reserved_rooms_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/reserved-rooms/{public_id}/cancel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["reserved_rooms_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reserved-rooms/{public_id}/free-rooms/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The rooms that can be given for the whole stay, including the one given now. */
+        get: operations["reserved_rooms_free_rooms_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reserved-rooms/{public_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["reserved_rooms_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reserved-rooms/{public_id}/no-show/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["reserved_rooms_no_show_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reserved-rooms/{public_id}/reopen/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["reserved_rooms_reopen_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reserved-rooms/{public_id}/restore/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["reserved_rooms_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/roles/": {
         parameters: {
             query?: never;
@@ -2698,6 +3273,23 @@ export interface paths {
         get: operations["roles_permissions_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/room-offers/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description What can be reserved for given dates and guests, with price and number of free rooms. */
+        post: operations["room_offers_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4665,6 +5257,12 @@ export interface components {
         ClientDataExport: {
             client: components["schemas"]["Client"];
             history: components["schemas"]["HistoryEntry"][];
+            /** @description What other modules keep. */
+            related: {
+                [key: string]: {
+                    [key: string]: unknown;
+                }[];
+            };
         };
         /**
          * @description * `person` - Person
@@ -4900,6 +5498,12 @@ export interface components {
             /** Format: uuid */
             age_group: string;
         };
+        FreeRoom: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            floor: number;
+        };
         Health: {
             status: string;
         };
@@ -5058,6 +5662,64 @@ export interface components {
          * @enum {string}
          */
         ModeEnum: "percent" | "amount";
+        /** @description A room inside a reservation that is being created. */
+        NewReservedRoom: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            room_type: string;
+            readonly room_type_name: string;
+            /** Format: uuid */
+            rate_plan: string;
+            readonly rate_plan_name: string;
+            /** Format: uuid */
+            room?: string | null;
+            readonly room_number: string | null;
+            /** Format: date */
+            arrival: string;
+            /** Format: date */
+            departure: string;
+            adults: number;
+            children_ages?: number[];
+            readonly status: components["schemas"]["StatusEnum"];
+            /** Reason for the cancellation */
+            readonly cancellation_reason: string;
+            /** Format: decimal */
+            readonly price: string;
+            /** Format: decimal */
+            readonly calculated_price: string | null;
+            /**
+             * Agreed price
+             * Format: decimal
+             */
+            manual_price?: string | null;
+            /** Reason for the agreed price */
+            manual_price_reason?: string;
+            readonly nights: components["schemas"]["ReservedNight"][];
+            readonly is_deleted: boolean;
+        };
+        /** @description A room inside a reservation that is being created. */
+        NewReservedRoomRequest: {
+            /** Format: uuid */
+            room_type: string;
+            /** Format: uuid */
+            rate_plan: string;
+            /** Format: uuid */
+            room?: string | null;
+            /** Format: date */
+            arrival: string;
+            /** Format: date */
+            departure: string;
+            adults: number;
+            children_ages?: number[];
+            /**
+             * Agreed price
+             * Format: decimal
+             */
+            manual_price?: string | null;
+            /** Reason for the agreed price */
+            manual_price_reason?: string;
+        };
         NewRoomRequest: {
             number: string;
             floor: number;
@@ -5427,6 +6089,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Outlet"][];
         };
+        PaginatedPaymentList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Payment"][];
+        };
         PaginatedPaymentMethodList: {
             /** @example 123 */
             count: number;
@@ -5501,6 +6178,36 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["RatePlan"][];
+        };
+        PaginatedReservationList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Reservation"][];
+        };
+        PaginatedReservedRoomList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["ReservedRoom"][];
         };
         PaginatedRoleList: {
             /** @example 123 */
@@ -5969,6 +6676,23 @@ export interface components {
             kind?: components["schemas"]["PaymentMethodKindEnum"];
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PatchedPaymentRequest: {
+            /** Format: uuid */
+            reservation?: string;
+            /**
+             * Дата
+             * Format: date
+             */
+            paid_on?: string;
+            /** Format: decimal */
+            amount?: string;
+            /** Returned to the client */
+            is_refund?: boolean;
+            /** Format: uuid */
+            method?: string;
+            notes?: string;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         PatchedPropertyOperatorRequest: {
             /** Format: uuid */
             property?: string;
@@ -6035,6 +6759,58 @@ export interface components {
             /** Free cancellation, days before arrival */
             free_cancellation_days?: number;
             description?: string;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PatchedReservationRequest: {
+            /** Format: uuid */
+            property?: string;
+            /** Format: uuid */
+            client?: string;
+            /** Format: uuid */
+            payer?: string | null;
+            source?: components["schemas"]["SourceEnum"];
+            /** Number at the agency */
+            external_reference?: string;
+            /** @description Only when creating; true by default. An inquiry needs hold_until. */
+            confirmed?: boolean;
+            /**
+             * Kept until
+             * Format: date
+             */
+            hold_until?: string | null;
+            /**
+             * Deposit
+             * Format: decimal
+             */
+            deposit_amount?: string;
+            /** Format: date */
+            deposit_due?: string | null;
+            notes?: string;
+            rooms?: components["schemas"]["NewReservedRoomRequest"][];
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PatchedReservedRoomRequest: {
+            /** Format: uuid */
+            room_type?: string;
+            /** Format: uuid */
+            rate_plan?: string;
+            /** Format: uuid */
+            room?: string | null;
+            /** Format: date */
+            arrival?: string;
+            /** Format: date */
+            departure?: string;
+            adults?: number;
+            children_ages?: number[];
+            /**
+             * Agreed price
+             * Format: decimal
+             */
+            manual_price?: string | null;
+            /** Reason for the agreed price */
+            manual_price_reason?: string;
+            /** Format: uuid */
+            reservation?: string;
         };
         PatchedRoleRequest: {
             /** Име */
@@ -6234,6 +7010,27 @@ export interface components {
             valid_from?: string;
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        Payment: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            reservation: string;
+            /**
+             * Дата
+             * Format: date
+             */
+            paid_on: string;
+            /** Format: decimal */
+            amount: string;
+            /** Returned to the client */
+            is_refund?: boolean;
+            /** Format: uuid */
+            method: string;
+            readonly method_name: string;
+            notes?: string;
+            readonly is_deleted: boolean;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         PaymentMethod: {
             /** Format: uuid */
             readonly id: string;
@@ -6267,6 +7064,23 @@ export interface components {
             /** Активен */
             is_active?: boolean;
             kind: components["schemas"]["PaymentMethodKindEnum"];
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PaymentRequest: {
+            /** Format: uuid */
+            reservation: string;
+            /**
+             * Дата
+             * Format: date
+             */
+            paid_on: string;
+            /** Format: decimal */
+            amount: string;
+            /** Returned to the client */
+            is_refund?: boolean;
+            /** Format: uuid */
+            method: string;
+            notes?: string;
         };
         PermissionModule: {
             module: string;
@@ -6472,6 +7286,179 @@ export interface components {
             free_cancellation_days?: number;
             description?: string;
         };
+        ReasonRequest: {
+            /** @default  */
+            reason: string;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        Reservation: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly number: number;
+            /** Format: uuid */
+            property: string;
+            readonly property_name: string;
+            /** Format: uuid */
+            client: string;
+            readonly client_name: string;
+            /** Format: uuid */
+            payer?: string | null;
+            readonly payer_name: string | null;
+            source?: components["schemas"]["SourceEnum"];
+            /** Number at the agency */
+            external_reference?: string;
+            /**
+             * Kept until
+             * Format: date
+             */
+            hold_until?: string | null;
+            readonly is_expired: boolean;
+            /**
+             * Deposit
+             * Format: decimal
+             */
+            deposit_amount?: string;
+            /** Format: date */
+            deposit_due?: string | null;
+            notes?: string;
+            rooms: components["schemas"]["NewReservedRoom"][];
+            readonly status: components["schemas"]["StatusEnum"];
+            /** Format: date */
+            readonly arrival: string;
+            /** Format: date */
+            readonly departure: string;
+            /** Format: decimal */
+            readonly total: string;
+            /** Format: decimal */
+            readonly paid: string;
+            /** Format: decimal */
+            readonly balance: string;
+            readonly is_deleted: boolean;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        ReservationRequest: {
+            /** Format: uuid */
+            property: string;
+            /** Format: uuid */
+            client: string;
+            /** Format: uuid */
+            payer?: string | null;
+            source?: components["schemas"]["SourceEnum"];
+            /** Number at the agency */
+            external_reference?: string;
+            /** @description Only when creating; true by default. An inquiry needs hold_until. */
+            confirmed?: boolean;
+            /**
+             * Kept until
+             * Format: date
+             */
+            hold_until?: string | null;
+            /**
+             * Deposit
+             * Format: decimal
+             */
+            deposit_amount?: string;
+            /** Format: date */
+            deposit_due?: string | null;
+            notes?: string;
+            rooms: components["schemas"]["NewReservedRoomRequest"][];
+        };
+        ReservedNight: {
+            /**
+             * Night of
+             * Format: date
+             */
+            day: string;
+            /**
+             * By the price list
+             * Format: decimal
+             */
+            calculated?: string | null;
+            /**
+             * Agreed
+             * Format: decimal
+             */
+            amount: string;
+        };
+        ReservedNightRequest: {
+            /**
+             * Night of
+             * Format: date
+             */
+            day: string;
+            /**
+             * By the price list
+             * Format: decimal
+             */
+            calculated?: string | null;
+            /**
+             * Agreed
+             * Format: decimal
+             */
+            amount: string;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        ReservedRoom: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            room_type: string;
+            readonly room_type_name: string;
+            /** Format: uuid */
+            rate_plan: string;
+            readonly rate_plan_name: string;
+            /** Format: uuid */
+            room?: string | null;
+            readonly room_number: string | null;
+            /** Format: date */
+            arrival: string;
+            /** Format: date */
+            departure: string;
+            adults: number;
+            children_ages?: number[];
+            readonly status: components["schemas"]["StatusEnum"];
+            /** Reason for the cancellation */
+            readonly cancellation_reason: string;
+            /** Format: decimal */
+            readonly price: string;
+            /** Format: decimal */
+            readonly calculated_price: string | null;
+            /**
+             * Agreed price
+             * Format: decimal
+             */
+            manual_price?: string | null;
+            /** Reason for the agreed price */
+            manual_price_reason?: string;
+            readonly nights: components["schemas"]["ReservedNight"][];
+            readonly is_deleted: boolean;
+            /** Format: uuid */
+            reservation: string;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        ReservedRoomRequest: {
+            /** Format: uuid */
+            room_type: string;
+            /** Format: uuid */
+            rate_plan: string;
+            /** Format: uuid */
+            room?: string | null;
+            /** Format: date */
+            arrival: string;
+            /** Format: date */
+            departure: string;
+            adults: number;
+            children_ages?: number[];
+            /**
+             * Agreed price
+             * Format: decimal
+             */
+            manual_price?: string | null;
+            /** Reason for the agreed price */
+            manual_price_reason?: string;
+            /** Format: uuid */
+            reservation: string;
+        };
         ResetPasswordRequest: {
             password: string;
         };
@@ -6547,6 +7534,20 @@ export interface components {
         RoomBulkUpdateResult: {
             updated: number;
         };
+        RoomOffer: {
+            /** Format: uuid */
+            room_type: string;
+            readonly room_type_name: string;
+            /** Format: uuid */
+            rate_plan: string;
+            readonly rate_plan_name: string;
+            /** Format: decimal */
+            total: string | null;
+            nights: components["schemas"]["PriceNight"][];
+            problems: string[];
+            /** @description Free rooms of the type for the whole stay. */
+            free: number;
+        };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         RoomOutage: {
             /** Format: uuid */
@@ -6597,6 +7598,21 @@ export interface components {
             /** Активен */
             is_active?: boolean;
             notes?: string;
+        };
+        RoomSearchRequest: {
+            /** Format: uuid */
+            property: string;
+            /** Format: date */
+            arrival: string;
+            /** Format: date */
+            departure: string;
+            adults: number;
+            children_ages?: number[];
+            /**
+             * Format: uuid
+             * @description The one being changed: its own room counts as free.
+             */
+            reserved_room?: string | null;
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         RoomType: {
@@ -6766,6 +7782,27 @@ export interface components {
         SetPricesResult: {
             nights: number;
         };
+        /**
+         * @description * `phone` - Phone
+         *     * `email` - E-mail
+         *     * `walk_in` - At the reception
+         *     * `website` - Website
+         *     * `agency` - Agency
+         *     * `booking` - Booking.com
+         *     * `other` - Other
+         * @enum {string}
+         */
+        SourceEnum: "phone" | "email" | "walk_in" | "website" | "agency" | "booking" | "other";
+        /**
+         * @description * `inquiry` - Inquiry
+         *     * `confirmed` - Confirmed
+         *     * `checked_in` - Checked in
+         *     * `checked_out` - Checked out
+         *     * `cancelled` - Cancelled
+         *     * `no_show` - No-show
+         * @enum {string}
+         */
+        StatusEnum: "inquiry" | "confirmed" | "checked_in" | "checked_out" | "cancelled" | "no_show";
         StayRequest: {
             /** Format: uuid */
             property: string;
@@ -10330,6 +11367,172 @@ export interface operations {
             };
         };
     };
+    payments_list: {
+        parameters: {
+            query?: {
+                /** @description List only deleted records. */
+                deleted?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                reservation?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPaymentList"];
+                };
+            };
+        };
+    };
+    payments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PaymentRequest"];
+                "multipart/form-data": components["schemas"]["PaymentRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+        };
+    };
+    payments_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+        };
+    };
+    payments_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    payments_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPaymentRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPaymentRequest"];
+                "multipart/form-data": components["schemas"]["PatchedPaymentRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+        };
+    };
+    payments_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    payments_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+        };
+    };
     price_quotes_create: {
         parameters: {
             query?: {
@@ -10967,6 +12170,503 @@ export interface operations {
             };
         };
     };
+    reservations_list: {
+        parameters: {
+            query?: {
+                /** @description List only deleted records. */
+                deleted?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /**
+                 * @description * `arriving` - Arriving today
+                 *     * `departing` - Departing today
+                 *     * `upcoming` - Upcoming
+                 *     * `current` - Staying tonight
+                 *     * `past` - Past
+                 */
+                period?: "arriving" | "current" | "departing" | "past" | "upcoming";
+                property?: string;
+                /** @description A search term. */
+                search?: string;
+                /**
+                 * @description * `phone` - Phone
+                 *     * `email` - E-mail
+                 *     * `walk_in` - At the reception
+                 *     * `website` - Website
+                 *     * `agency` - Agency
+                 *     * `booking` - Booking.com
+                 *     * `other` - Other
+                 */
+                source?: "agency" | "booking" | "email" | "other" | "phone" | "walk_in" | "website";
+                /**
+                 * @description * `inquiry` - Inquiry
+                 *     * `confirmed` - Confirmed
+                 *     * `checked_in` - Checked in
+                 *     * `checked_out` - Checked out
+                 *     * `cancelled` - Cancelled
+                 *     * `no_show` - No-show
+                 */
+                status?: "cancelled" | "checked_in" | "checked_out" | "confirmed" | "inquiry" | "no_show";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedReservationList"];
+                };
+            };
+        };
+    };
+    reservations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReservationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReservationRequest"];
+                "multipart/form-data": components["schemas"]["ReservationRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
+    reservations_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
+    reservations_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    reservations_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedReservationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedReservationRequest"];
+                "multipart/form-data": components["schemas"]["PatchedReservationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
+    reservations_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReasonRequest"];
+                "multipart/form-data": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
+    reservations_confirm_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
+    reservations_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    reservations_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
+    reserved_rooms_list: {
+        parameters: {
+            query?: {
+                /** @description List only deleted records. */
+                deleted?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                reservation?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedReservedRoomList"];
+                };
+            };
+        };
+    };
+    reserved_rooms_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReservedRoomRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReservedRoomRequest"];
+                "multipart/form-data": components["schemas"]["ReservedRoomRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservedRoom"];
+                };
+            };
+        };
+    };
+    reserved_rooms_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservedRoom"];
+                };
+            };
+        };
+    };
+    reserved_rooms_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    reserved_rooms_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedReservedRoomRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedReservedRoomRequest"];
+                "multipart/form-data": components["schemas"]["PatchedReservedRoomRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservedRoom"];
+                };
+            };
+        };
+    };
+    reserved_rooms_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReasonRequest"];
+                "multipart/form-data": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservedRoom"];
+                };
+            };
+        };
+    };
+    reserved_rooms_free_rooms_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FreeRoom"][];
+                };
+            };
+        };
+    };
+    reserved_rooms_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    reserved_rooms_no_show_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservedRoom"];
+                };
+            };
+        };
+    };
+    reserved_rooms_reopen_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservedRoom"];
+                };
+            };
+        };
+    };
+    reserved_rooms_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservedRoom"];
+                };
+            };
+        };
+    };
     roles_list: {
         parameters: {
             query?: {
@@ -11147,6 +12847,36 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PermissionModule"][];
+                };
+            };
+        };
+    };
+    room_offers_create: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoomSearchRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RoomSearchRequest"];
+                "multipart/form-data": components["schemas"]["RoomSearchRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomOffer"][];
                 };
             };
         };

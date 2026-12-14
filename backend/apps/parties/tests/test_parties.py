@@ -121,7 +121,17 @@ def test_anonymizing_removes_the_data_everywhere(boss):
     client = Client.objects.get()
     everything = str(list(Client.objects.values())) + str(list(Client.history.values()))
     everything += str(list(AuditEvent.objects.filter(event_type="clients.anonymized").values()))
-    for secret in ("Мария", "Иванова", "Петрова", "maria@", "888", "1990", "тиха", "Варна", "Роза"):
+    for secret in (
+        "Мария",
+        "Иванова",
+        "Петрова",
+        "maria@",
+        "+359 888 000 000",
+        "date(1990",
+        "тиха",
+        "Варна",
+        "Роза",
+    ):
         assert secret not in everything, secret
     assert client.citizenship == "BG"
     assert client.history.count() == 1

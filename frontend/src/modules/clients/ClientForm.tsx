@@ -9,8 +9,14 @@ import { ContactFields, contactValues, withFullWebsite } from "../organizations/
 import { type Client, clients } from "./api";
 import { useClientName } from "./useClientName";
 
+interface ClientFormProps {
+  client: Client | null;
+  onCreated?: (client: Client) => void;
+  onClose: () => void;
+}
+
 /** A person and a company have different fields; the kind is chosen only when creating. */
-export function ClientForm({ client, onClose }: { client: Client | null; onClose: () => void }) {
+export function ClientForm({ client, onCreated, onClose }: ClientFormProps) {
   const { t } = useTranslation();
   const nameOf = useClientName();
   const kinds = useChoices("client_kind");
@@ -53,13 +59,17 @@ export function ClientForm({ client, onClose }: { client: Client | null; onClose
       form={form}
       size="xl"
       onClose={onClose}
-      onSubmit={({ kind, ...values }) => {
+      onSubmit={async ({ kind, ...values }) => {
         const input = {
           ...withFullWebsite(values),
           birth_date: values.birth_date || null,
           citizenship: values.citizenship ?? "",
         };
-        return client ? clients.update(client.id, input) : clients.create({ ...input, kind });
+        if (client) await clients.update(client.id, input);
+        else {
+          const created = await clients.create({ ...input, kind });
+          onCreated?.(created);
+        }
       }}
     >
       {!client && (

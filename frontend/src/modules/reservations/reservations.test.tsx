@@ -1,0 +1,311 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it } from "vitest";
+
+import { apiError, json, makeUser, mockApi, renderApp } from "../../test/utils";
+import { addDays, toIso } from "../pricing/dates";
+
+const id = (number: number) => `00000000-0000-0000-0000-${String(number).padStart(12, "0")}`;
+const [HOTEL, TYPE, PLAN, CLIENT, RESERVATION, ROOM, NUMBER, CASH] = [1, 2, 3, 4, 5, 6, 7, 8].map(id);
+const ONE = `/api/v1/reservations/${RESERVATION}/`;
+const ROOM_URL = `/api/v1/reserved-rooms/${ROOM}/`;
+const today = toIso(new Date());
+const tomorrow = toIso(addDays(new Date(), 1));
+const page = (results: unknown[]) => json({ count: results.length, results });
+
+const offer = {
+  room_type: TYPE,
+  room_type_name: "Двойна",
+  rate_plan: PLAN,
+  rate_plan_name: "Със закуска",
+  total: "100.00",
+  problems: [],
+  nights: [],
+  free: 2,
+};
+const room = {
+  id: ROOM,
+  reservation: RESERVATION,
+  room_type: TYPE,
+  room_type_name: "Двойна",
+  rate_plan: PLAN,
+  rate_plan_name: "Със закуска",
+  room: null,
+  room_number: null,
+  arrival: today,
+  departure: tomorrow,
+  adults: 2,
+  children_ages: [5],
+  status: "confirmed",
+  cancellation_reason: "",
+  price: "100.00",
+  calculated_price: "100.00",
+  manual_price: null,
+  manual_price_reason: "",
+  nights: [],
+  is_deleted: false,
+};
+const reservation = {
+  id: RESERVATION,
+  number: 17,
+  property: HOTEL,
+  property_name: "Хотел Море",
+  client: CLIENT,
+  client_name: "Мария Иванова",
+  payer: null,
+  payer_name: null,
+  source: "phone",
+  external_reference: "",
+  hold_until: null,
+  is_expired: false,
+  deposit_amount: "0.00",
+  deposit_due: null,
+  notes: "",
+  rooms: [room],
+  status: "confirmed",
+  arrival: today,
+  departure: tomorrow,
+  total: "100.00",
+  paid: "30.00",
+  balance: "70.00",
+  is_deleted: false,
+};
+const inquiry = { ...reservation, status: "inquiry", hold_until: today };
+const maria = { id: CLIENT, display_name: "Мария Иванова", phone: "0888", email: "", is_deleted: false };
+const BASIC = ["reservations.view", "reservations.manage", "clients.view"];
+
+function open(path: string, handlers: Parameters<typeof mockApi>[0] = {}, permissions = BASIC) {
+  const requests = mockApi({
+    "GET /api/v1/auth/me/": () => json(makeUser({ permissions })),
+    "GET /api/v1/properties/options/": () => json([{ id: HOTEL, name: "Хотел Море", is_active: true }]),
+    "GET /api/v1/payment-methods/options/": () =>
+      json([{ id: CASH, name: "В брой", translations: {}, is_active: true }]),
+    "GET /api/v1/clients/": () => page([maria]),
+    "GET /api/v1/reservations/": () => page([reservation]),
+    [`GET ${ONE}`]: () => json(reservation),
+    "GET /api/v1/reserved-rooms/": () => page([room]),
+    "GET /api/v1/payments/": () => page([]),
+    "POST /api/v1/room-offers/": () => json([offer]),
+    ...handlers,
+  });
+  renderApp(path);
+  return requests;
+}
+const dialog = () => within(screen.getByRole("dialog"));
+const click = (name: string | RegExp) => userEvent.click(screen.getByRole("button", { name }));
+const save = () => userEvent.click(dialog().getByRole("button", { name: "Запази" }));
+const bodies = (requests: ReturnType<typeof mockApi>, method: string, path: string) =>
+  requests.filter((request) => request.method === method && request.path === path).map(({ body }) => body);
+const roomMenu = async (item: string) => {
+  await userEvent.click(await screen.findByRole("button", { name: /^Още действия/ }));
+  await userEvent.click(await screen.findByRole("menuitem", { name: item }));
+};
+
+describe("new reservation", () => {
+  const start = async (handlers = {}) => {
+    const requests = open("/reservations/new", handlers);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Търси стаи" })).toBeEnabled());
+    await click("Търси стаи");
+    await screen.findByText("свободни: 2");
+    return requests;
+  };
+  const chooseClient = async () => {
+    await userEvent.click(screen.getByRole("combobox", { name: /^Клиент/ }));
+    await userEvent.click(await screen.findByRole("option", { name: "Мария Иванова · 0888" }));
+  };
+
+  it("reserves several rooms, but not more than the free ones", async () => {
+    const requests = await start({ "POST /api/v1/reservations/": () => json(reservation, 201) });
+    await click("Избери");
+    expect(screen.getByText("свободни: 1")).toBeInTheDocument();
+    await click("Избери");
+    expect(screen.getByText("няма свободни")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Избери" })).toBeDisabled();
+    expect(screen.getByText(/^Общо: 200,00/)).toBeInTheDocument();
+
+    await click("Запиши резервацията");
+    expect(await screen.findByText("Полето е задължително.")).toBeInTheDocument();
+    await chooseClient();
+    await click("Запиши резервацията");
+    expect(await screen.findByText("Резервация № 17")).toBeInTheDocument();
+
+    const stay = { arrival: today, departure: tomorrow, adults: 2, children_ages: [] };
+    const chosen = { ...stay, room_type: TYPE, rate_plan: PLAN };
+    expect(bodies(requests, "POST", "/api/v1/reservations/")).toEqual([
+      expect.objectContaining({
+        property: HOTEL,
+        client: CLIENT,
+        payer: null,
+        confirmed: true,
+        hold_until: null,
+        deposit_amount: "0",
+        rooms: [chosen, chosen],
+      }),
+    ]);
+  });
+
+  it("takes a payer who is created meanwhile, without saving the reservation", async () => {
+    const petar = { ...maria, id: id(40), display_name: "Петър Петров", phone: "" };
+    const requests = open(
+      "/reservations/new",
+      {
+        "GET /api/v1/countries/options/": () => json([]),
+        "POST /api/v1/clients/": () => json(petar, 201),
+      },
+      [...BASIC, "clients.manage"],
+    );
+    await waitFor(() => expect(screen.getByRole("button", { name: "Търси стаи" })).toBeEnabled());
+    await click("Търси стаи");
+    await userEvent.click(await screen.findByRole("button", { name: "Избери" }));
+    await chooseClient();
+    await click("Платец: Нов клиент");
+    await userEvent.type(await dialog().findByLabelText(/^Име \*/), "Петър");
+    await userEvent.type(dialog().getByLabelText(/^Фамилия/), "Петров");
+    await save();
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.getByRole("combobox", { name: /^Платец/ })).toHaveValue("Петър Петров");
+    expect(bodies(requests, "POST", "/api/v1/reservations/")).toEqual([]);
+  });
+
+  it("asks for a term of an inquiry and shows why it is refused", async () => {
+    const requests = await start({
+      "POST /api/v1/reservations/": () =>
+        apiError("validation_error", 400, { room_type: ["Няма свободна стая."] }),
+    });
+    await click("Избери");
+    await chooseClient();
+    await userEvent.click(screen.getByText("Запитване"));
+    await click("Запиши резервацията");
+    expect(await screen.findByText("Полето е задължително.")).toBeInTheDocument();
+    expect(bodies(requests, "POST", "/api/v1/reservations/")).toEqual([]);
+
+    await userEvent.type(screen.getByLabelText(/^Пази се до/), tomorrow);
+    await click("Запиши резервацията");
+    expect(await screen.findByText("Няма свободна стая.")).toBeInTheDocument();
+    expect(bodies(requests, "POST", "/api/v1/reservations/")).toEqual([
+      expect.objectContaining({ confirmed: false, hold_until: tomorrow }),
+    ]);
+  });
+});
+
+describe("reservation", () => {
+  it("is listed and filtered", async () => {
+    const requests = open("/reservations");
+    expect(await screen.findByRole("link", { name: "17" })).toHaveAttribute(
+      "href",
+      `/reservations/${RESERVATION}`,
+    );
+    await userEvent.click(screen.getByRole("combobox", { name: "Период" }));
+    await userEvent.click(await screen.findByRole("option", { name: "Пристигат днес" }));
+    await waitFor(() =>
+      expect(
+        requests.some(({ path, query }) => path.endsWith("reservations/") && query.period === "arriving"),
+      ).toBe(true),
+    );
+  });
+
+  it("is confirmed from an inquiry", async () => {
+    const requests = open(`/reservations/${RESERVATION}`, {
+      [`GET ${ONE}`]: () => json(inquiry),
+      [`POST ${ONE}confirm/`]: () => json(reservation),
+    });
+    await userEvent.click(await screen.findByRole("button", { name: "Потвърди" }));
+    expect(await screen.findByText("Резервацията е потвърдена.")).toBeInTheDocument();
+    expect(bodies(requests, "POST", `${ONE}confirm/`)).toHaveLength(1);
+  });
+
+  it("shows that the term of an inquiry has passed", async () => {
+    open(`/reservations/${RESERVATION}`, { [`GET ${ONE}`]: () => json({ ...inquiry, is_expired: true }) });
+    expect(await screen.findByText("Изтекло запитване")).toBeInTheDocument();
+  });
+
+  it("is cancelled with a reason", async () => {
+    const requests = open(`/reservations/${RESERVATION}`, {
+      [`POST ${ONE}cancel/`]: () => json({ ...reservation, status: "cancelled" }),
+    });
+    await userEvent.click(await screen.findByRole("button", { name: "Анулирай" }));
+    await userEvent.type(await screen.findByLabelText("Причина"), "Болест");
+    await save();
+    await waitFor(() => expect(bodies(requests, "POST", `${ONE}cancel/`)).toEqual([{ reason: "Болест" }]));
+  });
+
+  it("cannot be changed without the right", async () => {
+    open(`/reservations/${RESERVATION}`, {}, ["reservations.view"]);
+    expect(await screen.findByText("Мария Иванова")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Мария Иванова" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Анулирай" })).not.toBeInTheDocument();
+  });
+});
+
+describe("reserved room", () => {
+  it("gets one of the free rooms", async () => {
+    const requests = open(`/reservations/${RESERVATION}`, {
+      [`GET ${ROOM_URL}free-rooms/`]: () => json([{ id: NUMBER, number: "101", floor: 1 }]),
+      [`PATCH ${ROOM_URL}`]: () => json(room),
+    });
+    await roomMenu("Избери номер на стая");
+    await userEvent.click(await screen.findByRole("combobox", { name: "Стая" }));
+    await userEvent.click(await screen.findByRole("option", { name: "101" }));
+    await save();
+    await waitFor(() => expect(bodies(requests, "PATCH", ROOM_URL)).toEqual([{ room: NUMBER }]));
+  });
+
+  const edit = async (permissions: string[]) => {
+    const requests = open(
+      `/reservations/${RESERVATION}`,
+      { [`PATCH ${ROOM_URL}`]: () => json(room) },
+      permissions,
+    );
+    await userEvent.click(await screen.findByRole("button", { name: /^Редактирай.*Двойна/ }));
+    expect(await dialog().findByText(/По ценовата листа: 100,00.*свободни: 2/)).toBeInTheDocument();
+    return requests;
+  };
+
+  it("needs a reason for an agreed price", async () => {
+    const requests = await edit([...BASIC, "reservations.price"]);
+    await userEvent.type(dialog().getByLabelText(/^Договорена цена/), "80");
+    await save();
+    expect(await dialog().findByText("Полето е задължително.")).toBeInTheDocument();
+    await userEvent.type(dialog().getByLabelText(/^Причина за цената/), "Постоянен гост");
+    await save();
+    await waitFor(() =>
+      expect(bodies(requests, "PATCH", ROOM_URL)).toEqual([
+        expect.objectContaining({ manual_price: "80", manual_price_reason: "Постоянен гост" }),
+      ]),
+    );
+  });
+
+  it("does not offer an agreed price without the right", async () => {
+    const requests = await edit(BASIC);
+    expect(dialog().queryByLabelText(/^Договорена цена/)).not.toBeInTheDocument();
+    await save();
+    await waitFor(() => expect(bodies(requests, "PATCH", ROOM_URL)).toHaveLength(1));
+    const [body] = bodies(requests, "PATCH", ROOM_URL);
+    expect(body).not.toHaveProperty("manual_price");
+    expect(body).toMatchObject({ children_ages: [5], room_type: TYPE });
+  });
+});
+
+it("records a payment", async () => {
+  const requests = open(`/reservations/${RESERVATION}`, {
+    "POST /api/v1/payments/": () => json({}, 201),
+  });
+  await userEvent.click(await screen.findByRole("tab", { name: "Плащания" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Ново плащане" }));
+  await userEvent.type(await dialog().findByLabelText(/^Сума/), "70");
+  await userEvent.click(dialog().getByRole("combobox", { name: /^Начин на плащане/ }));
+  await userEvent.click(await screen.findByRole("option", { name: "В брой" }));
+  await save();
+  await waitFor(() =>
+    expect(bodies(requests, "POST", "/api/v1/payments/")).toEqual([
+      {
+        reservation: RESERVATION,
+        paid_on: today,
+        amount: "70",
+        is_refund: false,
+        method: CASH,
+        notes: "",
+      },
+    ]),
+  );
+});

@@ -49,12 +49,16 @@ Rules:
   `ServicePrice` by period and age group. Use `HotelService.price_on(day, age_group)`, never read prices directly.
   Prices are in euro and include VAT.
 * `apps.pricing`: `RatePlan` -> `DailyRate` per room type and night (the whole room, standard occupancy), plus
-  `OccupancyDiscount` and `ExtraPersonCharge`. The price of a stay comes only from `calculator.calculate_offers()`;
-  daily prices are written only by `services.set_prices()`, which logs a `RateChange`. A reservation must store the
+  `OccupancyDiscount` and `ExtraPersonCharge`. The price of a stay comes only from `calculator.py`;
+  daily prices are written only by `services.set_prices()`, which logs a `RateChange`. Reservations store the
   calculated amounts, because prices change later.
 * `apps.parties`: shared `Client` (person or company) and `Supplier`, in separate tables with separate permissions.
-  Personal data: `anonymize_client()` erases the record **and its history**; anything new that stores personal data of
-  a client must be erased there and included in `export_client_data()`. Never put names in audit events.
+  Personal data: `anonymize_client()` erases the record **and its history**. A module that stores personal data of a
+  client registers a handler (`parties/privacy.py`) that erases and exports it. Never put names in audit events.
+* `apps.reservations`: `Reservation` -> `ReservedRoom` (a room type for some dates, own status) -> `ReservedNight` (the
+  agreed price). Free rooms are counted only in `availability.py`. Whatever takes a room locks the `Property` row and
+  checks again. An inquiry stops keeping its rooms after `hold_until`; this is decided in the query, not by a job.
+* A record that lives and dies with another one sets `part_of`, so that parts of a deleted record do not block others.
 * Many-to-many fields listed in `_history_m2m_fields` are kept in the history; `BaseModelViewSet` stores them.
 * Countries and currencies are stored by their ISO code and checked with `require_listed()`.
 * Messages for users go through gettext; Bulgarian texts are in `backend/locale/bg/LC_MESSAGES/django.po`

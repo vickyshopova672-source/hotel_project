@@ -14,8 +14,10 @@ import {
   fetchCountries,
   fetchCurrencies,
   fetchMealPlans,
+  fetchPaymentMethods,
   fetchVatCategories,
   mealPlans,
+  paymentMethods,
   type NomenclatureRecord,
   vatCategories,
 } from "./api";
@@ -84,4 +86,5 @@ export const useAmenityCategoryOptions = () =>
   useOptions(amenityCategories.key, fetchAmenityCategories, byId);
 export const useVatCategoryOptions = () => useOptions(vatCategories.key, fetchVatCategories, byId);
 export const useMealPlanOptions = () => useOptions(mealPlans.key, fetchMealPlans, byId);
+export const usePaymentMethodOptions = () => useOptions(paymentMethods.key, fetchPaymentMethods, byId);
 export const useAgeGroupOptions = () => useOptions(ageGroups.key, fetchAgeGroups, byId);

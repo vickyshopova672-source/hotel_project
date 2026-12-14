@@ -50,6 +50,9 @@ class ClientSerializer(CreateOnlyFieldsMixin, serializers.ModelSerializer):
 class ClientDataExportSerializer(serializers.Serializer):
     client = ClientSerializer()
     history = HistoryEntrySerializer(many=True)
+    related = serializers.DictField(
+        child=serializers.ListField(child=serializers.DictField()), help_text="What other modules keep."
+    )
 
 
 class SupplierCategorySerializer(NomenclatureSerializer):

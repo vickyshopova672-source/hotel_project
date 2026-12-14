@@ -2,6 +2,7 @@ import {
   type Icon,
   IconBed,
   IconBuildingBank,
+  IconCalendarCheck,
   IconClipboardList,
   IconLayoutDashboard,
   IconListDetails,
@@ -24,6 +25,12 @@ export interface NavItem {
 /** Main menu. Each module adds its entry here. */
 export const NAV_ITEMS: NavItem[] = [
   { path: "/", label: "nav.dashboard", icon: IconLayoutDashboard },
+  {
+    path: "/reservations",
+    label: "nav.reservations",
+    icon: IconCalendarCheck,
+    permission: "reservations.view",
+  },
   { path: "/hotels", label: "nav.hotels", icon: IconBed, permission: "properties.view" },
   { path: "/clients", label: "nav.clients", icon: IconUserHeart, permission: "clients.view" },
   { path: "/suppliers", label: "nav.suppliers", icon: IconTruckDelivery, permission: "suppliers.view" },

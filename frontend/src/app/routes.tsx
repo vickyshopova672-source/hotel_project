@@ -12,6 +12,9 @@ import { HotelsPage } from "../modules/hotels/HotelsPage";
 import { NomenclaturesPage } from "../modules/nomenclatures/NomenclaturesPage";
 import { VatCategoryPage } from "../modules/nomenclatures/VatLists";
 import { RatePlanPage } from "../modules/pricing/RatePlanPage";
+import { NewReservationPage } from "../modules/reservations/NewReservationPage";
+import { ReservationPage } from "../modules/reservations/ReservationPage";
+import { ReservationsPage } from "../modules/reservations/ReservationsPage";
 import { RolesPage } from "../modules/roles/RolesPage";
 import { HotelServicePage } from "../modules/services/HotelServicePage";
 import { SupplierPage } from "../modules/suppliers/SupplierPage";
@@ -52,6 +55,17 @@ export const routes: RouteObject[] = [
                 children: [{ path: "/hotels/:hotelId/rate-plans/:id", element: <RatePlanPage /> }],
               },
             ],
+          },
+          {
+            element: <RequirePermission code="reservations.view" />,
+            children: [
+              { path: "/reservations", element: <ReservationsPage /> },
+              { path: "/reservations/:id", element: <ReservationPage /> },
+            ],
+          },
+          {
+            element: <RequirePermission code="reservations.manage" />,
+            children: [{ path: "/reservations/new", element: <NewReservationPage /> }],
           },
           {
             element: <RequirePermission code="clients.view" />,

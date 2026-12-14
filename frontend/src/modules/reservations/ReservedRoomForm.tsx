@@ -1,0 +1,152 @@
+import { Group, NumberInput, Select, SimpleGrid, Text, TextInput } from "@mantine/core";
+import { useForm } from "@mantine/form";
+import { useDebouncedValue } from "@mantine/hooks";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+
+import { usePermissions } from "../../auth/permissions";
+import { FormModal } from "../../crud/FormModal";
+import { useLabels } from "../../i18n/useLabels";
+import { emptyStayFields, StayFields, stayInput } from "../pricing/StayFields";
+import { findRooms, type Reservation, type ReservedRoom, reservedRooms, ROOM_OFFERS_KEY } from "./api";
+
+interface ReservedRoomFormProps {
+  reservation: Reservation;
+  /** Null when adding a room. */
+  room: ReservedRoom | null;
+  onClose: () => void;
+}
+
+const unique = (options: { value: string; label: string }[]) => [
+  ...new Map(options.map((option) => [option.value, option])).values(),
+];
+
+/** Dates, guests, room type, plan and agreed price. Shows what the price list says while changing. */
+export function ReservedRoomForm({ reservation, room, onClose }: ReservedRoomFormProps) {
+  const { t } = useTranslation();
+  const { formatMoney } = useLabels();
+  const canSetPrice = usePermissions()("reservations.price");
+  const required = t("validation.required");
+  const form = useForm({
+    initialValues: {
+      arrival: room?.arrival ?? reservation.arrival,
+      departure: room?.departure ?? reservation.departure,
+      adults: (room?.adults ?? 2) as number | string,
+      children_ages: (room?.children_ages ?? []) as (number | string)[],
+      room_type: room?.room_type ?? (null as string | null),
+      rate_plan: room?.rate_plan ?? (null as string | null),
+      manual_price: (room?.manual_price ?? "") as number | string,
+      manual_price_reason: room?.manual_price_reason ?? "",
+    },
+    validate: (values) => ({
+      ...emptyStayFields(values, required),
+      ...(!values.room_type && { room_type: required }),
+      ...(!values.rate_plan && { rate_plan: required }),
+      ...(values.manual_price !== "" &&
+        !values.manual_price_reason.trim() && { manual_price_reason: required }),
+    }),
+  });
+  const { values } = form;
+  const hasManualPrice = values.manual_price !== "";
+
+  const complete = Object.keys(emptyStayFields(values, required)).length === 0;
+  const [stay] = useDebouncedValue(JSON.stringify(stayInput(values)), 300);
+  const { data: offers = [] } = useQuery({
+    queryKey: [ROOM_OFFERS_KEY, reservation.property, room?.id, stay],
+    queryFn: () =>
+      findRooms({
+        ...(JSON.parse(stay) as ReturnType<typeof stayInput>),
+        property: reservation.property,
+        reserved_room: room?.id ?? null,
+      }),
+    enabled: complete,
+    placeholderData: keepPreviousData,
+  });
+  const types = offers.map((offer) => ({ value: offer.room_type, label: offer.room_type_name }));
+  const plans = offers.map((offer) => ({ value: offer.rate_plan, label: offer.rate_plan_name }));
+  // The current ones may have been deactivated since.
+  if (room) {
+    types.unshift({ value: room.room_type, label: room.room_type_name });
+    plans.unshift({ value: room.rate_plan, label: room.rate_plan_name });
+  }
+  const offer = offers.find(
+    ({ room_type, rate_plan }) => room_type === values.room_type && rate_plan === values.rate_plan,
+  );
+
+  return (
+    <FormModal
+      title={room ? t("reservations.editRoom") : t("reservations.addRoom")}
+      form={form}
+      onClose={onClose}
+      onSubmit={({ manual_price, manual_price_reason, room_type, rate_plan, ...rest }) => {
+        const input = {
+          ...stayInput(rest),
+          reservation: reservation.id,
+          room_type: room_type ?? "",
+          rate_plan: rate_plan ?? "",
+          ...(canSetPrice && {
+            manual_price: manual_price === "" ? null : String(manual_price),
+            manual_price_reason: manual_price === "" ? "" : manual_price_reason,
+          }),
+        };
+        return room ? reservedRooms.update(room.id, input) : reservedRooms.create(input);
+      }}
+    >
+      <Group align="flex-end">
+        <StayFields form={form} />
+      </Group>
+      <SimpleGrid cols={{ base: 1, xs: 2 }}>
+        <Select
+          label={t("fields.room_type")}
+          required
+          data={unique(types)}
+          {...form.getInputProps("room_type")}
+        />
+        <Select
+          label={t("fields.rate_plan")}
+          required
+          data={unique(plans)}
+          {...form.getInputProps("rate_plan")}
+        />
+      </SimpleGrid>
+      {offer && (
+        <div aria-live="polite">
+          <Text size="sm">
+            {offer.total === null
+              ? offer.problems.join(" ")
+              : t("reservations.listPrice", { price: formatMoney(offer.total) })}
+            {" · "}
+            {offer.free > 0 ? t("reservations.free", { total: offer.free }) : t("reservations.noneFree")}
+          </Text>
+          {room && (
+            <Text size="xs" c="dimmed">
+              {t("reservations.agreedNightsHint")}
+            </Text>
+          )}
+        </div>
+      )}
+      {canSetPrice && (
+        <SimpleGrid cols={{ base: 1, xs: 2 }}>
+          <NumberInput
+            label={t("fields.manual_price")}
+            description={t("reservations.manualPriceHint")}
+            min={0}
+            max={99999999}
+            decimalScale={2}
+            allowNegative={false}
+            suffix=" €"
+            {...form.getInputProps("manual_price")}
+          />
+          <TextInput
+            label={t("fields.manual_price_reason")}
+            description={t("reservations.manualReasonHint")}
+            required={hasManualPrice}
+            disabled={!hasManualPrice}
+            maxLength={200}
+            {...form.getInputProps("manual_price_reason")}
+          />
+        </SimpleGrid>
+      )}
+    </FormModal>
+  );
+}

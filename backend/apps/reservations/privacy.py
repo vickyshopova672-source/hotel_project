@@ -1,0 +1,67 @@
+"""Personal data in the reservations: see ``apps.parties.privacy``."""
+
+from django.db.models import Q
+from django.utils.translation import gettext as _
+
+from apps.core.exceptions import ConflictError
+from apps.parties.models import Client
+
+from .models import OPEN, Payment, Reservation, ReservedRoom, Status
+
+
+def _reservations(client: Client):
+    return Reservation.all_objects.filter(Q(client=client) | Q(payer=client))
+
+
+class ReservationData:
+    name = "reservations"
+
+    def check_can_erase(self, client: Client) -> None:
+        unfinished = ReservedRoom.objects.filter(
+            status__in=(*OPEN, Status.CHECKED_IN), reservation__in=_reservations(client).alive()
+        )
+        if unfinished.exists():
+            raise ConflictError(
+                _("The client has an unfinished reservation. Finish or cancel it first."),
+                code="client_has_reservations",
+            )
+
+    def erase(self, client: Client) -> None:
+        """The reservations stay for the reports; only the free text may identify the person."""
+        ids = list(_reservations(client).values_list("pk", flat=True))
+        rooms = ReservedRoom.all_objects.filter(reservation__in=ids)
+        payments = Payment.all_objects.filter(reservation__in=ids)
+        room_texts = {"cancellation_reason": "", "manual_price_reason": ""}
+        ReservedRoom.history.filter(id__in=list(rooms.values_list("pk", flat=True))).update(**room_texts)
+        Payment.history.filter(id__in=list(payments.values_list("pk", flat=True))).update(notes="")
+        Reservation.history.filter(id__in=ids).update(notes="", external_reference="")
+        rooms.update(**room_texts)
+        payments.update(notes="")
+        Reservation.all_objects.filter(pk__in=ids).update(notes="", external_reference="")
+
+    def export(self, client: Client) -> list[dict]:
+        records = _reservations(client).select_related("property").prefetch_related("rooms", "payments")
+        return [
+            {
+                "hotel": record.property.name,
+                "number": record.number,
+                "created_at": record.created_at.isoformat(),
+                "notes": record.notes,
+                "rooms": [
+                    {
+                        "arrival": room.arrival.isoformat(),
+                        "departure": room.departure.isoformat(),
+                        "adults": room.adults,
+                        "children_ages": room.children_ages,
+                        "status": room.status,
+                        "price": str(room.price),
+                    }
+                    for room in record.rooms.all()
+                ],
+                "payments": [
+                    {"date": payment.paid_on.isoformat(), "amount": str(payment.signed_amount)}
+                    for payment in record.payments.all()
+                ],
+            }
+            for record in records
+        ]

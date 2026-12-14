@@ -1,0 +1,187 @@
+from rest_framework import serializers
+
+from apps.core.api.fields import CreateOnlyFieldsMixin, PublicIdRelatedField
+from apps.nomenclatures.models import PaymentMethod
+from apps.organizations.api.serializers import in_scope, property_field
+from apps.parties.models import Client
+from apps.pricing.api.serializers import LocalNameField, OfferSerializer, StaySerializer, price_field
+from apps.pricing.models import RatePlan
+from apps.reservations.models import Payment, Reservation, ReservedNight, ReservedRoom, Status
+from apps.rooms.api.serializers import room_field, room_type_field
+from apps.rooms.models import MAX_GUESTS, Room
+
+
+def child_ages_field(**kwargs):
+    return serializers.ListField(
+        child=serializers.IntegerField(min_value=0, max_value=17), max_length=MAX_GUESTS, **kwargs
+    )
+
+
+# --------------------------------------------------------------------------
+# Reserved rooms
+# --------------------------------------------------------------------------
+class ReservedNightSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ReservedNight
+        fields = ["day", "calculated", "amount"]
+
+
+class NewReservedRoomSerializer(serializers.ModelSerializer):
+    """A room inside a reservation that is being created."""
+
+    id = serializers.UUIDField(source="public_id", read_only=True)
+    room_type = room_type_field()
+    room_type_name = LocalNameField(source="room_type")
+    rate_plan = PublicIdRelatedField(queryset=RatePlan.objects.all(), scope=in_scope(RatePlan))
+    rate_plan_name = LocalNameField(source="rate_plan")
+    room = room_field(allow_null=True, required=False)
+    room_number = serializers.CharField(source="room.number", read_only=True, default=None, allow_null=True)
+    children_ages = child_ages_field(required=False)
+    calculated_price = price_field(read_only=True, allow_null=True)
+    nights = ReservedNightSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = ReservedRoom
+        fields = [
+            "id",
+            "room_type",
+            "room_type_name",
+            "rate_plan",
+            "rate_plan_name",
+            "room",
+            "room_number",
+            "arrival",
+            "departure",
+            "adults",
+            "children_ages",
+            "status",
+            "cancellation_reason",
+            "price",
+            "calculated_price",
+            "manual_price",
+            "manual_price_reason",
+            "nights",
+            "is_deleted",
+        ]
+        read_only_fields = ["status", "cancellation_reason", "price", "is_deleted"]
+
+
+class ReservedRoomSerializer(CreateOnlyFieldsMixin, NewReservedRoomSerializer):
+    reservation = PublicIdRelatedField(queryset=Reservation.objects.all(), scope=in_scope(Reservation))
+
+    class Meta(NewReservedRoomSerializer.Meta):
+        fields = [*NewReservedRoomSerializer.Meta.fields, "reservation"]
+        create_only_fields = ["reservation"]
+
+
+class FreeRoomSerializer(serializers.ModelSerializer):
+    id = serializers.UUIDField(source="public_id")
+
+    class Meta:
+        model = Room
+        fields = ["id", "number", "floor"]
+
+
+class ReasonSerializer(serializers.Serializer):
+    reason = serializers.CharField(max_length=200, allow_blank=True, default="")
+
+
+# --------------------------------------------------------------------------
+# Reservations
+# --------------------------------------------------------------------------
+class ReservationSerializer(CreateOnlyFieldsMixin, serializers.ModelSerializer):
+    id = serializers.UUIDField(source="public_id", read_only=True)
+    property = property_field()
+    property_name = serializers.CharField(source="property.name", read_only=True)
+    client = PublicIdRelatedField(queryset=Client.objects.all())
+    client_name = serializers.CharField(source="client.display_name", read_only=True)
+    payer = PublicIdRelatedField(queryset=Client.objects.all(), allow_null=True, required=False)
+    payer_name = serializers.CharField(
+        source="payer.display_name", read_only=True, default=None, allow_null=True
+    )
+    confirmed = serializers.BooleanField(
+        write_only=True,
+        required=False,
+        help_text="Only when creating; true by default. An inquiry needs hold_until.",
+    )
+    rooms = NewReservedRoomSerializer(many=True)
+    status = serializers.ChoiceField(choices=Status.choices, read_only=True)
+    arrival = serializers.DateField(read_only=True)
+    departure = serializers.DateField(read_only=True)
+    total = price_field(read_only=True)
+    paid = price_field(read_only=True)
+    balance = price_field(read_only=True)
+
+    class Meta:
+        model = Reservation
+        fields = [
+            "id",
+            "number",
+            "property",
+            "property_name",
+            "client",
+            "client_name",
+            "payer",
+            "payer_name",
+            "source",
+            "external_reference",
+            "confirmed",
+            "hold_until",
+            "is_expired",
+            "deposit_amount",
+            "deposit_due",
+            "notes",
+            "rooms",
+            "status",
+            "arrival",
+            "departure",
+            "total",
+            "paid",
+            "balance",
+            "is_deleted",
+        ]
+        read_only_fields = ["number", "is_expired", "is_deleted"]
+        create_only_fields = ["property", "rooms", "confirmed"]
+
+    def get_fields(self):
+        fields = super().get_fields()
+        if fields["confirmed"].read_only:
+            del fields["confirmed"]
+        return fields
+
+
+class RoomSearchSerializer(StaySerializer):
+    reserved_room = PublicIdRelatedField(
+        queryset=ReservedRoom.objects.all(),
+        scope=in_scope(ReservedRoom, "reservation__property"),
+        allow_null=True,
+        required=False,
+        help_text="The one being changed: its own room counts as free.",
+    )
+
+
+class RoomOfferSerializer(OfferSerializer):
+    free = serializers.IntegerField(help_text="Free rooms of the type for the whole stay.")
+
+
+class PaymentSerializer(CreateOnlyFieldsMixin, serializers.ModelSerializer):
+    id = serializers.UUIDField(source="public_id", read_only=True)
+    reservation = PublicIdRelatedField(queryset=Reservation.objects.all(), scope=in_scope(Reservation))
+    method = PublicIdRelatedField(queryset=PaymentMethod.objects.all())
+    method_name = LocalNameField(source="method")
+
+    class Meta:
+        model = Payment
+        fields = [
+            "id",
+            "reservation",
+            "paid_on",
+            "amount",
+            "is_refund",
+            "method",
+            "method_name",
+            "notes",
+            "is_deleted",
+        ]
+        read_only_fields = ["is_deleted"]
+        create_only_fields = ["reservation"]

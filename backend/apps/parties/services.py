@@ -13,6 +13,7 @@ from apps.core.services import ensure_unique, save_record
 from apps.nomenclatures.models import Country, require_listed
 from apps.organizations.services import check_account_numbers, check_company_numbers
 
+from . import privacy
 from .models import Client, ClientKind, Supplier, SupplierBankAccount
 
 PERSON_FIELDS = ("first_name", "middle_name", "last_name", "citizenship")
@@ -95,6 +96,8 @@ def anonymize_client(client: Client, *, request=None) -> None:
     _require_person(client)
     if client.is_anonymized:
         raise ConflictError(_("The data of this client has been anonymized."), code="client_anonymized")
+    privacy.check_can_erase(client)
+    privacy.erase(client)
     texts = ("first_name", "middle_name", "last_name", "marketing_consent_source", "notes")
     for field in (*texts, "city", "postal_code", "address", "phone", "email", "website"):
         setattr(client, field, "")
@@ -114,7 +117,7 @@ def export_client_data(client: Client, *, request=None) -> dict:
     """Everything we keep about the person, for a request under article 15 of GDPR."""
     _require_person(client)
     record_event(AuditEventType.CLIENT_DATA_EXPORTED, target=client, request=request)
-    return {"client": client, "history": record_history(client)}
+    return {"client": client, "history": record_history(client), "related": privacy.export(client)}
 
 
 # --------------------------------------------------------------------------

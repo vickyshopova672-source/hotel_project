@@ -41,6 +41,11 @@ export function FormModal<V extends object>(props: FormModalProps<V>) {
     setAlert(isValidation && other.length > 0 ? other.join(" ") : errorMessage(error));
   };
 
+  const submit = form.onSubmit((values) => {
+    setAlert(null);
+    save.mutate(values, { onError: showError });
+  });
+
   return (
     <Modal
       opened
@@ -52,10 +57,11 @@ export function FormModal<V extends object>(props: FormModalProps<V>) {
     >
       <form
         noValidate
-        onSubmit={form.onSubmit((values) => {
-          setAlert(null);
-          save.mutate(values, { onError: showError });
-        })}
+        onSubmit={(event) => {
+          // The dialog may be opened from another form, which must not be submitted with it.
+          event.stopPropagation();
+          submit(event);
+        }}
       >
         <Stack>
           {alert && (

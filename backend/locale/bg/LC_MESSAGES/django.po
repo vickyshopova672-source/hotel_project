@@ -257,3 +257,79 @@ msgstr "вид стая"
 
 msgid "age group"
 msgstr "възрастова група"
+
+msgid "The client has an unfinished reservation. Finish or cancel it first."
+msgstr "Клиентът има неприключила резервация. Първо я приключете или анулирайте."
+
+msgid "Guests have been checked in. The reservation cannot be deleted."
+msgstr "По резервацията вече има настаняване и тя не може да се изтрие."
+
+msgid "This client is not active."
+msgstr "Този клиент не е активен."
+
+msgid "Enter until when the inquiry keeps the rooms."
+msgstr "Въведете до кога запитването пази стаите."
+
+msgid "The date is in the past."
+msgstr "Датата е в миналото."
+
+msgid "The date is in the future."
+msgstr "Датата е в бъдещето."
+
+msgid "Add at least one room."
+msgstr "Добавете поне една стая."
+
+#, python-format
+msgid "There is no free room “%(type)s” for the night of %(day)s."
+msgstr "Няма свободна стая „%(type)s“ за нощувката на %(day)s."
+
+msgid "The room is not free for the whole stay."
+msgstr "Стаята не е свободна за целия престой."
+
+msgid "The rate plan belongs to another hotel."
+msgstr "Ценовият план е от друг хотел."
+
+msgid "It is not active."
+msgstr "Не е активен."
+
+msgid "Enter the reason for the agreed price."
+msgstr "Въведете причина за договорената цена."
+
+msgid "This reserved room cannot be changed any more."
+msgstr "Тази стая от резервацията вече не може да се променя."
+
+msgid "The term of the inquiry has passed."
+msgstr "Срокът на запитването е изтекъл."
+
+msgid "There is nothing to confirm."
+msgstr "Няма какво да се потвърди."
+
+msgid "There is nothing to cancel."
+msgstr "Няма какво да се анулира."
+
+msgid "Only a confirmed guest whose arrival date has come can be a no-show."
+msgstr "„Неявил се“ е възможно само за потвърдена резервация, чиято дата на пристигане е дошла."
+
+msgid "The reserved room is not cancelled."
+msgstr "Стаята от резервацията не е анулирана."
+
+msgid "This is the only room. Cancel or delete the whole reservation."
+msgstr "Това е единствената стая. Анулирайте или изтрийте цялата резервация."
+
+msgid "This payment method is not active."
+msgstr "Този начин на плащане не е активен."
+
+msgid "More would be returned than has been paid."
+msgstr "Върнатото би станало повече от платеното."
+
+msgid "You are not allowed to change the calculated price."
+msgstr "Нямате право да променяте изчислената цена."
+
+msgid "reservations"
+msgstr "резервации"
+
+msgid "reserved rooms"
+msgstr "резервирани стаи"
+
+msgid "payments"
+msgstr "плащания"

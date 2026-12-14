@@ -141,6 +141,9 @@ class SoftDeleteModel(models.Model):
 
     # Reverse relations (accessor names) that must NOT block soft deletion.
     soft_delete_ignored_relations: tuple[str, ...] = ()
+    # Name of the foreign key to the record this one is a part of. When that record is deleted,
+    # its parts do not keep other records in use, although they are not marked as deleted.
+    part_of: str | None = None
 
     class Meta:
         abstract = True
