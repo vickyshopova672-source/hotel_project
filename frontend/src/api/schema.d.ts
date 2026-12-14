@@ -1118,6 +1118,147 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/extra-person-charges/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["extra_person_charges_list"];
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["extra_person_charges_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/extra-person-charges/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["extra_person_charges_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        delete: operations["extra_person_charges_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        patch: operations["extra_person_charges_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/extra-person-charges/{public_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["extra_person_charges_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/extra-person-charges/{public_id}/restore/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["extra_person_charges_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/": {
         parameters: {
             query?: never;
@@ -1597,6 +1738,147 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/occupancy-discounts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["occupancy_discounts_list"];
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["occupancy_discounts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/occupancy-discounts/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["occupancy_discounts_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        delete: operations["occupancy_discounts_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        patch: operations["occupancy_discounts_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/occupancy-discounts/{public_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["occupancy_discounts_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/occupancy-discounts/{public_id}/restore/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["occupancy_discounts_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/outlets/": {
         parameters: {
             query?: never;
@@ -1826,6 +2108,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/price-quotes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The price of a stay. Stores nothing, so the right to view prices is enough. */
+        post: operations["price_quotes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/properties/": {
         parameters: {
             query?: never;
@@ -2049,6 +2348,198 @@ export interface paths {
          *     ``?deleted=true`` lists only them.
          */
         post: operations["property_operators_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rate-changes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Who set which prices and when. */
+        get: operations["rate_changes_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rate-plans/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["rate_plans_list"];
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["rate_plans_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rate-plans/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["rate_plans_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        delete: operations["rate_plans_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        patch: operations["rate_plans_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/rate-plans/{public_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["rate_plans_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rate-plans/{public_id}/prices/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The daily prices in a period. A night that is not listed has no price. */
+        get: operations["rate_plans_prices_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rate-plans/{public_id}/restore/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["rate_plans_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rate-plans/{public_id}/set-prices/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Sets prices for a period; ``null`` stops the sale. Room types not given are not changed. */
+        post: operations["rate_plans_set_prices_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4330,6 +4821,17 @@ export interface components {
             readonly must_change_password: boolean;
             readonly permissions: string[];
         };
+        DailyRate: {
+            /** Format: uuid */
+            room_type: string;
+            /**
+             * Night of
+             * Format: date
+             */
+            day: string;
+            /** Format: decimal */
+            price?: string | null;
+        };
         /**
          * @description * `auth.login_succeeded` - Login succeeded
          *     * `auth.login_failed` - Login failed
@@ -4349,6 +4851,55 @@ export interface components {
          * @enum {string}
          */
         EventTypeEnum: "auth.login_succeeded" | "auth.login_failed" | "auth.logout" | "auth.account_locked" | "auth.password_changed" | "users.password_reset" | "users.unlocked" | "users.roles_changed" | "users.access_changed" | "roles.permissions_changed" | "clients.anonymized" | "clients.data_exported" | "superadmin.created" | "superadmin.recovered" | "superadmin.recovery_failed";
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        ExtraPersonCharge: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            rate_plan: string;
+            /** Format: uuid */
+            room_type?: string | null;
+            /** Calculated as */
+            mode: components["schemas"]["ModeEnum"];
+            /** Format: decimal */
+            value: string;
+            /**
+             * From
+             * Format: date
+             */
+            valid_from?: string | null;
+            /**
+             * Until
+             * Format: date
+             */
+            valid_to?: string | null;
+            readonly is_deleted: boolean;
+            /** Format: uuid */
+            age_group: string;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        ExtraPersonChargeRequest: {
+            /** Format: uuid */
+            rate_plan: string;
+            /** Format: uuid */
+            room_type?: string | null;
+            /** Calculated as */
+            mode: components["schemas"]["ModeEnum"];
+            /** Format: decimal */
+            value: string;
+            /**
+             * From
+             * Format: date
+             */
+            valid_from?: string | null;
+            /**
+             * Until
+             * Format: date
+             */
+            valid_to?: string | null;
+            /** Format: uuid */
+            age_group: string;
+        };
         Health: {
             status: string;
         };
@@ -4501,6 +5052,12 @@ export interface components {
             lunch?: boolean;
             dinner?: boolean;
         };
+        /**
+         * @description * `percent` - Percent of the room price
+         *     * `amount` - Amount per night
+         * @enum {string}
+         */
+        ModeEnum: "percent" | "amount";
         NewRoomRequest: {
             number: string;
             floor: number;
@@ -4508,6 +5065,65 @@ export interface components {
             building?: string | null;
             /** Format: uuid */
             room_type: string;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        OccupancyDiscount: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            rate_plan: string;
+            /** Format: uuid */
+            room_type?: string | null;
+            /** Calculated as */
+            mode: components["schemas"]["ModeEnum"];
+            /** Format: decimal */
+            value: string;
+            /**
+             * From
+             * Format: date
+             */
+            valid_from?: string | null;
+            /**
+             * Until
+             * Format: date
+             */
+            valid_to?: string | null;
+            readonly is_deleted: boolean;
+            guests: number;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        OccupancyDiscountRequest: {
+            /** Format: uuid */
+            rate_plan: string;
+            /** Format: uuid */
+            room_type?: string | null;
+            /** Calculated as */
+            mode: components["schemas"]["ModeEnum"];
+            /** Format: decimal */
+            value: string;
+            /**
+             * From
+             * Format: date
+             */
+            valid_from?: string | null;
+            /**
+             * Until
+             * Format: date
+             */
+            valid_to?: string | null;
+            guests: number;
+        };
+        Offer: {
+            /** Format: uuid */
+            room_type: string;
+            readonly room_type_name: string;
+            /** Format: uuid */
+            rate_plan: string;
+            readonly rate_plan_name: string;
+            /** Format: decimal */
+            total: string | null;
+            nights: components["schemas"]["PriceNight"][];
+            problems: string[];
         };
         /** @description A record in a drop-down list. */
         Option: {
@@ -4706,6 +5322,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Currency"][];
         };
+        PaginatedExtraPersonChargeList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["ExtraPersonCharge"][];
+        };
         PaginatedHotelServiceList: {
             /** @example 123 */
             count: number;
@@ -4766,6 +5397,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["MealPlan"][];
         };
+        PaginatedOccupancyDiscountList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["OccupancyDiscount"][];
+        };
         PaginatedOutletList: {
             /** @example 123 */
             count: number;
@@ -4825,6 +5471,36 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["PropertyOperator"][];
+        };
+        PaginatedRateChangeList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["RateChange"][];
+        };
+        PaginatedRatePlanList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["RatePlan"][];
         };
         PaginatedRoleList: {
             /** @example 123 */
@@ -5169,6 +5845,29 @@ export interface components {
             code?: string;
             symbol?: string;
         };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PatchedExtraPersonChargeRequest: {
+            /** Format: uuid */
+            rate_plan?: string;
+            /** Format: uuid */
+            room_type?: string | null;
+            /** Calculated as */
+            mode?: components["schemas"]["ModeEnum"];
+            /** Format: decimal */
+            value?: string;
+            /**
+             * From
+             * Format: date
+             */
+            valid_from?: string | null;
+            /**
+             * Until
+             * Format: date
+             */
+            valid_to?: string | null;
+            /** Format: uuid */
+            age_group?: string;
+        };
         PatchedHotelServiceRequest: {
             /** Format: uuid */
             service?: string;
@@ -5222,6 +5921,28 @@ export interface components {
             breakfast?: boolean;
             lunch?: boolean;
             dinner?: boolean;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PatchedOccupancyDiscountRequest: {
+            /** Format: uuid */
+            rate_plan?: string;
+            /** Format: uuid */
+            room_type?: string | null;
+            /** Calculated as */
+            mode?: components["schemas"]["ModeEnum"];
+            /** Format: decimal */
+            value?: string;
+            /**
+             * From
+             * Format: date
+             */
+            valid_from?: string | null;
+            /**
+             * Until
+             * Format: date
+             */
+            valid_to?: string | null;
+            guests?: number;
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         PatchedOutletRequest: {
@@ -5294,6 +6015,26 @@ export interface components {
             /** Активен */
             is_active?: boolean;
             notes?: string;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PatchedRatePlanRequest: {
+            /** Име */
+            name?: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+            /** Format: uuid */
+            property?: string;
+            code?: string;
+            /** Format: uuid */
+            meal_plan?: string;
+            /** Refundable */
+            is_refundable?: boolean;
+            /** Free cancellation, days before arrival */
+            free_cancellation_days?: number;
+            description?: string;
         };
         PatchedRoleRequest: {
             /** Име */
@@ -5531,6 +6272,27 @@ export interface components {
             module: string;
             permissions: string[];
         };
+        PriceLine: {
+            kind: components["schemas"]["PriceLineKindEnum"];
+            /** Format: decimal */
+            amount: string;
+            guests: number | null;
+            readonly age_group_name: string | null;
+        };
+        /**
+         * @description * `room` - room
+         *     * `discount` - discount
+         *     * `extra` - extra
+         * @enum {string}
+         */
+        PriceLineKindEnum: "room" | "discount" | "extra";
+        PriceNight: {
+            /** Format: date */
+            day: string;
+            lines: components["schemas"]["PriceLine"][];
+            /** Format: decimal */
+            total: string;
+        };
         Property: {
             /** Format: uuid */
             readonly id: string;
@@ -5645,6 +6407,71 @@ export interface components {
          * @enum {string}
          */
         PropertyTypeEnum: "hotel" | "apart_hotel" | "guest_house" | "hostel" | "apartments" | "villa" | "other";
+        RateChange: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            room_type: string;
+            /**
+             * From
+             * Format: date
+             */
+            date_from: string;
+            /**
+             * Until
+             * Format: date
+             */
+            date_to: string;
+            weekdays: number[];
+            /** Format: decimal */
+            price?: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            created_by?: string | null;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        RatePlan: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Име */
+            name: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+            readonly is_deleted: boolean;
+            /** Format: uuid */
+            property: string;
+            code: string;
+            /** Format: uuid */
+            meal_plan: string;
+            /** Refundable */
+            is_refundable?: boolean;
+            /** Free cancellation, days before arrival */
+            free_cancellation_days?: number;
+            description?: string;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        RatePlanRequest: {
+            /** Име */
+            name: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+            /** Format: uuid */
+            property: string;
+            code: string;
+            /** Format: uuid */
+            meal_plan: string;
+            /** Refundable */
+            is_refundable?: boolean;
+            /** Free cancellation, days before arrival */
+            free_cancellation_days?: number;
+            description?: string;
+        };
         ResetPasswordRequest: {
             password: string;
         };
@@ -5796,6 +6623,12 @@ export interface components {
             max_occupancy: number;
             amenities?: string[];
         };
+        RoomTypePriceRequest: {
+            /** Format: uuid */
+            room_type: string;
+            /** Format: decimal */
+            price: string | null;
+        };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         RoomTypeRequest: {
             /** Име */
@@ -5921,6 +6754,27 @@ export interface components {
             /** Format: uuid */
             vat_category: string;
             description?: string;
+        };
+        SetPricesRequest: {
+            /** Format: date */
+            date_from: string;
+            /** Format: date */
+            date_to: string;
+            weekdays: number[];
+            prices: components["schemas"]["RoomTypePriceRequest"][];
+        };
+        SetPricesResult: {
+            nights: number;
+        };
+        StayRequest: {
+            /** Format: uuid */
+            property: string;
+            /** Format: date */
+            arrival: string;
+            /** Format: date */
+            departure: string;
+            adults: number;
+            children_ages?: number[];
         };
         SuperadminRecoveryRequest: {
             code: string;
@@ -8070,6 +8924,172 @@ export interface operations {
             };
         };
     };
+    extra_person_charges_list: {
+        parameters: {
+            query?: {
+                /** @description List only deleted records. */
+                deleted?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                rate_plan?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedExtraPersonChargeList"];
+                };
+            };
+        };
+    };
+    extra_person_charges_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExtraPersonChargeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExtraPersonChargeRequest"];
+                "multipart/form-data": components["schemas"]["ExtraPersonChargeRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtraPersonCharge"];
+                };
+            };
+        };
+    };
+    extra_person_charges_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtraPersonCharge"];
+                };
+            };
+        };
+    };
+    extra_person_charges_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    extra_person_charges_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedExtraPersonChargeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedExtraPersonChargeRequest"];
+                "multipart/form-data": components["schemas"]["PatchedExtraPersonChargeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtraPersonCharge"];
+                };
+            };
+        };
+    };
+    extra_person_charges_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    extra_person_charges_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtraPersonCharge"];
+                };
+            };
+        };
+    };
     health_retrieve: {
         parameters: {
             query?: never;
@@ -8793,6 +9813,172 @@ export interface operations {
             };
         };
     };
+    occupancy_discounts_list: {
+        parameters: {
+            query?: {
+                /** @description List only deleted records. */
+                deleted?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                rate_plan?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedOccupancyDiscountList"];
+                };
+            };
+        };
+    };
+    occupancy_discounts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OccupancyDiscountRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["OccupancyDiscountRequest"];
+                "multipart/form-data": components["schemas"]["OccupancyDiscountRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccupancyDiscount"];
+                };
+            };
+        };
+    };
+    occupancy_discounts_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccupancyDiscount"];
+                };
+            };
+        };
+    };
+    occupancy_discounts_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    occupancy_discounts_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedOccupancyDiscountRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedOccupancyDiscountRequest"];
+                "multipart/form-data": components["schemas"]["PatchedOccupancyDiscountRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccupancyDiscount"];
+                };
+            };
+        };
+    };
+    occupancy_discounts_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    occupancy_discounts_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccupancyDiscount"];
+                };
+            };
+        };
+    };
     outlets_list: {
         parameters: {
             query?: {
@@ -9140,6 +10326,36 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaymentMethod"][];
+                };
+            };
+        };
+    };
+    price_quotes_create: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StayRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["StayRequest"];
+                "multipart/form-data": components["schemas"]["StayRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Offer"][];
                 };
             };
         };
@@ -9501,6 +10717,252 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PropertyOperator"];
+                };
+            };
+        };
+    };
+    rate_changes_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                rate_plan?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedRateChangeList"];
+                };
+            };
+        };
+    };
+    rate_plans_list: {
+        parameters: {
+            query?: {
+                /** @description List only deleted records. */
+                deleted?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                property?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedRatePlanList"];
+                };
+            };
+        };
+    };
+    rate_plans_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RatePlanRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RatePlanRequest"];
+                "multipart/form-data": components["schemas"]["RatePlanRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatePlan"];
+                };
+            };
+        };
+    };
+    rate_plans_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatePlan"];
+                };
+            };
+        };
+    };
+    rate_plans_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    rate_plans_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedRatePlanRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedRatePlanRequest"];
+                "multipart/form-data": components["schemas"]["PatchedRatePlanRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatePlan"];
+                };
+            };
+        };
+    };
+    rate_plans_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    rate_plans_prices_list: {
+        parameters: {
+            query: {
+                date_from: string;
+                date_to: string;
+            };
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyRate"][];
+                };
+            };
+        };
+    };
+    rate_plans_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatePlan"];
+                };
+            };
+        };
+    };
+    rate_plans_set_prices_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetPricesRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SetPricesRequest"];
+                "multipart/form-data": components["schemas"]["SetPricesRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetPricesResult"];
                 };
             };
         };

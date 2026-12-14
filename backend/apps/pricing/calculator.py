@@ -1,0 +1,218 @@
+"""The price of a stay. The only place where prices are calculated.
+
+For every night:
+
+1. Children whose charge is zero are free and are left out of the calculation.
+2. The regular places of the room are taken first by the adults, then by the children, oldest first.
+3. If there are free regular places, the discount for that number of guests is taken off, if there is one.
+4. Every guest above the regular places pays the charge of the age group.
+
+Percents are of the daily price of the room. Whether a room is free is not checked here.
+"""
+
+from collections.abc import Iterable
+from dataclasses import dataclass, field
+from datetime import date, timedelta
+from decimal import Decimal
+
+from django.core.exceptions import ValidationError
+from django.utils.formats import date_format
+from django.utils.translation import get_language
+from django.utils.translation import gettext as _
+
+from apps.nomenclatures.models import AgeGroup
+from apps.organizations.models import Property
+from apps.rooms.models import RoomType
+
+from .models import Adjustment, DailyRate, ExtraPersonCharge, OccupancyDiscount, RatePlan
+
+MAX_NIGHTS = 365
+
+
+@dataclass
+class Line:
+    kind: str  # room, discount or extra
+    amount: Decimal
+    guests: int | None = None
+    age_group: AgeGroup | None = None
+
+
+@dataclass
+class Night:
+    day: date
+    lines: list[Line]
+
+    @property
+    def total(self) -> Decimal:
+        return sum((line.amount for line in self.lines), Decimal(0))
+
+
+@dataclass
+class Offer:
+    """A room type under a rate plan. With ``problems`` it cannot be sold and has no total."""
+
+    room_type: RoomType
+    rate_plan: RatePlan
+    nights: list[Night] = field(default_factory=list)
+    problems: list[str] = field(default_factory=list)
+
+    @property
+    def total(self) -> Decimal | None:
+        if self.problems:
+            return None
+        return sum((night.total for night in self.nights), Decimal(0))
+
+
+class PriceError(Exception):
+    """The price of a night is not complete."""
+
+
+# --------------------------------------------------------------------------
+# Guests
+# --------------------------------------------------------------------------
+@dataclass
+class Party:
+    """The guests by age group, in the order in which they take the regular places."""
+
+    adult_group: AgeGroup
+    groups: list[AgeGroup]
+
+    @property
+    def adults(self) -> int:
+        return self.groups.count(self.adult_group)
+
+    @property
+    def children(self) -> int:
+        return len(self.groups) - self.adults
+
+
+def make_party(adults: int, children_ages: Iterable[int]) -> Party:
+    """A child old enough for the last age group ("12 and older") is an adult."""
+    age_groups = list(AgeGroup.objects.filter(is_active=True))
+    adult_group = next((group for group in age_groups if group.to_age is None), None)
+    if adult_group is None:
+        raise ValidationError({"adults": _("There is no active age group without an end age.")})
+    groups = [adult_group] * adults
+    for age in sorted(children_ages, reverse=True):
+        group = next((g for g in age_groups if g.includes(age)), None)
+        if group is None:
+            raise ValidationError(
+                {"children_ages": _("There is no active age group for %(age)s years.") % {"age": age}}
+            )
+        groups.append(group)
+    return Party(adult_group, groups)
+
+
+def _fits(room_type: RoomType, party: Party) -> bool:
+    return (
+        party.adults <= room_type.max_adults
+        and party.children <= room_type.max_children
+        and len(party.groups) <= room_type.max_occupancy
+    )
+
+
+# --------------------------------------------------------------------------
+# One night
+# --------------------------------------------------------------------------
+def _best(adjustments: Iterable[Adjustment], room_type: RoomType, day: date) -> Adjustment | None:
+    """The most precise one: for this room type before all types, for a period before the whole year."""
+    suitable = [
+        item for item in adjustments if item.room_type_id in (None, room_type.pk) and item.covers(day)
+    ]
+    return max(
+        suitable,
+        key=lambda item: (item.room_type_id is not None, item.valid_from is not None),
+        default=None,
+    )
+
+
+@dataclass
+class PlanRules:
+    discounts: list[OccupancyDiscount]
+    charges: list[ExtraPersonCharge]
+
+    def discount(self, guests: int, room_type: RoomType, day: date) -> OccupancyDiscount | None:
+        return _best((item for item in self.discounts if item.guests == guests), room_type, day)
+
+    def charge(self, group: AgeGroup, room_type: RoomType, day: date) -> ExtraPersonCharge | None:
+        return _best((item for item in self.charges if item.age_group_id == group.pk), room_type, day)
+
+
+def price_night(day: date, room_price: Decimal, room_type: RoomType, party: Party, rules: PlanRules) -> Night:
+    charges = {group.pk: rules.charge(group, room_type, day) for group in party.groups}
+
+    def is_free(group: AgeGroup) -> bool:
+        charge = charges[group.pk]
+        return group != party.adult_group and charge is not None and charge.value == 0
+
+    paying = [group for group in party.groups if not is_free(group)]
+    lines = [Line("room", room_price)]
+
+    if len(paying) < room_type.standard_occupancy:
+        discount = rules.discount(len(paying), room_type, day)
+        if discount:
+            # Never below zero, even if the discount is more than the price.
+            amount = min(discount.amount_of(room_price), room_price)
+            lines.append(Line("discount", -amount, guests=len(paying)))
+
+    for group in paying[room_type.standard_occupancy :]:
+        charge = charges[group.pk]
+        if charge is None:
+            name = group.name_in(get_language())
+            raise PriceError(_("There is no charge for an extra guest “%(name)s”.") % {"name": name})
+        lines.append(Line("extra", charge.amount_of(room_price), age_group=group))
+    return Night(day, lines)
+
+
+# --------------------------------------------------------------------------
+# The whole stay
+# --------------------------------------------------------------------------
+def _offer(room_type, rate_plan, days, party, prices, rules) -> Offer:
+    offer = Offer(room_type, rate_plan)
+    if not _fits(room_type, party):
+        offer.problems.append(_("The guests are too many for this room type."))
+        return offer
+    missing = [day for day in days if prices.get((rate_plan.pk, room_type.pk, day)) is None]
+    if missing:
+        offer.problems.append(
+            _("There is no price for %(count)s of the nights, the first one is %(day)s.")
+            % {"count": len(missing), "day": date_format(missing[0], "SHORT_DATE_FORMAT")}
+        )
+        return offer
+    try:
+        offer.nights = [
+            price_night(day, prices[rate_plan.pk, room_type.pk, day], room_type, party, rules) for day in days
+        ]
+    except PriceError as error:
+        offer.problems.append(str(error))
+    return offer
+
+
+def calculate_offers(
+    hotel: Property, *, arrival: date, departure: date, adults: int, children_ages: Iterable[int] = ()
+) -> list[Offer]:
+    """Every active room type under every active plan of the hotel, the cheapest first."""
+    if departure <= arrival:
+        raise ValidationError({"departure": _("The departure must be after the arrival.")})
+    if (departure - arrival).days > MAX_NIGHTS:
+        raise ValidationError({"departure": _("The stay is longer than a year.")})
+    party = make_party(adults, children_ages)
+    days = [arrival + timedelta(days=number) for number in range((departure - arrival).days)]
+
+    room_types = list(RoomType.objects.filter(property=hotel, is_active=True))
+    plans = list(RatePlan.objects.filter(property=hotel, is_active=True))
+    rates = DailyRate.objects.filter(rate_plan__in=plans, day__gte=arrival, day__lt=departure)
+    prices = {(rate.rate_plan_id, rate.room_type_id, rate.day): rate.price for rate in rates}
+    rules = {plan.pk: PlanRules([], []) for plan in plans}
+    for discount in OccupancyDiscount.objects.filter(rate_plan__in=plans):
+        rules[discount.rate_plan_id].discounts.append(discount)
+    for charge in ExtraPersonCharge.objects.filter(rate_plan__in=plans):
+        rules[charge.rate_plan_id].charges.append(charge)
+
+    offers = [
+        _offer(room_type, plan, days, party, prices, rules[plan.pk])
+        for room_type in room_types
+        for plan in plans
+    ]
+    # Those without a price are last.
+    return sorted(offers, key=lambda o: (o.total is None, o.total or 0, o.room_type.name, o.rate_plan.name))

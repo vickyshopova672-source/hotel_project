@@ -217,6 +217,9 @@ class AgeGroup(Nomenclature):
             ),
         ]
 
+    def includes(self, age: int) -> bool:
+        return self.from_age <= age and (self.to_age is None or age <= self.to_age)
+
 
 # --------------------------------------------------------------------------
 # Amenities

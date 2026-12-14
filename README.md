@@ -48,6 +48,10 @@ Rules:
 * `apps.catalog`: shared `Service` -> `HotelService` (sold in an outlet, whose company is the seller) ->
   `ServicePrice` by period and age group. Use `HotelService.price_on(day, age_group)`, never read prices directly.
   Prices are in euro and include VAT.
+* `apps.pricing`: `RatePlan` -> `DailyRate` per room type and night (the whole room, standard occupancy), plus
+  `OccupancyDiscount` and `ExtraPersonCharge`. The price of a stay comes only from `calculator.calculate_offers()`;
+  daily prices are written only by `services.set_prices()`, which logs a `RateChange`. A reservation must store the
+  calculated amounts, because prices change later.
 * `apps.parties`: shared `Client` (person or company) and `Supplier`, in separate tables with separate permissions.
   Personal data: `anonymize_client()` erases the record **and its history**; anything new that stores personal data of
   a client must be erased there and included in `export_client_data()`. Never put names in audit events.

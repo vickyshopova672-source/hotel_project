@@ -5,6 +5,8 @@ import { ActiveBadge } from "../../crud/ActiveBadge";
 import { RecordPage } from "../../crud/RecordPage";
 import { useLabels } from "../../i18n/useLabels";
 import { type Hotel, hotels } from "../organizations/api";
+import { CalculatorTab } from "../pricing/CalculatorTab";
+import { RatePlansTab } from "../pricing/RatePlansTab";
 import { OutagesTab } from "../rooms/OutagesTab";
 import { RoomsTab } from "../rooms/RoomsTab";
 import { RoomTypesTab } from "../rooms/RoomTypesTab";
@@ -18,6 +20,7 @@ export function HotelPage() {
   const { formatValue } = useLabels();
   const can = usePermissions();
   const canSeeRooms = can("rooms.view");
+  const canSeePrices = can("prices.view");
   const canSeeServices = can("services.view");
   return (
     <RecordPage
@@ -55,6 +58,20 @@ export function HotelPage() {
                 key: "outages",
                 label: t("rooms.outages"),
                 render: (hotel: Hotel) => <OutagesTab hotelId={hotel.id} />,
+              },
+            ]
+          : []),
+        ...(canSeePrices
+          ? [
+              {
+                key: "prices",
+                label: t("prices.plans"),
+                render: (hotel: Hotel) => <RatePlansTab hotelId={hotel.id} />,
+              },
+              {
+                key: "calculator",
+                label: t("prices.calculator"),
+                render: (hotel: Hotel) => <CalculatorTab hotelId={hotel.id} />,
               },
             ]
           : []),

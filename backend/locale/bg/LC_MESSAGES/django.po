@@ -194,3 +194,66 @@ msgstr "Това е възможно само за физически лица."
 
 msgid "Anonymized client"
 msgstr "Анонимизиран клиент"
+
+msgid "This meal plan is not active."
+msgstr "Този вид изхранване не е активен."
+
+msgid "The period is longer than two years."
+msgstr "Периодът е по-дълъг от две години."
+
+msgid "The period has no such weekdays."
+msgstr "В периода няма такива дни от седмицата."
+
+msgid "There is already one for the whole year."
+msgstr "Вече има такова правило за цялата година."
+
+msgid "There is already one for this period."
+msgstr "Вече има такова правило за този период."
+
+msgid "Must be less than the standard occupancy of the room type."
+msgstr "Трябва да е по-малко от редовните легла на вида стая."
+
+msgid "The percent cannot be more than 100."
+msgstr "Процентът не може да е над 100."
+
+msgid "Enter the start date too."
+msgstr "Въведете и начална дата."
+
+msgid "There is no active age group without an end age."
+msgstr "Няма активна възрастова група без крайна възраст („и по-възрастни“)."
+
+#, python-format
+msgid "There is no active age group for %(age)s years."
+msgstr "Няма активна възрастова група за %(age)s години."
+
+#, python-format
+msgid "There is no charge for an extra guest “%(name)s”."
+msgstr "Няма доплащане за допълнителен гост „%(name)s“."
+
+msgid "The guests are too many for this room type."
+msgstr "Гостите са повече, отколкото побира този вид стая."
+
+#, python-format
+msgid "There is no price for %(count)s of the nights, the first one is %(day)s."
+msgstr "Няма цена за %(count)s от нощувките, първата е на %(day)s."
+
+msgid "The departure must be after the arrival."
+msgstr "Заминаването трябва да е след пристигането."
+
+msgid "The stay is longer than a year."
+msgstr "Престоят е по-дълъг от една година."
+
+msgid "rate plans"
+msgstr "ценови планове"
+
+msgid "charges for extra guests"
+msgstr "доплащания за допълнителен гост"
+
+msgid "discounts for fewer guests"
+msgstr "отстъпки за по-малко гости"
+
+msgid "room type"
+msgstr "вид стая"
+
+msgid "age group"
+msgstr "възрастова група"

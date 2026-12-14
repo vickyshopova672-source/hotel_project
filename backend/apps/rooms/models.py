@@ -32,6 +32,13 @@ def natural_key(number: str) -> str:
 
 class RoomType(Nomenclature):
     _history_m2m_fields = ["amenities"]
+    # The prices (apps.pricing) are of no use without the type and come back with it.
+    soft_delete_ignored_relations = (
+        "daily_rates",
+        "rate_changes",
+        "occupancy_discounts",
+        "extra_person_charges",
+    )
 
     property = models.ForeignKey(Property, models.PROTECT, related_name="room_types")
     code = models.CharField(_("code"), max_length=10)

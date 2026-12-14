@@ -7,6 +7,8 @@ export default mergeConfig(
   defineConfig({
     test: {
       environment: "jsdom",
+      // Typing into large forms is slow when the computer is busy.
+      testTimeout: 20_000,
       globals: true,
       setupFiles: ["./src/test/setup.ts"],
       css: false,

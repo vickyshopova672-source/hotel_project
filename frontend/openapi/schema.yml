@@ -2343,6 +2343,262 @@ paths:
                 items:
                   $ref: '#/components/schemas/Currency'
           description: ''
+  /api/v1/extra-person-charges/:
+    get:
+      operationId: extra_person_charges_list
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: query
+        name: deleted
+        schema:
+          type: boolean
+        description: List only deleted records.
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: rate_plan
+        schema:
+          type: string
+          format: uuid
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - extra-person-charges
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedExtraPersonChargeList'
+          description: ''
+    post:
+      operationId: extra_person_charges_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      tags:
+      - extra-person-charges
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExtraPersonChargeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ExtraPersonChargeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExtraPersonChargeRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExtraPersonCharge'
+          description: ''
+  /api/v1/extra-person-charges/{public_id}/:
+    get:
+      operationId: extra_person_charges_retrieve
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - extra-person-charges
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExtraPersonCharge'
+          description: ''
+    patch:
+      operationId: extra_person_charges_partial_update
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - extra-person-charges
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedExtraPersonChargeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedExtraPersonChargeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedExtraPersonChargeRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExtraPersonCharge'
+          description: ''
+    delete:
+      operationId: extra_person_charges_destroy
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - extra-person-charges
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/extra-person-charges/{public_id}/history/:
+    get:
+      operationId: extra_person_charges_history_list
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - extra-person-charges
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/v1/extra-person-charges/{public_id}/restore/:
+    post:
+      operationId: extra_person_charges_restore_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - extra-person-charges
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExtraPersonCharge'
+          description: ''
   /api/v1/health/:
     get:
       operationId: health_retrieve
@@ -3315,6 +3571,262 @@ paths:
                 items:
                   $ref: '#/components/schemas/MealPlan'
           description: ''
+  /api/v1/occupancy-discounts/:
+    get:
+      operationId: occupancy_discounts_list
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: query
+        name: deleted
+        schema:
+          type: boolean
+        description: List only deleted records.
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: rate_plan
+        schema:
+          type: string
+          format: uuid
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - occupancy-discounts
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedOccupancyDiscountList'
+          description: ''
+    post:
+      operationId: occupancy_discounts_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      tags:
+      - occupancy-discounts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OccupancyDiscountRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OccupancyDiscountRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OccupancyDiscountRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OccupancyDiscount'
+          description: ''
+  /api/v1/occupancy-discounts/{public_id}/:
+    get:
+      operationId: occupancy_discounts_retrieve
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - occupancy-discounts
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OccupancyDiscount'
+          description: ''
+    patch:
+      operationId: occupancy_discounts_partial_update
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - occupancy-discounts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedOccupancyDiscountRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedOccupancyDiscountRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedOccupancyDiscountRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OccupancyDiscount'
+          description: ''
+    delete:
+      operationId: occupancy_discounts_destroy
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - occupancy-discounts
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/occupancy-discounts/{public_id}/history/:
+    get:
+      operationId: occupancy_discounts_history_list
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - occupancy-discounts
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/v1/occupancy-discounts/{public_id}/restore/:
+    post:
+      operationId: occupancy_discounts_restore_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - occupancy-discounts
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OccupancyDiscount'
+          description: ''
   /api/v1/outlets/:
     get:
       operationId: outlets_list
@@ -3786,6 +4298,49 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/PaymentMethod'
+          description: ''
+  /api/v1/price-quotes/:
+    post:
+      operationId: price_quotes_create
+      description: The price of a stay. Stores nothing, so the right to view prices
+        is enough.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - price-quotes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StayRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StayRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StayRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Offer'
           description: ''
   /api/v1/properties/:
     get:
@@ -4279,6 +4834,379 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PropertyOperator'
+          description: ''
+  /api/v1/rate-changes/:
+    get:
+      operationId: rate_changes_list
+      description: Who set which prices and when.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: rate_plan
+        schema:
+          type: string
+          format: uuid
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - rate-changes
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRateChangeList'
+          description: ''
+  /api/v1/rate-plans/:
+    get:
+      operationId: rate_plans_list
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: query
+        name: deleted
+        schema:
+          type: boolean
+        description: List only deleted records.
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: property
+        schema:
+          type: string
+          format: uuid
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - rate-plans
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRatePlanList'
+          description: ''
+    post:
+      operationId: rate_plans_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      tags:
+      - rate-plans
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RatePlanRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RatePlanRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RatePlanRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RatePlan'
+          description: ''
+  /api/v1/rate-plans/{public_id}/:
+    get:
+      operationId: rate_plans_retrieve
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - rate-plans
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RatePlan'
+          description: ''
+    patch:
+      operationId: rate_plans_partial_update
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - rate-plans
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRatePlanRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedRatePlanRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedRatePlanRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RatePlan'
+          description: ''
+    delete:
+      operationId: rate_plans_destroy
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - rate-plans
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/rate-plans/{public_id}/history/:
+    get:
+      operationId: rate_plans_history_list
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - rate-plans
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/v1/rate-plans/{public_id}/prices/:
+    get:
+      operationId: rate_plans_prices_list
+      description: The daily prices in a period. A night that is not listed has no
+        price.
+      parameters:
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date
+        required: true
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date
+        required: true
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - rate-plans
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DailyRate'
+          description: ''
+  /api/v1/rate-plans/{public_id}/restore/:
+    post:
+      operationId: rate_plans_restore_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - rate-plans
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RatePlan'
+          description: ''
+  /api/v1/rate-plans/{public_id}/set-prices/:
+    post:
+      operationId: rate_plans_set_prices_create
+      description: Sets prices for a period; ``null`` stops the sale. Room types not
+        given are not changed.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - rate-plans
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetPricesRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SetPricesRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SetPricesRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SetPricesResult'
           description: ''
   /api/v1/roles/:
     get:
@@ -8870,6 +9798,24 @@ components:
       - last_name
       - must_change_password
       - permissions
+    DailyRate:
+      type: object
+      properties:
+        room_type:
+          type: string
+          format: uuid
+        day:
+          type: string
+          format: date
+          title: Night of
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+      required:
+      - day
+      - room_type
     EventTypeEnum:
       enum:
       - auth.login_succeeded
@@ -8904,6 +9850,91 @@ components:
         * `superadmin.created` - Superadmin created
         * `superadmin.recovered` - Superadmin recovered
         * `superadmin.recovery_failed` - Superadmin recovery failed
+    ExtraPersonCharge:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        rate_plan:
+          type: string
+          format: uuid
+        room_type:
+          type: string
+          format: uuid
+          nullable: true
+        mode:
+          allOf:
+          - $ref: '#/components/schemas/ModeEnum'
+          title: Calculated as
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        valid_from:
+          type: string
+          format: date
+          nullable: true
+          title: From
+        valid_to:
+          type: string
+          format: date
+          nullable: true
+          title: Until
+        is_deleted:
+          type: boolean
+          readOnly: true
+        age_group:
+          type: string
+          format: uuid
+      required:
+      - age_group
+      - id
+      - is_deleted
+      - mode
+      - rate_plan
+      - value
+    ExtraPersonChargeRequest:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        rate_plan:
+          type: string
+          format: uuid
+        room_type:
+          type: string
+          format: uuid
+          nullable: true
+        mode:
+          allOf:
+          - $ref: '#/components/schemas/ModeEnum'
+          title: Calculated as
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        valid_from:
+          type: string
+          format: date
+          nullable: true
+          title: From
+        valid_to:
+          type: string
+          format: date
+          nullable: true
+          title: Until
+        age_group:
+          type: string
+          format: uuid
+      required:
+      - age_group
+      - mode
+      - rate_plan
+      - value
     Health:
       type: object
       properties:
@@ -9232,6 +10263,14 @@ components:
       required:
       - code
       - name
+    ModeEnum:
+      enum:
+      - percent
+      - amount
+      type: string
+      description: |-
+        * `percent` - Percent of the room price
+        * `amount` - Amount per night
     NewRoomRequest:
       type: object
       properties:
@@ -9254,6 +10293,129 @@ components:
       - floor
       - number
       - room_type
+    OccupancyDiscount:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        rate_plan:
+          type: string
+          format: uuid
+        room_type:
+          type: string
+          format: uuid
+          nullable: true
+        mode:
+          allOf:
+          - $ref: '#/components/schemas/ModeEnum'
+          title: Calculated as
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        valid_from:
+          type: string
+          format: date
+          nullable: true
+          title: From
+        valid_to:
+          type: string
+          format: date
+          nullable: true
+          title: Until
+        is_deleted:
+          type: boolean
+          readOnly: true
+        guests:
+          type: integer
+          maximum: 65535
+          minimum: 1
+      required:
+      - guests
+      - id
+      - is_deleted
+      - mode
+      - rate_plan
+      - value
+    OccupancyDiscountRequest:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        rate_plan:
+          type: string
+          format: uuid
+        room_type:
+          type: string
+          format: uuid
+          nullable: true
+        mode:
+          allOf:
+          - $ref: '#/components/schemas/ModeEnum'
+          title: Calculated as
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        valid_from:
+          type: string
+          format: date
+          nullable: true
+          title: From
+        valid_to:
+          type: string
+          format: date
+          nullable: true
+          title: Until
+        guests:
+          type: integer
+          maximum: 65535
+          minimum: 1
+      required:
+      - guests
+      - mode
+      - rate_plan
+      - value
+    Offer:
+      type: object
+      properties:
+        room_type:
+          type: string
+          format: uuid
+        room_type_name:
+          type: string
+          readOnly: true
+        rate_plan:
+          type: string
+          format: uuid
+        rate_plan_name:
+          type: string
+          readOnly: true
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        nights:
+          type: array
+          items:
+            $ref: '#/components/schemas/PriceNight'
+        problems:
+          type: array
+          items:
+            type: string
+      required:
+      - nights
+      - problems
+      - rate_plan
+      - rate_plan_name
+      - room_type
+      - room_type_name
+      - total
     Option:
       type: object
       description: A record in a drop-down list.
@@ -9583,6 +10745,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Currency'
+    PaginatedExtraPersonChargeList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExtraPersonCharge'
     PaginatedHotelServiceList:
       type: object
       required:
@@ -9675,6 +10860,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/MealPlan'
+    PaginatedOccupancyDiscountList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/OccupancyDiscount'
     PaginatedOutletList:
       type: object
       required:
@@ -9767,6 +10975,52 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PropertyOperator'
+    PaginatedRateChangeList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RateChange'
+    PaginatedRatePlanList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RatePlan'
     PaginatedRoleList:
       type: object
       required:
@@ -10403,6 +11657,39 @@ components:
         symbol:
           type: string
           maxLength: 5
+    PatchedExtraPersonChargeRequest:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        rate_plan:
+          type: string
+          format: uuid
+        room_type:
+          type: string
+          format: uuid
+          nullable: true
+        mode:
+          allOf:
+          - $ref: '#/components/schemas/ModeEnum'
+          title: Calculated as
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        valid_from:
+          type: string
+          format: date
+          nullable: true
+          title: From
+        valid_to:
+          type: string
+          format: date
+          nullable: true
+          title: Until
+        age_group:
+          type: string
+          format: uuid
     PatchedHotelServiceRequest:
       type: object
       properties:
@@ -10495,6 +11782,40 @@ components:
           type: boolean
         dinner:
           type: boolean
+    PatchedOccupancyDiscountRequest:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        rate_plan:
+          type: string
+          format: uuid
+        room_type:
+          type: string
+          format: uuid
+          nullable: true
+        mode:
+          allOf:
+          - $ref: '#/components/schemas/ModeEnum'
+          title: Calculated as
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        valid_from:
+          type: string
+          format: date
+          nullable: true
+          title: From
+        valid_to:
+          type: string
+          format: date
+          nullable: true
+          title: Until
+        guests:
+          type: integer
+          maximum: 65535
+          minimum: 1
     PatchedOutletRequest:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -10627,6 +11948,44 @@ components:
           type: boolean
           title: Активен
         notes:
+          type: string
+    PatchedRatePlanRequest:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: Име
+          maxLength: 100
+        translations:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 100
+        is_active:
+          type: boolean
+          title: Активен
+        property:
+          type: string
+          format: uuid
+        code:
+          type: string
+          minLength: 1
+          maxLength: 10
+        meal_plan:
+          type: string
+          format: uuid
+        is_refundable:
+          type: boolean
+          title: Refundable
+        free_cancellation_days:
+          type: integer
+          maximum: 65535
+          minimum: 0
+          title: Free cancellation, days before arrival
+        description:
           type: string
     PatchedRoleRequest:
       type: object
@@ -11110,6 +12469,55 @@ components:
       required:
       - module
       - permissions
+    PriceLine:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/PriceLineKindEnum'
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        guests:
+          type: integer
+          nullable: true
+        age_group_name:
+          type: string
+          readOnly: true
+          nullable: true
+      required:
+      - age_group_name
+      - amount
+      - guests
+      - kind
+    PriceLineKindEnum:
+      enum:
+      - room
+      - discount
+      - extra
+      type: string
+      description: |-
+        * `room` - room
+        * `discount` - discount
+        * `extra` - extra
+    PriceNight:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PriceLine'
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - day
+      - lines
+      - total
     Property:
       type: object
       properties:
@@ -11342,6 +12750,140 @@ components:
         * `apartments` - Apartments
         * `villa` - Villa
         * `other` - Other
+    RateChange:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        room_type:
+          type: string
+          format: uuid
+        date_from:
+          type: string
+          format: date
+          title: From
+        date_to:
+          type: string
+          format: date
+          title: Until
+        weekdays:
+          type: array
+          items:
+            type: integer
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        created_by:
+          type: string
+          nullable: true
+      required:
+      - created_at
+      - date_from
+      - date_to
+      - id
+      - room_type
+      - weekdays
+    RatePlan:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          title: Име
+          maxLength: 100
+        translations:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 100
+        is_active:
+          type: boolean
+          title: Активен
+        is_deleted:
+          type: boolean
+          readOnly: true
+        property:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 10
+        meal_plan:
+          type: string
+          format: uuid
+        is_refundable:
+          type: boolean
+          title: Refundable
+        free_cancellation_days:
+          type: integer
+          maximum: 65535
+          minimum: 0
+          title: Free cancellation, days before arrival
+        description:
+          type: string
+      required:
+      - code
+      - id
+      - is_deleted
+      - meal_plan
+      - name
+      - property
+    RatePlanRequest:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: Име
+          maxLength: 100
+        translations:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 100
+        is_active:
+          type: boolean
+          title: Активен
+        property:
+          type: string
+          format: uuid
+        code:
+          type: string
+          minLength: 1
+          maxLength: 10
+        meal_plan:
+          type: string
+          format: uuid
+        is_refundable:
+          type: boolean
+          title: Refundable
+        free_cancellation_days:
+          type: integer
+          maximum: 65535
+          minimum: 0
+          title: Free cancellation, days before arrival
+        description:
+          type: string
+      required:
+      - code
+      - meal_plan
+      - name
+      - property
     ResetPasswordRequest:
       type: object
       properties:
@@ -11707,6 +13249,20 @@ components:
       - name
       - property
       - standard_occupancy
+    RoomTypePriceRequest:
+      type: object
+      properties:
+        room_type:
+          type: string
+          format: uuid
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+      required:
+      - price
+      - room_type
     RoomTypeRequest:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -11963,6 +13519,66 @@ components:
       - category
       - name
       - vat_category
+    SetPricesRequest:
+      type: object
+      properties:
+        date_from:
+          type: string
+          format: date
+        date_to:
+          type: string
+          format: date
+        weekdays:
+          type: array
+          items:
+            type: integer
+            maximum: 7
+            minimum: 1
+          maxItems: 7
+        prices:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoomTypePriceRequest'
+      required:
+      - date_from
+      - date_to
+      - prices
+      - weekdays
+    SetPricesResult:
+      type: object
+      properties:
+        nights:
+          type: integer
+      required:
+      - nights
+    StayRequest:
+      type: object
+      properties:
+        property:
+          type: string
+          format: uuid
+        arrival:
+          type: string
+          format: date
+        departure:
+          type: string
+          format: date
+        adults:
+          type: integer
+          maximum: 50
+          minimum: 1
+        children_ages:
+          type: array
+          items:
+            type: integer
+            maximum: 17
+            minimum: 0
+          maxItems: 50
+      required:
+      - adults
+      - arrival
+      - departure
+      - property
     SuperadminRecoveryRequest:
       type: object
       properties:
