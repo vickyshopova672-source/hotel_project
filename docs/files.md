@@ -154,7 +154,7 @@
 | `api/views.py` | Списъкът за екрана „Журнал“, само за четене |
 | `admin.py` | Журналът в служебния панел, само за четене |
 | `apps.py` | Регистрира правото „Журнал“ |
-| `migrations/0001_initial.py`, `0002_roles_and_permissions.py`, `0003_user_access_event.py` | Таблицата и новите видове събития |
+| `migrations/0001_initial.py`, `0002_roles_and_permissions.py`, `0003_user_access_event.py`, `0004_client_events.py` | Таблицата и новите видове събития |
 | `tests/test_audit.py`, `tests/test_audit_api.py` | Записване, филтри, забрана за промяна |
 
 **Журнал или История?** Журналът пази *събития* (кой е влязъл, кой е сменил права). Историята пази
@@ -218,6 +218,21 @@
 | `migrations/0001_initial.py` | Таблиците |
 | `migrations/0002_standard_categories.py` | Началните категории услуги |
 | `tests/test_catalog.py` | Всички правила на модула |
+
+#### apps/parties/ – клиенти и доставчици (стъпка 7)
+
+Общи са за всички фирми. Клиентите и доставчиците са в отделни таблици и с отделни права, защото при клиентите
+има лични данни. ЕГН и документ за самоличност тук няма: те ще дойдат с настаняването.
+
+| Файл | За какво е |
+|---|---|
+| `models.py` | Клиент (човек или фирма), доставчик с категория, лица за контакт и банкови сметки |
+| `services.py` | Правилата: задължителни полета, съгласие за реклама, **анонимизиране** и копие на личните данни |
+| `api/serializers.py`, `api/views.py` | API |
+| `apps.py` | Регистрира правата „Клиенти“ (с отделно право за лични данни) и „Доставчици“ |
+| `migrations/0001_initial.py` | Таблиците |
+| `migrations/0002_standard_categories.py` | Началните категории доставчици |
+| `tests/test_parties.py` | Всички правила на модула |
 
 ### backend/locale/bg/LC_MESSAGES/ – българските съобщения на сървъра
 
@@ -347,6 +362,7 @@
 | `organizations/api.ts` | Заявките за фирми и хотели |
 | `organizations/options.ts` | Падащите списъци с фирми и хотели |
 | `organizations/ContactFields.tsx` | Адрес и контакти – общи за фирма и хотел |
+| `organizations/formatIban.ts` | IBAN на групи по 4 знака |
 | `organizations/organizations.test.tsx` | Тестове на фирми, хотели и достъп |
 | `rooms/RoomsTab.tsx` | Раздел „Стаи“ в хотела и формата за една стая |
 | `rooms/RoomTypesTab.tsx` | Раздел „Видове стаи“ |
@@ -365,6 +381,20 @@
 | `services/options.ts` | Падащите списъци с услуги, категории и обекти |
 | `services/api.ts` | Заявките за услуги и цени |
 | `services/services.test.tsx` | Тестове на услугите |
+| `clients/ClientsPage.tsx` | Списък клиенти |
+| `clients/ClientForm.tsx` | Формата: различни полета за човек и за фирма |
+| `clients/ClientPage.tsx` | Страницата на клиента, копие на данните и анонимизиране |
+| `clients/useClientName.ts` | Името или „Анонимизиран клиент“ |
+| `clients/api.ts` | Заявките за клиенти |
+| `clients/clients.test.tsx` | Тестове на клиентите |
+| `suppliers/SuppliersPage.tsx` | Списък доставчици и формата |
+| `suppliers/SupplierPage.tsx` | Страницата на един доставчик |
+| `suppliers/SupplierContactsTab.tsx` | Раздел „Лица за контакт“ |
+| `suppliers/SupplierAccountsTab.tsx` | Раздел „Банкови сметки“ |
+| `suppliers/SupplierCategoriesList.tsx` | Номенклатурата „Категории доставчици“ |
+| `suppliers/options.ts` | Падащият списък с категории |
+| `suppliers/api.ts` | Заявките за доставчици |
+| `suppliers/suppliers.test.tsx` | Тестове на доставчиците |
 | `users/UsersPage.tsx` | Списък потребители |
 | `users/UserForm.tsx` | Формата за потребител |
 | `users/UserAccessForm.tsx` | Прозорецът „Фирми и хотели“ |

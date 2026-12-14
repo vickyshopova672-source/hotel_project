@@ -26,7 +26,9 @@ interface RecordPageProps<T extends RecordBase> {
   title: (record: T) => string;
   badge?: (record: T) => ReactNode;
   summary: (record: T) => { label: string; value: ReactNode }[];
-  tabs: { key: string; label: string; render: (record: T) => ReactNode }[];
+  /** Buttons for what can be done with the record. */
+  actions?: (record: T) => ReactNode;
+  tabs?: { key: string; label: string; render: (record: T) => ReactNode }[];
 }
 
 /** Page of one record (`:id` in the route): its main data and tabs with what belongs to it. */
@@ -64,7 +66,8 @@ export function RecordPage<T extends RecordBase>(props: RecordPageProps<T>) {
   }
 
   // `?tab=...` opens a given tab: for links back from a page inside it.
-  const wanted = props.tabs.find(({ key }) => key === searchParams.get("tab"));
+  const tabs = props.tabs ?? [];
+  const wanted = tabs.find(({ key }) => key === searchParams.get("tab"));
 
   return (
     <Stack>
@@ -72,6 +75,7 @@ export function RecordPage<T extends RecordBase>(props: RecordPageProps<T>) {
       <Group>
         <Title order={2}>{props.title(record)}</Title>
         {props.badge?.(record)}
+        {props.actions && <Group ml="auto">{props.actions(record)}</Group>}
       </Group>
       {record.is_deleted && <Alert color="yellow">{t("crud.recordDeleted")}</Alert>}
       <Paper withBorder p="md">
@@ -88,16 +92,16 @@ export function RecordPage<T extends RecordBase>(props: RecordPageProps<T>) {
           ))}
         </SimpleGrid>
       </Paper>
-      {!record.is_deleted && (
-        <Tabs defaultValue={(wanted ?? props.tabs[0])?.key} keepMounted={false}>
+      {!record.is_deleted && tabs.length > 0 && (
+        <Tabs defaultValue={(wanted ?? tabs[0])?.key} keepMounted={false}>
           <Tabs.List mb="md">
-            {props.tabs.map((tab) => (
+            {tabs.map((tab) => (
               <Tabs.Tab key={tab.key} value={tab.key}>
                 {tab.label}
               </Tabs.Tab>
             ))}
           </Tabs.List>
-          {props.tabs.map((tab) => (
+          {tabs.map((tab) => (
             <Tabs.Panel key={tab.key} value={tab.key}>
               {tab.render(record)}
             </Tabs.Panel>

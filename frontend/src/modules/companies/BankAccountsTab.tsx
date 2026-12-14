@@ -7,9 +7,7 @@ import { FormModal } from "../../crud/FormModal";
 import { ResourcePage } from "../../crud/ResourcePage";
 import { useCurrencyOptions } from "../nomenclatures/options";
 import { type BankAccount, bankAccounts } from "../organizations/api";
-
-/** "BG80BNBG96611020345678" -> "BG80 BNBG 9661 1020 3456 78" */
-const formatIban = (iban: string) => iban.replace(/(.{4})(?=.)/g, "$1 ");
+import { formatIban } from "../organizations/formatIban";
 
 export function BankAccountsTab({ companyId }: { companyId: string }) {
   const { t } = useTranslation();

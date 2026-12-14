@@ -5,6 +5,7 @@ import { Navigate, useNavigate, useParams } from "react-router";
 
 import type { Messages } from "../../i18n/locales/bg";
 import { ServiceCategoriesList, ServicesList } from "../services/ServiceLists";
+import { SupplierCategoriesList } from "../suppliers/SupplierCategoriesList";
 import { CountriesList, CurrenciesList, IdentityDocumentsList, PaymentMethodsList } from "./GeneralLists";
 import { AgeGroupsList, AmenitiesList, AmenityCategoriesList, MealPlansList } from "./StayLists";
 import { VatCategoriesList } from "./VatLists";
@@ -15,6 +16,7 @@ const LISTS: { path: string; label: keyof Messages["nomenclatures"]; List: Compo
   { path: "amenity-categories", label: "amenityCategories", List: AmenityCategoriesList },
   { path: "services", label: "services", List: ServicesList },
   { path: "service-categories", label: "serviceCategories", List: ServiceCategoriesList },
+  { path: "supplier-categories", label: "supplierCategories", List: SupplierCategoriesList },
   { path: "meal-plans", label: "mealPlans", List: MealPlansList },
   { path: "age-groups", label: "ageGroups", List: AgeGroupsList },
   { path: "vat", label: "vat", List: VatCategoriesList },

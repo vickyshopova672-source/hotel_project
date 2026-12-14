@@ -56,6 +56,7 @@ interface ResourcePageProps<T extends RecordBase> {
   /** The create/edit dialog; `record` is null when creating. */
   renderForm: (record: T | null, onClose: () => void) => ReactNode;
   extraActions?: (record: T) => RowAction[];
+  canEdit?: (record: T) => boolean;
   canDelete?: (record: T) => boolean;
 }
 
@@ -108,7 +109,7 @@ export function ResourcePage<T extends RecordBase>(props: ResourcePageProps<T>) 
     const editable = canManage && !record.is_deleted;
     return (
       <Group gap={4} wrap="nowrap" justify="flex-end">
-        {editable && (
+        {editable && (props.canEdit?.(record) ?? true) && (
           <ActionIcon
             variant="subtle"
             aria-label={t("crud.editNamed", { name: nameOf(record) })}

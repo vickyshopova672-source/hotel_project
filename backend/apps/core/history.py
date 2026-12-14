@@ -14,6 +14,7 @@ _HIDDEN_FIELDS = {
     "password_changed_at",
     "search_text",
     "number_key",
+    "display_name",
 }
 MAX_ENTRIES = 200
 

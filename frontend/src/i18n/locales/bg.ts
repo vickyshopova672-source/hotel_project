@@ -24,6 +24,8 @@ const bg = {
     hotels: "Хотели",
     companies: "Фирми",
     nomenclatures: "Номенклатури",
+    clients: "Клиенти",
+    suppliers: "Доставчици",
   },
   user: {
     menu: "Потребителско меню",
@@ -172,6 +174,17 @@ const bg = {
     hotel_service: "Услуга в хотела",
     age_group: "Възрастова група",
     price: "Цена",
+    middle_name: "Презиме",
+    birth_date: "Дата на раждане",
+    citizenship: "Гражданство",
+    company_name: "Име на фирмата",
+    marketing_consent: "Съгласие за реклама",
+    marketing_consent_at: "Съгласие от",
+    marketing_consent_source: "Как е дадено съгласието",
+    anonymized_at: "Анонимизиран на",
+    payment_term_days: "Срок за плащане, дни",
+    position: "Длъжност",
+    supplier: "Доставчик",
   },
   users: {
     create: "Нов потребител",
@@ -217,10 +230,13 @@ const bg = {
     nomenclatures: "Номенклатури",
     rooms: "Стаи",
     services: "Услуги и цени в хотела",
+    clients: "Клиенти",
+    suppliers: "Доставчици",
   },
   permissionActions: {
     view: "преглед",
     manage: "управление",
+    privacy: "лични данни (копие, анонимизиране)",
   },
   audit: {
     time: "Време",
@@ -234,6 +250,10 @@ const bg = {
     searchPlaceholder: "Имейл или IP адрес",
   },
   eventTypes: {
+    clients: {
+      anonymized: "Анонимизиран клиент",
+      data_exported: "Изнесени данни на клиент",
+    },
     auth: {
       login_succeeded: "Успешен вход",
       login_failed: "Неуспешен вход",
@@ -322,6 +342,7 @@ const bg = {
     legalGroundHint: "Изписва се във фактурата при ставка 0%, например член от ЗДДС.",
     services: "Услуги",
     serviceCategories: "Категории услуги",
+    supplierCategories: "Категории доставчици",
   },
   rooms: {
     rooms: "Стаи",
@@ -395,7 +416,34 @@ const bg = {
     untilChanged: "до промяна",
     untilChangedHint: "Празно = до промяна. Предишната такава цена спира от предния ден.",
   },
+  clients: {
+    create: "Нов клиент",
+    consentSourceHint: "Например „формуляр на рецепция“. Нужно е, за да може съгласието да се докаже.",
+    notesHint: "Само факти, нужни за работата. Клиентът има право да поиска копие.",
+    anonymized: "Анонимизиран клиент",
+    contacts: "Контакти",
+    noConsent: "няма",
+    exportData: "Копие на данните",
+    exported: "Файлът с данните е изтеглен.",
+    anonymize: "Анонимизирай",
+    anonymizeTitle: "Анонимизиране",
+    anonymizeMessage:
+      "Името, контактите, бележките и историята на {{name}} ще бъдат заличени завинаги. Това не може да се върне.",
+    anonymizeDone: "Личните данни са заличени.",
+  },
+  suppliers: {
+    create: "Нов доставчик",
+    eikHint: "Празно за лице без ЕИК.",
+    contacts: "Лица за контакт",
+    createContact: "Ново лице",
+    accounts: "Банкови сметки",
+    createAccount: "Нова сметка",
+  },
   choices: {
+    client_kind: {
+      person: "Физическо лице",
+      company: "Фирма",
+    },
     unit: {
       piece: "брой",
       person: "на човек",
@@ -442,6 +490,11 @@ const bg = {
     },
   },
   models: {
+    parties: {
+      client: "Клиенти",
+      supplier: "Доставчици",
+      suppliercategory: "Категории доставчици",
+    },
     catalog: {
       servicecategory: "Категории услуги",
       service: "Услуги",
@@ -505,6 +558,8 @@ const bg = {
     invoice_book_used: "От този кочан вече има използвани номера. Деактивирайте го, вместо да го изтривате.",
     operator_has_outlets: "Фирмата има обекти в този хотел. Първо ги променете или изтрийте.",
     deactivate_instead: "Стандартните кодове не се изтриват. Деактивирайте записа.",
+    client_anonymized: "Данните на този клиент са анонимизирани и не могат да се променят.",
+    client_not_person: "Това е възможно само за физически лица.",
   },
 };
 

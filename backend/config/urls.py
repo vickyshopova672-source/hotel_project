@@ -35,6 +35,13 @@ from apps.organizations.api.views import (
     PropertyViewSet,
     UserAccessView,
 )
+from apps.parties.api.views import (
+    ClientViewSet,
+    SupplierBankAccountViewSet,
+    SupplierCategoryViewSet,
+    SupplierContactViewSet,
+    SupplierViewSet,
+)
 from apps.rooms.api.views import RoomOutageViewSet, RoomTypeViewSet, RoomViewSet
 
 router = SimpleRouter()
@@ -65,6 +72,11 @@ router.register("service-categories", ServiceCategoryViewSet, basename="service-
 router.register("services", ServiceViewSet, basename="service")
 router.register("hotel-services", HotelServiceViewSet, basename="hotel-service")
 router.register("service-prices", ServicePriceViewSet, basename="service-price")
+router.register("clients", ClientViewSet, basename="client")
+router.register("supplier-categories", SupplierCategoryViewSet, basename="supplier-category")
+router.register("suppliers", SupplierViewSet, basename="supplier")
+router.register("supplier-contacts", SupplierContactViewSet, basename="supplier-contact")
+router.register("supplier-bank-accounts", SupplierBankAccountViewSet, basename="supplier-bank-account")
 
 api_v1 = [
     path("health/", HealthView.as_view(), name="health"),

@@ -26,6 +26,8 @@ const en: Messages = {
     hotels: "Hotels",
     companies: "Companies",
     nomenclatures: "Nomenclatures",
+    clients: "Clients",
+    suppliers: "Suppliers",
   },
   user: {
     menu: "User menu",
@@ -174,6 +176,17 @@ const en: Messages = {
     hotel_service: "Hotel service",
     age_group: "Age group",
     price: "Price",
+    middle_name: "Middle name",
+    birth_date: "Birth date",
+    citizenship: "Citizenship",
+    company_name: "Company name",
+    marketing_consent: "Consent to advertising",
+    marketing_consent_at: "Consent since",
+    marketing_consent_source: "How the consent was given",
+    anonymized_at: "Anonymized on",
+    payment_term_days: "Payment term, days",
+    position: "Position",
+    supplier: "Supplier",
   },
   users: {
     create: "New user",
@@ -219,10 +232,13 @@ const en: Messages = {
     nomenclatures: "Nomenclatures",
     rooms: "Rooms",
     services: "Hotel services and prices",
+    clients: "Clients",
+    suppliers: "Suppliers",
   },
   permissionActions: {
     view: "view",
     manage: "manage",
+    privacy: "personal data (copy, anonymization)",
   },
   audit: {
     time: "Time",
@@ -236,6 +252,10 @@ const en: Messages = {
     searchPlaceholder: "E-mail or IP address",
   },
   eventTypes: {
+    clients: {
+      anonymized: "Client anonymized",
+      data_exported: "Client data exported",
+    },
     auth: {
       login_succeeded: "Login succeeded",
       login_failed: "Login failed",
@@ -324,6 +344,7 @@ const en: Messages = {
     legalGroundHint: "Printed on the invoice when the rate is 0%, e.g. an article of the VAT Act.",
     services: "Services",
     serviceCategories: "Service categories",
+    supplierCategories: "Supplier categories",
   },
   rooms: {
     rooms: "Rooms",
@@ -397,7 +418,34 @@ const en: Messages = {
     untilChanged: "until changed",
     untilChangedHint: "Empty = until changed. The previous such price ends the day before.",
   },
+  clients: {
+    create: "New client",
+    consentSourceHint: 'For example "form at the reception". Needed to prove the consent.',
+    notesHint: "Only facts needed for the work. The client has the right to ask for a copy.",
+    anonymized: "Anonymized client",
+    contacts: "Contacts",
+    noConsent: "none",
+    exportData: "Copy of the data",
+    exported: "The file with the data has been downloaded.",
+    anonymize: "Anonymize",
+    anonymizeTitle: "Anonymization",
+    anonymizeMessage:
+      "The name, contacts, notes and history of {{name}} will be erased for good. This cannot be undone.",
+    anonymizeDone: "The personal data has been erased.",
+  },
+  suppliers: {
+    create: "New supplier",
+    eikHint: "Empty for a person without a company number.",
+    contacts: "Contact persons",
+    createContact: "New person",
+    accounts: "Bank accounts",
+    createAccount: "New account",
+  },
   choices: {
+    client_kind: {
+      person: "Person",
+      company: "Company",
+    },
     unit: {
       piece: "piece",
       person: "per person",
@@ -444,6 +492,11 @@ const en: Messages = {
     },
   },
   models: {
+    parties: {
+      client: "Clients",
+      supplier: "Suppliers",
+      suppliercategory: "Supplier categories",
+    },
     catalog: {
       servicecategory: "Service categories",
       service: "Services",
@@ -507,6 +560,8 @@ const en: Messages = {
     invoice_book_used: "Numbers from this book have been used. Deactivate it instead of deleting it.",
     operator_has_outlets: "The company has outlets in this hotel. Change or delete them first.",
     deactivate_instead: "Standard codes cannot be deleted. Deactivate the record instead.",
+    client_anonymized: "The data of this client has been anonymized and cannot be changed.",
+    client_not_person: "This is possible only for persons.",
   },
 };
 

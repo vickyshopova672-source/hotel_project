@@ -39,16 +39,32 @@ def _lock(instance) -> None:
 # Companies
 # --------------------------------------------------------------------------
 @transaction.atomic
+def check_company_numbers(record) -> None:
+    """Normalizes and checks ``eik`` and ``vat_number`` of our company, a client or a supplier."""
+    record.eik = compact(record.eik)
+    record.vat_number = compact(record.vat_number)
+    if record.country == "BG" and record.eik and not is_valid_eik(record.eik):
+        raise ValidationError({"eik": _("Invalid company number (EIK).")})
+    if record.vat_number and not is_valid_vat_number(record.vat_number):
+        raise ValidationError({"vat_number": _("Invalid VAT number. Example: BG123456789.")})
+
+
+def check_account_numbers(account) -> None:
+    """Normalizes and checks the numbers of a bank account, ours or of a supplier."""
+    account.iban = compact(account.iban)
+    account.bic = compact(account.bic)
+    if not is_valid_iban(account.iban):
+        raise ValidationError({"iban": _("Invalid IBAN.")})
+    if account.bic and not is_valid_bic(account.bic):
+        raise ValidationError({"bic": _("Invalid BIC.")})
+    require_listed(Currency, account, "currency")
+
+
 def save_company(company: Company, *, actor: User) -> None:
     if company.pk is None:
         require_full_access(actor)
-    company.eik = compact(company.eik)
-    company.vat_number = compact(company.vat_number)
     require_listed(Country, company, "country")
-    if company.country == "BG" and not is_valid_eik(company.eik):
-        raise ValidationError({"eik": _("Invalid company number (EIK).")})
-    if company.vat_number and not is_valid_vat_number(company.vat_number):
-        raise ValidationError({"vat_number": _("Invalid VAT number. Example: BG123456789.")})
+    check_company_numbers(company)
     ensure_unique(Company, "eik", company.eik, exclude_pk=company.pk)
     save_record(company)
 
@@ -75,13 +91,7 @@ def _other_defaults(account: BankAccount):
 @transaction.atomic
 def save_bank_account(account: BankAccount) -> None:
     _lock(account.company)
-    account.iban = compact(account.iban)
-    account.bic = compact(account.bic)
-    if not is_valid_iban(account.iban):
-        raise ValidationError({"iban": _("Invalid IBAN.")})
-    if account.bic and not is_valid_bic(account.bic):
-        raise ValidationError({"bic": _("Invalid BIC.")})
-    require_listed(Currency, account, "currency")
+    check_account_numbers(account)
     ensure_unique(BankAccount, "iban", account.iban, exclude_pk=account.pk)
 
     if not _other_defaults(account).exists():

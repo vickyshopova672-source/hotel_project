@@ -3,6 +3,8 @@ import type { RouteObject } from "react-router";
 import { CHANGE_PASSWORD_PATH, GuestOnly, RequireAuth, RequirePermission } from "../auth/guards";
 import { AppLayout } from "../layout/AppLayout";
 import { AuditPage } from "../modules/audit/AuditPage";
+import { ClientPage } from "../modules/clients/ClientPage";
+import { ClientsPage } from "../modules/clients/ClientsPage";
 import { CompaniesPage } from "../modules/companies/CompaniesPage";
 import { CompanyPage } from "../modules/companies/CompanyPage";
 import { HotelPage } from "../modules/hotels/HotelPage";
@@ -11,6 +13,8 @@ import { NomenclaturesPage } from "../modules/nomenclatures/NomenclaturesPage";
 import { VatCategoryPage } from "../modules/nomenclatures/VatLists";
 import { RolesPage } from "../modules/roles/RolesPage";
 import { HotelServicePage } from "../modules/services/HotelServicePage";
+import { SupplierPage } from "../modules/suppliers/SupplierPage";
+import { SuppliersPage } from "../modules/suppliers/SuppliersPage";
 import { UsersPage } from "../modules/users/UsersPage";
 import { ChangePasswordPage } from "../pages/ChangePasswordPage";
 import { DashboardPage } from "../pages/DashboardPage";
@@ -42,6 +46,20 @@ export const routes: RouteObject[] = [
                 element: <RequirePermission code="services.view" />,
                 children: [{ path: "/hotels/:hotelId/services/:id", element: <HotelServicePage /> }],
               },
+            ],
+          },
+          {
+            element: <RequirePermission code="clients.view" />,
+            children: [
+              { path: "/clients", element: <ClientsPage /> },
+              { path: "/clients/:id", element: <ClientPage /> },
+            ],
+          },
+          {
+            element: <RequirePermission code="suppliers.view" />,
+            children: [
+              { path: "/suppliers", element: <SuppliersPage /> },
+              { path: "/suppliers/:id", element: <SupplierPage /> },
             ],
           },
           {

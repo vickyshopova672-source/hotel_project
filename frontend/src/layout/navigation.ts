@@ -6,6 +6,8 @@ import {
   IconLayoutDashboard,
   IconListDetails,
   IconShieldLock,
+  IconTruckDelivery,
+  IconUserHeart,
   IconUsers,
 } from "@tabler/icons-react";
 
@@ -23,6 +25,8 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { path: "/", label: "nav.dashboard", icon: IconLayoutDashboard },
   { path: "/hotels", label: "nav.hotels", icon: IconBed, permission: "properties.view" },
+  { path: "/clients", label: "nav.clients", icon: IconUserHeart, permission: "clients.view" },
+  { path: "/suppliers", label: "nav.suppliers", icon: IconTruckDelivery, permission: "suppliers.view" },
   { path: "/companies", label: "nav.companies", icon: IconBuildingBank, permission: "companies.view" },
   {
     path: "/nomenclatures",
