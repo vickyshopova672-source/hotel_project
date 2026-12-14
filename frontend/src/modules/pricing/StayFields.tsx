@@ -43,11 +43,24 @@ export function emptyStayFields(stay: StayValues, message: string): Record<strin
 }
 
 /** Dates and guests; the caller places the fields in a <Group>. */
-export function StayFields<V extends StayValues>({ form }: { form: UseFormReturnType<V> }) {
+export function StayFields<V extends StayValues>({
+  form,
+  arrived = false,
+}: {
+  form: UseFormReturnType<V>;
+  /** The guests are already in: the arrival cannot change. */
+  arrived?: boolean;
+}) {
   const { t } = useTranslation();
   return (
     <>
-      <TextInput type="date" label={t("prices.arrival")} required {...form.getInputProps("arrival")} />
+      <TextInput
+        type="date"
+        label={t("prices.arrival")}
+        required
+        disabled={arrived}
+        {...form.getInputProps("arrival")}
+      />
       <TextInput type="date" label={t("prices.departure")} required {...form.getInputProps("departure")} />
       <NumberInput
         label={t("prices.adults")}

@@ -22,6 +22,8 @@ const stay = {
   adults: 2,
   children_ages: [],
   status: "confirmed",
+  room_since: day(0),
+  earlier_rooms: [],
 };
 const waiting = { ...stay, id: WAITING, number: 18, client_name: "Петър Петров", room: null };
 const chart = {

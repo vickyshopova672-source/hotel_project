@@ -1,5 +1,5 @@
 import { Button } from "@mantine/core";
-import { IconCheck, IconPencil, IconX } from "@tabler/icons-react";
+import { IconCheck, IconDoorEnter, IconDoorExit, IconPencil, IconX } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -8,12 +8,23 @@ import { RecordLink } from "../../crud/RecordLink";
 import { RecordPage } from "../../crud/RecordPage";
 import { useAction } from "../../crud/useAction";
 import { useLabels } from "../../i18n/useLabels";
-import { cancelReservation, confirmReservation, isOpen, type Reservation, reservations } from "./api";
+import { toIso } from "../pricing/dates";
+import {
+  cancelReservation,
+  confirmReservation,
+  isOpen,
+  type Reservation,
+  type ReservedRoom,
+  reservations,
+} from "./api";
 import { CancelForm } from "./CancelForm";
+import { CheckInModal } from "./CheckInModal";
+import { GuestList } from "./GuestList";
 import { PaymentsTab } from "./PaymentsTab";
 import { ReservationForm } from "./ReservationForm";
 import { ReservedRoomsTab } from "./ReservedRoomsTab";
 import { StatusBadge } from "./StatusBadge";
+import { CheckOutForm } from "./StayForms";
 
 export function ReservationPage() {
   const { t } = useTranslation();
@@ -58,6 +69,9 @@ export function ReservationPage() {
           label: t("reservations.rooms"),
           render: (row) => <ReservedRoomsTab reservation={row} />,
         },
+        ...(can("guests.view")
+          ? [{ key: "guests", label: t("fields.guests"), render: (row: Reservation) => <Guests row={row} /> }]
+          : []),
         {
           key: "payments",
           label: t("reservations.payments"),
@@ -68,9 +82,37 @@ export function ReservationPage() {
   );
 }
 
+function Guests({ row }: { row: Reservation }) {
+  const { t } = useTranslation();
+  // Those who have not all been entered yet.
+  const rooms = row.rooms
+    .filter(({ status }) => isOpen(status) || status === "checked_in")
+    .filter((room) => room.guest_count < room.adults + (room.children_ages?.length ?? 0))
+    .map((room) => ({
+      value: room.id,
+      label: [room.room_number, room.room_type_name].filter(Boolean).join(" · "),
+    }));
+  return (
+    <GuestList
+      title={t("fields.guests")}
+      filter={{ reservation: row.id }}
+      rooms={row.is_deleted ? [] : rooms}
+      client={row.client}
+    />
+  );
+}
+
 function Actions({ reservation }: { reservation: Reservation }) {
   const { t } = useTranslation();
-  const [dialog, setDialog] = useState<"edit" | "cancel" | null>(null);
+  const canEnterGuests = usePermissions()("guests.manage");
+  const [dialog, setDialog] = useState<"edit" | "cancel" | "checkIn" | "checkOut" | null>(null);
+  const today = toIso(new Date());
+  const arriving = reservation.rooms.find(
+    ({ status, arrival }) => status === "confirmed" && arrival <= today,
+  );
+  const leaving = reservation.rooms.find(
+    ({ status, departure }) => status === "checked_in" && departure <= today,
+  );
   const close = () => setDialog(null);
   const confirm = useAction(() => confirmReservation(reservation.id), {
     successMessage: t("reservations.confirmed"),
@@ -84,6 +126,16 @@ function Actions({ reservation }: { reservation: Reservation }) {
           onClick={() => confirm.mutate(undefined)}
         >
           {t("reservations.confirm")}
+        </Button>
+      )}
+      {arriving && canEnterGuests && (
+        <Button leftSection={<IconDoorEnter size={18} />} onClick={() => setDialog("checkIn")}>
+          {t("stays.checkIn")}
+        </Button>
+      )}
+      {leaving && (
+        <Button leftSection={<IconDoorExit size={18} />} onClick={() => setDialog("checkOut")}>
+          {t("stays.checkOut")}
         </Button>
       )}
       <Button variant="default" leftSection={<IconPencil size={18} />} onClick={() => setDialog("edit")}>
@@ -100,6 +152,12 @@ function Actions({ reservation }: { reservation: Reservation }) {
         </Button>
       )}
       {dialog === "edit" && <ReservationForm reservation={reservation} onClose={close} />}
+      {dialog === "checkIn" && arriving && (
+        <CheckInModal roomId={arriving.id} client={reservation.client} onClose={close} />
+      )}
+      {dialog === "checkOut" && leaving && (
+        <CheckOutForm reservation={reservation} room={leaving as ReservedRoom} onClose={close} />
+      )}
       {dialog === "cancel" && (
         <CancelForm
           message={t("reservations.cancelMessage", { number: reservation.number })}

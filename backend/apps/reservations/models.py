@@ -3,6 +3,8 @@
     Property --< Reservation >-- Client       who reserves; the payer may be another client
     Reservation --< ReservedRoom              a room type for some dates; the room itself is chosen later
     ReservedRoom --< ReservedNight            the agreed price of every night
+    ReservedRoom --< Guest                    who stays there: the register of guests
+    ReservedRoom --< RoomStay                 in which room, when the guests are moved
     Reservation --< Payment                   what has been paid and returned
 
 The status belongs to the reserved room, because the rooms of one reservation may have different
@@ -20,6 +22,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _now
 from django.utils.translation import gettext_lazy as _
 
+from apps.core.encryption import EncryptedTextField, mask
 from apps.core.exceptions import ConflictError
 from apps.core.models import (
     ALIVE,
@@ -29,7 +32,7 @@ from apps.core.models import (
     SoftDeleteQuerySet,
     unique_alive,
 )
-from apps.nomenclatures.models import PaymentMethod
+from apps.nomenclatures.models import PaymentMethod, country_code
 from apps.organizations.models import Property
 from apps.parties.models import Client
 from apps.pricing.models import CENT, PriceField, RatePlan
@@ -46,6 +49,7 @@ class Status(models.TextChoices):
 
 
 OPEN = (Status.INQUIRY, Status.CONFIRMED)
+HOSTED = (Status.CHECKED_IN, Status.CHECKED_OUT)
 DROPPED = (Status.CANCELLED, Status.NO_SHOW)
 
 
@@ -166,7 +170,7 @@ class AllReservedRooms(AllObjectsManager.from_queryset(ReservedRoomQuerySet)):
 
 
 class ReservedRoom(BaseModel):
-    soft_delete_ignored_relations = ("nights",)
+    soft_delete_ignored_relations = ("nights", "guests", "room_stays")
     part_of = "reservation"
 
     reservation = models.ForeignKey(
@@ -187,6 +191,8 @@ class ReservedRoom(BaseModel):
     children_ages = models.JSONField(_("ages of the children"), default=list, blank=True)
     status = models.CharField(_("status"), max_length=20, choices=Status.choices, default=Status.CONFIRMED)
     cancellation_reason = models.CharField(_("reason for the cancellation"), max_length=200, blank=True)
+    checked_in_at = models.DateTimeField(_("checked in at"), null=True, blank=True, editable=False)
+    checked_out_at = models.DateTimeField(_("checked out at"), null=True, blank=True, editable=False)
     # For the whole stay. Always the sum of the nights.
     price = PriceField(_("price"), default=0, editable=False)
     manual_price = PriceField(_("agreed price"), null=True, blank=True, validators=[MinValueValidator(0)])
@@ -216,6 +222,14 @@ class ReservedRoom(BaseModel):
         """By the price list; None if it had no price for some of the nights."""
         prices = [night.calculated for night in self.nights.all()]
         return None if None in prices else sum(prices, Decimal(0))
+
+    @property
+    def expected_guests(self) -> int:
+        return self.adults + len(self.children_ages)
+
+    @property
+    def guest_count(self) -> int:
+        return len(self.guests.all())
 
 
 class ReservedNight(models.Model):
@@ -266,3 +280,119 @@ class Payment(BaseModel):
     @property
     def signed_amount(self) -> Decimal:
         return -self.amount if self.is_refund else self.amount
+
+
+# --------------------------------------------------------------------------
+# Guests
+# --------------------------------------------------------------------------
+class Sex(models.TextChoices):
+    MALE = "M", _("Male")
+    FEMALE = "F", _("Female")
+
+
+class DocumentType(models.TextChoices):
+    """The codes of ESTI, the state register of tourists."""
+
+    ID_CARD = "ICA", _("Identity card")
+    PASSPORT = "PAS", _("Passport")
+    DRIVING_LICENCE = "DRL", _("Driving licence")
+
+
+class GuestQuerySet(SoftDeleteQuerySet):
+    def incomplete(self) -> "GuestQuerySet":
+        """The same rule as ``Guest.missing``."""
+        return self.filter(
+            Q(document_type="")
+            | Q(document_number_index="")
+            | Q(document_issued_on=None)
+            | Q(document_country="")
+            | Q(citizenship="BG", personal_number_index="")
+        )
+
+
+class AliveGuests(AliveManager.from_queryset(GuestQuerySet)):
+    pass
+
+
+class AllGuests(AllObjectsManager.from_queryset(GuestQuerySet)):
+    pass
+
+
+class Guest(BaseModel):
+    """A person in a reserved room, with the data required by art. 116 of the Tourism Act.
+
+    The data is copied for every stay: the register must show it as it was then. The numbers are
+    encrypted; the ``_index`` columns allow only an exact search (see ``apps.core.encryption``).
+    """
+
+    reserved_room = models.ForeignKey(
+        ReservedRoom, models.PROTECT, verbose_name=_("reserved room"), related_name="guests"
+    )
+    # Only if the guest is also a client, e.g. the one who made the reservation.
+    client = models.ForeignKey(
+        Client, models.PROTECT, verbose_name=_("client"), related_name="stays", null=True, blank=True
+    )
+    first_name = models.CharField(_("first name"), max_length=100)
+    middle_name = models.CharField(_("middle name"), max_length=100, blank=True)
+    last_name = models.CharField(_("last name"), max_length=100)
+    birth_date = models.DateField(_("birth date"), null=True)
+    sex = models.CharField(_("sex"), max_length=1, choices=Sex.choices)
+    citizenship = models.CharField(_("citizenship"), max_length=2, validators=[country_code])
+
+    personal_number = EncryptedTextField(_("personal number"), blank=True)
+    personal_number_index = models.CharField(max_length=64, blank=True, editable=False, db_index=True)
+    document_type = models.CharField(_("document"), max_length=3, choices=DocumentType.choices, blank=True)
+    document_number = EncryptedTextField(_("document number"), blank=True)
+    document_number_index = models.CharField(max_length=64, blank=True, editable=False, db_index=True)
+    document_issued_on = models.DateField(_("issued on"), null=True, blank=True)
+    document_country = models.CharField(_("issued by"), max_length=2, blank=True, validators=[country_code])
+    arrived_at = models.DateTimeField(_("arrived at"), null=True, blank=True, editable=False)
+    left_at = models.DateTimeField(_("left at"), null=True, blank=True, editable=False)
+
+    objects = AliveGuests()
+    all_objects = AllGuests()
+
+    class Meta:
+        verbose_name = _("guest")
+        verbose_name_plural = _("guests")
+        ordering = ["id"]
+
+    def __str__(self) -> str:
+        return self.full_name
+
+    @property
+    def full_name(self) -> str:
+        return " ".join(filter(None, [self.first_name, self.middle_name, self.last_name]))
+
+    @property
+    def personal_number_masked(self) -> str:
+        return mask(self.personal_number)
+
+    @property
+    def document_number_masked(self) -> str:
+        return mask(self.document_number)
+
+    @property
+    def missing(self) -> list[str]:
+        """What the register requires and is not entered yet."""
+        required = ["document_type", "document_number", "document_issued_on", "document_country"]
+        if self.citizenship == "BG":
+            required.insert(0, "personal_number")
+        return [field for field in required if not getattr(self, field)]
+
+
+class RoomStay(models.Model):
+    """The guests of ``reserved_room`` were in ``room`` from ... until ... (empty = still there)."""
+
+    reserved_room = models.ForeignKey(ReservedRoom, models.CASCADE, related_name="room_stays")
+    room = models.ForeignKey(Room, models.PROTECT, verbose_name=_("room"), related_name="room_stays")
+    start = models.DateTimeField(_("from"))
+    end = models.DateTimeField(_("until"), null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("stay in a room")
+        verbose_name_plural = _("stays in rooms")
+        ordering = ["start", "id"]
+
+    def __str__(self) -> str:
+        return f"{self.room}: {self.start} - {self.end or ''}"

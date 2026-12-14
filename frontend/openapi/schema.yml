@@ -668,6 +668,7 @@ paths:
           - auth.password_changed
           - clients.anonymized
           - clients.data_exported
+          - guests.documents_viewed
           - roles.permissions_changed
           - superadmin.created
           - superadmin.recovered
@@ -689,6 +690,7 @@ paths:
           * `roles.permissions_changed` - Role permissions changed
           * `clients.anonymized` - Client anonymized
           * `clients.data_exported` - Client data exported
+          * `guests.documents_viewed` - Personal number and document of a guest viewed
           * `superadmin.created` - Superadmin created
           * `superadmin.recovered` - Superadmin recovered
           * `superadmin.recovery_failed` - Superadmin recovery failed
@@ -2598,6 +2600,310 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ExtraPersonCharge'
+          description: ''
+  /api/v1/guests/:
+    get:
+      operationId: guests_list
+      description: The register of guests. Whole numbers are returned only by ``reveal``.
+      parameters:
+      - in: query
+        name: arrived_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: arrived_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: deleted
+        schema:
+          type: boolean
+        description: List only deleted records.
+      - in: query
+        name: incomplete
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: property
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: reservation
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: reserved_room
+        schema:
+          type: string
+          format: uuid
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: state
+        schema:
+          type: string
+          enum:
+          - expected
+          - in_house
+          - left
+        description: |-
+          * `expected` - Expected
+          * `in_house` - In the hotel
+          * `left` - Left
+      tags:
+      - guests
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedGuestList'
+          description: ''
+    post:
+      operationId: guests_create
+      description: The register of guests. Whole numbers are returned only by ``reveal``.
+      tags:
+      - guests
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GuestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GuestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Guest'
+          description: ''
+  /api/v1/guests/{public_id}/:
+    get:
+      operationId: guests_retrieve
+      description: The register of guests. Whole numbers are returned only by ``reveal``.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - guests
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Guest'
+          description: ''
+    patch:
+      operationId: guests_partial_update
+      description: The register of guests. Whole numbers are returned only by ``reveal``.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - guests
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedGuestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedGuestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedGuestRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Guest'
+          description: ''
+    delete:
+      operationId: guests_destroy
+      description: The register of guests. Whole numbers are returned only by ``reveal``.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - guests
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/guests/{public_id}/history/:
+    get:
+      operationId: guests_history_list
+      description: The register of guests. Whole numbers are returned only by ``reveal``.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - guests
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/v1/guests/{public_id}/leave/:
+    post:
+      operationId: guests_leave_create
+      description: This guest leaves earlier than the others in the room.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - guests
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Guest'
+          description: ''
+  /api/v1/guests/{public_id}/restore/:
+    post:
+      operationId: guests_restore_create
+      description: The register of guests. Whole numbers are returned only by ``reveal``.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - guests
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Guest'
+          description: ''
+  /api/v1/guests/{public_id}/reveal/:
+    post:
+      operationId: guests_reveal_create
+      description: The whole personal number and document number. Every time is written
+        in the log.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - guests
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuestNumbers'
+          description: ''
+  /api/v1/guests/find/:
+    post:
+      operationId: guests_find_create
+      description: People who have stayed before. POST, so that a personal number
+        is never in an address or a log.
+      tags:
+      - guests
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuestQueryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GuestQueryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GuestQueryRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Guest'
           description: ''
   /api/v1/health/:
     get:
@@ -6081,6 +6387,79 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReservedRoom'
           description: ''
+  /api/v1/reserved-rooms/{public_id}/check-in/:
+    post:
+      operationId: reserved_rooms_check_in_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - reserved-rooms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservedRoom'
+          description: ''
+  /api/v1/reserved-rooms/{public_id}/check-out/:
+    post:
+      operationId: reserved_rooms_check_out_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - reserved-rooms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckOutRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CheckOutRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CheckOutRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservedRoom'
+          description: ''
   /api/v1/reserved-rooms/{public_id}/free-rooms/:
     get:
       operationId: reserved_rooms_free_rooms_list
@@ -6138,6 +6517,40 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/v1/reserved-rooms/{public_id}/move/:
+    post:
+      operationId: reserved_rooms_move_create
+      description: To another room during the stay.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - reserved-rooms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservedRoom'
           description: ''
   /api/v1/reserved-rooms/{public_id}/no-show/:
     post:
@@ -6204,6 +6617,68 @@ paths:
   /api/v1/reserved-rooms/{public_id}/restore/:
     post:
       operationId: reserved_rooms_restore_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - reserved-rooms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservedRoom'
+          description: ''
+  /api/v1/reserved-rooms/{public_id}/undo-check-in/:
+    post:
+      operationId: reserved_rooms_undo_check_in_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - reserved-rooms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservedRoom'
+          description: ''
+  /api/v1/reserved-rooms/{public_id}/undo-check-out/:
+    post:
+      operationId: reserved_rooms_undo_check_out_create
       description: |-
         List / create / read / update / soft delete / restore / history.
 
@@ -10299,6 +10774,9 @@ components:
       - bank_name
       - company
       - iban
+    BlankEnum:
+      enum:
+      - ''
     Building:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -10359,6 +10837,22 @@ components:
       required:
       - current_password
       - new_password
+    ChartEarlierRoom:
+      type: object
+      properties:
+        room:
+          type: string
+          format: uuid
+        date_from:
+          type: string
+          format: date
+        date_to:
+          type: string
+          format: date
+      required:
+      - date_from
+      - date_to
+      - room
     ChartOutage:
       type: object
       properties:
@@ -10414,6 +10908,14 @@ components:
         id:
           type: string
           format: uuid
+        room_since:
+          type: string
+          format: date
+          description: Later than the arrival if the guests were moved.
+        earlier_rooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChartEarlierRoom'
         reservation:
           type: string
           format: uuid
@@ -10456,9 +10958,11 @@ components:
       - children_ages
       - client_name
       - departure
+      - earlier_rooms
       - id
       - number
       - reservation
+      - room_since
       - room_type
       - status
     ChartType:
@@ -10479,6 +10983,14 @@ components:
       - free
       - id
       - name
+    CheckOutRequest:
+      type: object
+      properties:
+        charge_unused:
+          type: boolean
+          default: false
+          description: 'On earlier departure: the guests still pay for the nights
+            left.'
     Client:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -11047,6 +11559,16 @@ components:
       required:
       - day
       - room_type
+    DocumentTypeEnum:
+      enum:
+      - ICA
+      - PAS
+      - DRL
+      type: string
+      description: |-
+        * `ICA` - Identity card
+        * `PAS` - Passport
+        * `DRL` - Driving licence
     EventTypeEnum:
       enum:
       - auth.login_succeeded
@@ -11061,6 +11583,7 @@ components:
       - roles.permissions_changed
       - clients.anonymized
       - clients.data_exported
+      - guests.documents_viewed
       - superadmin.created
       - superadmin.recovered
       - superadmin.recovery_failed
@@ -11078,6 +11601,7 @@ components:
         * `roles.permissions_changed` - Role permissions changed
         * `clients.anonymized` - Client anonymized
         * `clients.data_exported` - Client data exported
+        * `guests.documents_viewed` - Personal number and document of a guest viewed
         * `superadmin.created` - Superadmin created
         * `superadmin.recovered` - Superadmin recovered
         * `superadmin.recovery_failed` - Superadmin recovery failed
@@ -11179,10 +11703,224 @@ components:
           type: integer
           maximum: 100
           minimum: -5
+        room_type_name:
+          type: string
+          readOnly: true
       required:
       - floor
       - id
       - number
+      - room_type_name
+    Guest:
+      type: object
+      description: Whole numbers are only accepted, never returned; see the action
+        ``reveal``.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        reserved_room:
+          type: string
+          format: uuid
+        reservation:
+          type: string
+          format: uuid
+          readOnly: true
+        reservation_number:
+          type: integer
+          readOnly: true
+        room_number:
+          type: string
+          readOnly: true
+          nullable: true
+        departure:
+          type: string
+          format: date
+          readOnly: true
+        client:
+          type: string
+          format: uuid
+          nullable: true
+        full_name:
+          type: string
+          readOnly: true
+        first_name:
+          type: string
+          title: Собствено име
+          maxLength: 100
+        middle_name:
+          type: string
+          maxLength: 100
+        last_name:
+          type: string
+          title: Фамилно име
+          maxLength: 100
+        birth_date:
+          type: string
+          format: date
+        sex:
+          $ref: '#/components/schemas/SexEnum'
+        citizenship:
+          type: string
+          pattern: ^[A-Z]{2}$
+          maxLength: 2
+        personal_number_masked:
+          type: string
+          readOnly: true
+        document_type:
+          title: Document
+          oneOf:
+          - $ref: '#/components/schemas/DocumentTypeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        document_number_masked:
+          type: string
+          readOnly: true
+        document_issued_on:
+          type: string
+          format: date
+          nullable: true
+          title: Issued on
+        document_country:
+          title: Issued by
+          oneOf:
+          - type: string
+            pattern: ^[A-Z]{2}$
+            maxLength: 2
+          - type: string
+            maxLength: 0
+        missing:
+          type: array
+          items:
+            type: string
+          readOnly: true
+          description: Required by the register, not entered.
+        arrived_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        left_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        is_deleted:
+          type: boolean
+          readOnly: true
+      required:
+      - arrived_at
+      - birth_date
+      - citizenship
+      - departure
+      - document_number_masked
+      - first_name
+      - full_name
+      - id
+      - is_deleted
+      - last_name
+      - left_at
+      - missing
+      - personal_number_masked
+      - reservation
+      - reservation_number
+      - reserved_room
+      - room_number
+      - sex
+    GuestNumbers:
+      type: object
+      properties:
+        personal_number:
+          type: string
+        document_number:
+          type: string
+      required:
+      - document_number
+      - personal_number
+    GuestQueryRequest:
+      type: object
+      properties:
+        query:
+          type: string
+          minLength: 3
+          description: Name, whole personal number or whole document number.
+          maxLength: 100
+      required:
+      - query
+    GuestRequest:
+      type: object
+      description: Whole numbers are only accepted, never returned; see the action
+        ``reveal``.
+      properties:
+        reserved_room:
+          type: string
+          format: uuid
+        client:
+          type: string
+          format: uuid
+          nullable: true
+        copy_from:
+          type: string
+          format: uuid
+          writeOnly: true
+          description: 'An earlier stay of the same person: the numbers that are not
+            sent are taken from it.'
+        first_name:
+          type: string
+          minLength: 1
+          title: Собствено име
+          maxLength: 100
+        middle_name:
+          type: string
+          maxLength: 100
+        last_name:
+          type: string
+          minLength: 1
+          title: Фамилно име
+          maxLength: 100
+        birth_date:
+          type: string
+          format: date
+        sex:
+          $ref: '#/components/schemas/SexEnum'
+        citizenship:
+          type: string
+          minLength: 1
+          pattern: ^[A-Z]{2}$
+          maxLength: 2
+        personal_number:
+          type: string
+          writeOnly: true
+          maxLength: 20
+        document_type:
+          title: Document
+          oneOf:
+          - $ref: '#/components/schemas/DocumentTypeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        document_number:
+          type: string
+          writeOnly: true
+          maxLength: 20
+        document_issued_on:
+          type: string
+          format: date
+          nullable: true
+          title: Issued on
+        document_country:
+          title: Issued by
+          oneOf:
+          - type: string
+            pattern: ^[A-Z]{2}$
+            maxLength: 2
+          - type: string
+            maxLength: 0
+      required:
+      - birth_date
+      - citizenship
+      - first_name
+      - last_name
+      - reserved_room
+      - sex
     Health:
       type: object
       properties:
@@ -11519,6 +12257,14 @@ components:
       description: |-
         * `percent` - Percent of the room price
         * `amount` - Amount per night
+    MoveRequest:
+      type: object
+      properties:
+        room:
+          type: string
+          format: uuid
+      required:
+      - room
     NewReservedRoom:
       type: object
       description: A room inside a reservation that is being created.
@@ -11598,6 +12344,25 @@ components:
           items:
             $ref: '#/components/schemas/ReservedNight'
           readOnly: true
+        guest_count:
+          type: integer
+          readOnly: true
+          description: Entered in the register.
+        room_stays:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoomStay'
+          readOnly: true
+        checked_in_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        checked_out_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
         is_deleted:
           type: boolean
           readOnly: true
@@ -11606,7 +12371,10 @@ components:
       - arrival
       - calculated_price
       - cancellation_reason
+      - checked_in_at
+      - checked_out_at
       - departure
+      - guest_count
       - id
       - is_deleted
       - nights
@@ -11614,6 +12382,7 @@ components:
       - rate_plan
       - rate_plan_name
       - room_number
+      - room_stays
       - room_type
       - room_type_name
       - status
@@ -11727,6 +12496,7 @@ components:
           type: integer
           maximum: 65535
           minimum: 1
+          title: Гости
       required:
       - guests
       - id
@@ -11768,6 +12538,7 @@ components:
           type: integer
           maximum: 65535
           minimum: 1
+          title: Гости
       required:
       - guests
       - mode
@@ -12161,6 +12932,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ExtraPersonCharge'
+    PaginatedGuestList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Guest'
     PaginatedHotelServiceList:
       type: object
       required:
@@ -13152,6 +13946,73 @@ components:
         age_group:
           type: string
           format: uuid
+    PatchedGuestRequest:
+      type: object
+      description: Whole numbers are only accepted, never returned; see the action
+        ``reveal``.
+      properties:
+        reserved_room:
+          type: string
+          format: uuid
+        client:
+          type: string
+          format: uuid
+          nullable: true
+        copy_from:
+          type: string
+          format: uuid
+          writeOnly: true
+          description: 'An earlier stay of the same person: the numbers that are not
+            sent are taken from it.'
+        first_name:
+          type: string
+          minLength: 1
+          title: Собствено име
+          maxLength: 100
+        middle_name:
+          type: string
+          maxLength: 100
+        last_name:
+          type: string
+          minLength: 1
+          title: Фамилно име
+          maxLength: 100
+        birth_date:
+          type: string
+          format: date
+        sex:
+          $ref: '#/components/schemas/SexEnum'
+        citizenship:
+          type: string
+          minLength: 1
+          pattern: ^[A-Z]{2}$
+          maxLength: 2
+        personal_number:
+          type: string
+          writeOnly: true
+          maxLength: 20
+        document_type:
+          title: Document
+          oneOf:
+          - $ref: '#/components/schemas/DocumentTypeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        document_number:
+          type: string
+          writeOnly: true
+          maxLength: 20
+        document_issued_on:
+          type: string
+          format: date
+          nullable: true
+          title: Issued on
+        document_country:
+          title: Issued by
+          oneOf:
+          - type: string
+            pattern: ^[A-Z]{2}$
+            maxLength: 2
+          - type: string
+            maxLength: 0
     PatchedHotelServiceRequest:
       type: object
       properties:
@@ -13278,6 +14139,7 @@ components:
           type: integer
           maximum: 65535
           minimum: 1
+          title: Гости
     PatchedOutletRequest:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -14820,6 +15682,25 @@ components:
           items:
             $ref: '#/components/schemas/ReservedNight'
           readOnly: true
+        guest_count:
+          type: integer
+          readOnly: true
+          description: Entered in the register.
+        room_stays:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoomStay'
+          readOnly: true
+        checked_in_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        checked_out_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
         is_deleted:
           type: boolean
           readOnly: true
@@ -14831,7 +15712,10 @@ components:
       - arrival
       - calculated_price
       - cancellation_reason
+      - checked_in_at
+      - checked_out_at
       - departure
+      - guest_count
       - id
       - is_deleted
       - nights
@@ -14840,6 +15724,7 @@ components:
       - rate_plan_name
       - reservation
       - room_number
+      - room_stays
       - room_type
       - room_type_name
       - status
@@ -15292,6 +16177,34 @@ components:
       - arrival
       - departure
       - property
+    RoomStay:
+      type: object
+      properties:
+        number:
+          type: string
+        start:
+          type: string
+          format: date-time
+          readOnly: true
+          title: From
+        end:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Until
+      required:
+      - end
+      - number
+      - start
+    RoomStayRequest:
+      type: object
+      properties:
+        number:
+          type: string
+          minLength: 1
+      required:
+      - number
     RoomType:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -15659,6 +16572,14 @@ components:
           type: integer
       required:
       - nights
+    SexEnum:
+      enum:
+      - M
+      - F
+      type: string
+      description: |-
+        * `M` - Male
+        * `F` - Female
     SourceEnum:
       enum:
       - phone

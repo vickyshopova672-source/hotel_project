@@ -3,7 +3,7 @@
 export const daysBetween = (from: string, to: string): number =>
   Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
 
-interface Period {
+export interface Period {
   arrival: string;
   departure: string;
 }
@@ -27,6 +27,24 @@ export function outagePosition(
 }
 
 export const coversNight = ({ arrival, departure }: Period, day: string) => arrival <= day && day < departure;
+
+interface MovedStay extends Period {
+  room?: string | null;
+  room_since: string;
+  earlier_rooms: { room: string; date_from: string; date_to: string }[];
+}
+
+/** Guests who were moved to another room are shown in each one only for the days they were in it. */
+export function partsInRoom<T extends MovedStay>(stays: T[], room: string): { stay: T; period: Period }[] {
+  return stays.flatMap((stay) => [
+    ...stay.earlier_rooms
+      .filter((earlier) => earlier.room === room)
+      .map(({ date_from, date_to }) => ({ stay, period: { arrival: date_from, departure: date_to } })),
+    ...(stay.room === room
+      ? [{ stay, period: { arrival: stay.room_since, departure: stay.departure } }]
+      : []),
+  ]);
+}
 
 /** Puts stays that overlap on separate lines, using as few lines as possible. Expects them by arrival. */
 export function toLines<T extends Period>(stays: T[]): T[][] {

@@ -17,6 +17,7 @@ const bg = {
     en: "English",
   },
   nav: {
+    guests: "Гости",
     roomChart: "Шахматка",
     reservations: "Резервации",
     dashboard: "Табло",
@@ -105,6 +106,17 @@ const bg = {
     new: "Ново",
   },
   fields: {
+    sex: "Пол",
+    personal_number: "ЕГН / ЛНЧ",
+    document_type: "Документ",
+    document_number: "Номер на документа",
+    document_issued_on: "Издаден на",
+    document_country: "Издаден от държава",
+    arrived_at: "Настанен на",
+    left_at: "Напуснал на",
+    reserved_room: "Резервирана стая",
+    checked_in_at: "Настаняване на",
+    checked_out_at: "Освободена на",
     name: "Име",
     description: "Описание",
     email: "Имейл",
@@ -252,6 +264,7 @@ const bg = {
     permissionsHint: "Можете да давате само права, които самите вие имате.",
   },
   permissionModules: {
+    guests: "Гости",
     reservations: "Резервации",
     users: "Потребители",
     roles: "Роли",
@@ -266,6 +279,7 @@ const bg = {
     prices: "Цени на нощувките",
   },
   permissionActions: {
+    documents: "цели ЕГН и номера на документи",
     price: "договаряне на друга цена",
     view: "преглед",
     manage: "управление",
@@ -283,6 +297,9 @@ const bg = {
     searchPlaceholder: "Имейл или IP адрес",
   },
   eventTypes: {
+    guests: {
+      documents_viewed: "Видени ЕГН и документ на гост",
+    },
     clients: {
       anonymized: "Анонимизиран клиент",
       data_exported: "Изнесени данни на клиент",
@@ -537,6 +554,50 @@ const bg = {
     lineDiscount: "Отстъпка за {{total}} гости",
     lineExtra: "Допълнителен гост ({{name}})",
   },
+  guests: {
+    create: "Добави гост",
+    editTitle: "Промяна: {{name}}",
+    find: "Отсядал ли е преди?",
+    findHint: "Име, цяло ЕГН или цял номер на документ.",
+    findButton: "Търси",
+    notFound: "Няма такъв гост от предишен престой.",
+    keepNumber: "Записан е. Оставете празно, за да не се промени.",
+    missingHint: "Можете да запишете и без документ. Системата ще показва какво липсва за регистъра.",
+    numbers: "ЕГН и документ",
+    revealNamed: "Покажи номерата на {{name}}",
+    revealHint: "Това отваряне е записано в журнала.",
+    leave: "Напусна по-рано",
+    hasLeft: "Гостът е отбелязан като напуснал.",
+    register: "Данни за регистъра",
+    complete: "Пълни",
+    incomplete: "Непълни данни",
+    missing: "Липсва: {{list}}",
+    entered: "въведени: {{total}}",
+    esti: "Това е регистърът на настанените туристи. Данните още не се изпращат автоматично към ЕСТИ.",
+  },
+  stays: {
+    checkIn: "Настани",
+    checkInTitle: "Настаняване: {{name}}",
+    checkedIn: "Гостите са настанени.",
+    guestsEntered:
+      "Въведени гости: {{entered}} от {{expected}}. За настаняване трябва да са въведени всички.",
+    undoCheckIn: "Отмени настаняването",
+    move: "Премести в друга стая",
+    moveTitle: "Преместване от стая {{number}}",
+    newRoom: "Нова стая",
+    moveHint: "Цената на престоя не се променя. Ако трябва, договорете нова от „Промени“.",
+    moved: "Гостите са преместени.",
+    earlierRoom: "преди: {{number}}, до {{until}}",
+    checkOut: "Освободи стаята",
+    checkOutTitle: "Напускане на стая {{number}}",
+    checkOutMessage: "Гостите напускат и стаята се освобождава.",
+    checkedOut: "Стаята е освободена.",
+    undoCheckOut: "Върни гостите в стаята",
+    unpaid: "По резервацията остават неплатени {{amount}}. Можете да продължите и без плащане.",
+    earlier: "По план престоят е до {{date}}, затова останалите нощувки ще се освободят.",
+    chargeUnused: "Гостът плаща и останалите нощувки",
+    chargeUnusedHint: "Без отметка цената им се маха от сметката.",
+  },
   chart: {
     room: "Стая {{number}}",
     noRoom: "без номер",
@@ -607,6 +668,20 @@ const bg = {
     editPayment: "Промяна на плащане",
   },
   choices: {
+    sex: {
+      M: "Мъж",
+      F: "Жена",
+    },
+    document_type: {
+      ICA: "Лична карта",
+      PAS: "Паспорт",
+      DRL: "Шофьорска книжка",
+    },
+    guest_state: {
+      expected: "Очаква се",
+      in_house: "В хотела",
+      left: "Напуснал",
+    },
     status: {
       inquiry: "Запитване",
       confirmed: "Потвърдена",
@@ -687,6 +762,7 @@ const bg = {
   models: {
     reservations: {
       reservation: "Резервации",
+      guest: "Гости",
       reservedroom: "Резервирани стаи",
       payment: "Плащания",
     },

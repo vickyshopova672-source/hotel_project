@@ -1,8 +1,17 @@
 import { Text } from "@mantine/core";
-import { IconArrowBackUp, IconKey, IconUserX, IconX } from "@tabler/icons-react";
+import {
+  IconArrowBackUp,
+  IconDoorEnter,
+  IconDoorExit,
+  IconKey,
+  IconTransfer,
+  IconUserX,
+  IconX,
+} from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { usePermissions } from "../../auth/permissions";
 import { ResourcePage, type RowAction } from "../../crud/ResourcePage";
 import { useAction } from "../../crud/useAction";
 import { useLabels } from "../../i18n/useLabels";
@@ -15,18 +24,26 @@ import {
   type ReservedRoom,
   reservedRooms,
   reopenRoom,
+  undoCheckIn,
+  undoCheckOut,
 } from "./api";
 import { AssignRoomForm } from "./AssignRoomForm";
 import { CancelForm } from "./CancelForm";
+import { CheckInModal } from "./CheckInModal";
 import { ReservedRoomForm } from "./ReservedRoomForm";
 import { StatusBadge } from "./StatusBadge";
+import { CheckOutForm, MoveForm } from "./StayForms";
 import { useGuestsText } from "./useGuestsText";
 
-type Dialog = { type: "assign" | "cancel"; room: ReservedRoom } | null;
+type Dialog = { type: "assign" | "cancel" | "checkIn" | "move" | "checkOut"; room: ReservedRoom } | null;
+
+const isToday = (moment: string | null | undefined) =>
+  Boolean(moment) && toIso(new Date(moment ?? "")) === toIso(new Date());
 
 export function ReservedRoomsTab({ reservation }: { reservation: Reservation }) {
   const { t } = useTranslation();
-  const { formatDate, formatMoney } = useLabels();
+  const { formatDate, formatDateTime, formatMoney } = useLabels();
+  const canEnterGuests = usePermissions()("guests.manage");
   const guestsText = useGuestsText();
   const [dialog, setDialog] = useState<Dialog>(null);
   const close = () => setDialog(null);
@@ -36,6 +53,11 @@ export function ReservedRoomsTab({ reservation }: { reservation: Reservation }) 
   const reopen = useAction((room: ReservedRoom) => reopenRoom(room.id), {
     successMessage: t("reservations.reopened"),
   });
+
+  const undo = useAction(
+    (room: ReservedRoom) => (room.status === "checked_in" ? undoCheckIn(room.id) : undoCheckOut(room.id)),
+    { successMessage: t("crud.saved") },
+  );
 
   const actions = (room: ReservedRoom): RowAction[] => {
     if (room.status === "cancelled" || room.status === "no_show") {
@@ -47,9 +69,40 @@ export function ReservedRoomsTab({ reservation }: { reservation: Reservation }) 
         },
       ];
     }
-    if (!isOpen(room.status)) return [];
+    const undoAction = (label: string): RowAction => ({
+      label,
+      icon: <IconArrowBackUp size={16} />,
+      onClick: () => undo.mutate(room),
+    });
+    if (room.status === "checked_out") {
+      return isToday(room.checked_out_at) ? [undoAction(t("stays.undoCheckOut"))] : [];
+    }
+    if (room.status === "checked_in") {
+      return [
+        {
+          label: t("stays.checkOut"),
+          icon: <IconDoorExit size={16} />,
+          onClick: () => setDialog({ type: "checkOut", room }),
+        },
+        {
+          label: t("stays.move"),
+          icon: <IconTransfer size={16} />,
+          onClick: () => setDialog({ type: "move", room }),
+        },
+        ...(isToday(room.checked_in_at) ? [undoAction(t("stays.undoCheckIn"))] : []),
+      ];
+    }
     const isDue = room.status === "confirmed" && room.arrival <= toIso(new Date());
     return [
+      ...(isDue && canEnterGuests
+        ? [
+            {
+              label: t("stays.checkIn"),
+              icon: <IconDoorEnter size={16} />,
+              onClick: () => setDialog({ type: "checkIn", room }),
+            },
+          ]
+        : []),
       {
         label: t("reservations.assignRoom"),
         icon: <IconKey size={16} />,
@@ -97,7 +150,16 @@ export function ReservedRoomsTab({ reservation }: { reservation: Reservation }) 
             key: "room",
             header: t("fields.room"),
             sortBy: "room__number_key",
-            render: (room) => room.room_number ?? "—",
+            render: (room) => (
+              <>
+                {room.room_number ?? "—"}
+                {room.room_stays.slice(0, -1).map(({ number, end }) => (
+                  <Text key={end} size="xs" c="dimmed">
+                    {t("stays.earlierRoom", { number, until: formatDateTime(end ?? null) })}
+                  </Text>
+                ))}
+              </>
+            ),
           },
           {
             key: "arrival",
@@ -111,7 +173,18 @@ export function ReservedRoomsTab({ reservation }: { reservation: Reservation }) 
             sortBy: "departure",
             render: (room) => formatDate(room.departure),
           },
-          { key: "guests", header: t("fields.guests"), render: guestsText },
+          {
+            key: "guests",
+            header: t("fields.guests"),
+            render: (room) => (
+              <>
+                {guestsText(room)}
+                <Text size="xs" c="dimmed">
+                  {t("guests.entered", { total: room.guest_count })}
+                </Text>
+              </>
+            ),
+          },
           {
             key: "status",
             header: t("fields.status"),
@@ -144,7 +217,7 @@ export function ReservedRoomsTab({ reservation }: { reservation: Reservation }) 
           },
         ]}
         nameOf={(room) => `${room.room_type_name}, ${formatDate(room.arrival)}`}
-        canEdit={(room) => isOpen(room.status)}
+        canEdit={(room) => isOpen(room.status) || room.status === "checked_in"}
         canDelete={(room) => isOpen(room.status) || room.status === "cancelled"}
         extraActions={actions}
         renderForm={(room, onClose) => (
@@ -152,6 +225,13 @@ export function ReservedRoomsTab({ reservation }: { reservation: Reservation }) 
         )}
       />
       {dialog?.type === "assign" && <AssignRoomForm room={dialog.room} onClose={close} />}
+      {dialog?.type === "checkIn" && (
+        <CheckInModal roomId={dialog.room.id} client={reservation.client} onClose={close} />
+      )}
+      {dialog?.type === "move" && <MoveForm room={dialog.room} onClose={close} />}
+      {dialog?.type === "checkOut" && (
+        <CheckOutForm reservation={reservation} room={dialog.room} onClose={close} />
+      )}
       {dialog?.type === "cancel" && (
         <CancelForm
           message={t("reservations.cancelRoomMessage", { name: dialog.room.room_type_name })}

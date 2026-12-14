@@ -5,6 +5,7 @@ attrs==26.1.0
 babel==2.19.0
 cffi==2.1.1
 colorama==0.4.6
+cryptography==51.0.1
 Django==5.2.20
 django-environ==0.14.0
 django-filter==26.2

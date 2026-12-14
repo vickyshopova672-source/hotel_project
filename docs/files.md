@@ -104,6 +104,8 @@
 | `models.py` | `BaseModel` – всеки запис има публичен номер (UUID), кой/кога го е създал и променил, „изтрит“ и история |
 | `services.py` | Общите „изтрий“ и „възстанови“. Отказва, ако записът се ползва другаде |
 | `history.py` | Подготвя историята на промените за екрана „История“ |
+| `encryption.py` | Шифроване на ЕГН и номера на документи. Ключовете са в `.env`, не в базата |
+| `management/commands/generate_data_keys.py` | Прави нови ключове за `.env` |
 | `context.py`, `middleware.py` | Помнят кой потребител работи в момента, за да се запише като автор |
 | `exceptions.py` | Видовете бизнес грешки |
 | `permission_registry.py` | Каталог на всички права |
@@ -251,7 +253,7 @@
 | `tests/test_calculator.py` | Изчисленията, с примери за всяко правило |
 | `tests/test_pricing_api.py` | Планове, сезони, права |
 
-#### apps/reservations/ – резервации и шахматка (стъпки 9 и 10)
+#### apps/reservations/ – резервации, шахматка и гости (стъпки 9, 10 и 11)
 
 Една резервация има една или повече стаи. Всяка има свои дати, гости, състояние и цена. Резервира се **вид** стая,
 а номерът се избира по-късно. Договорената цена се пази по нощувки и не се променя, ако после смените цените.
@@ -266,7 +268,11 @@
 | `api/serializers.py`, `api/views.py` | API, само за хотелите на потребителя |
 | `apps.py` | Регистрира правата „Резервации“ (с отделно право за договаряне на друга цена) |
 | `migrations/0001_initial.py` | Таблиците |
-| `tests/test_reservations.py` | Всички правила на модула |
+| `guests.py` | Регистърът на гостите: проверки, търсене от предишен престой, показване на цели номера |
+| `stays.py` | Настаняване, преместване в друга стая, напускане и връщане на грешка |
+| `personal_numbers.py` | Проверка на ЕГН и ЛНЧ |
+| `tests/test_reservations.py`, `tests/test_guests.py` | Правилата за резервациите; за гостите и престоя |
+| `tests/conftest.py`, `tests/helpers.py` | Общите данни за двата файла с тестове |
 
 ### backend/locale/bg/LC_MESSAGES/ – българските съобщения на сървъра
 
@@ -443,6 +449,11 @@
 | `reservations/PaymentsTab.tsx` | Раздел „Плащания“ |
 | `reservations/ReservationForm.tsx`, `DetailsFields.tsx`, `details.ts` | Клиент, платец, депозит и останалите данни |
 | `reservations/ClientSelect.tsx` | Търсене на клиент или добавяне на нов на място |
+| `reservations/CheckInModal.tsx` | „Настани“: стая, гости и самото настаняване |
+| `reservations/GuestForm.tsx`, `personalNumber.ts` | Данни на гост; датата и полът се четат от ЕГН |
+| `reservations/GuestList.tsx`, `GuestsPage.tsx` | Раздел „Гости“ в резервацията и екранът „Гости“ (регистърът) |
+| `reservations/StayForms.tsx` | „Премести в друга стая“ и „Освободи стаята“ |
+| `reservations/stays.test.tsx` | Тестове на настаняването и гостите |
 | `reservations/StatusBadge.tsx`, `useGuestsText.ts` | Цветният етикет за състояние; гостите като текст |
 | `reservations/api.ts` | Заявките за резервации |
 | `reservations/reservations.test.tsx` | Тестове на резервациите |

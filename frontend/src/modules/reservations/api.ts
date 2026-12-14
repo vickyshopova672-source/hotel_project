@@ -4,6 +4,8 @@ import { makeResource } from "../../crud/resource";
 export type Reservation = Schemas["Reservation"];
 export type ReservedRoom = Schemas["ReservedRoom"];
 export type Payment = Schemas["Payment"];
+export type Guest = Schemas["Guest"];
+export type GuestInput = Schemas["GuestRequest"];
 export type RoomOffer = Schemas["RoomOffer"];
 export type NewRoom = Schemas["NewReservedRoomRequest"];
 export type Status = Schemas["StatusEnum"];
@@ -12,6 +14,7 @@ const MODULE = "reservations";
 export const reservations = makeResource<"Reservation">("/api/v1/reservations/", MODULE);
 export const reservedRooms = makeResource<"ReservedRoom">("/api/v1/reserved-rooms/", MODULE);
 export const payments = makeResource<"Payment">("/api/v1/payments/", MODULE);
+export const guests = makeResource<"Guest">("/api/v1/guests/", "guests");
 
 const byId = (id: string) => ({ params: { path: { public_id: id } } });
 
@@ -32,6 +35,23 @@ export const markNoShow = (id: string) =>
   unwrap(api.POST("/api/v1/reserved-rooms/{public_id}/no-show/", byId(id)));
 export const reopenRoom = (id: string) =>
   unwrap(api.POST("/api/v1/reserved-rooms/{public_id}/reopen/", byId(id)));
+
+export const checkIn = (id: string) =>
+  unwrap(api.POST("/api/v1/reserved-rooms/{public_id}/check-in/", byId(id)));
+export const undoCheckIn = (id: string) =>
+  unwrap(api.POST("/api/v1/reserved-rooms/{public_id}/undo-check-in/", byId(id)));
+export const moveGuests = (id: string, room: string) =>
+  unwrap(api.POST("/api/v1/reserved-rooms/{public_id}/move/", { ...byId(id), body: { room } }));
+export const checkOut = (id: string, charge_unused: boolean) =>
+  unwrap(api.POST("/api/v1/reserved-rooms/{public_id}/check-out/", { ...byId(id), body: { charge_unused } }));
+export const undoCheckOut = (id: string) =>
+  unwrap(api.POST("/api/v1/reserved-rooms/{public_id}/undo-check-out/", byId(id)));
+
+/** People who have stayed before. The text may be a personal number, so it is never in the address. */
+export const findGuests = (query: string) => unwrap(api.POST("/api/v1/guests/find/", { body: { query } }));
+export const guestLeaves = (id: string) => unwrap(api.POST("/api/v1/guests/{public_id}/leave/", byId(id)));
+/** The whole numbers. Written in the log every time. */
+export const revealGuest = (id: string) => unwrap(api.POST("/api/v1/guests/{public_id}/reveal/", byId(id)));
 
 /** Rooms that can still be changed. */
 export const isOpen = (status: Status) => status === "inquiry" || status === "confirmed";

@@ -112,6 +112,10 @@ LOGIN_LOCKOUT_MINUTES = env.int("LOGIN_LOCKOUT_MINUTES", default=15)
 # A DBA-issued superadmin recovery code is valid at most this long (see docs/recovery/).
 SUPERADMIN_RECOVERY_MAX_MINUTES = env.int("SUPERADMIN_RECOVERY_MAX_MINUTES", default=60)
 
+# Encryption of personal numbers and documents (see apps.core.encryption). The first key encrypts.
+PERSONAL_DATA_KEYS = env.list("PERSONAL_DATA_KEYS", default=[])
+PERSONAL_DATA_INDEX_KEY = env("PERSONAL_DATA_INDEX_KEY", default="")
+
 # Number of our own reverse proxies in front of Django (nginx = 1). Used to read the
 # real client IP from X-Forwarded-For; 0 means "use the socket address".
 NUM_PROXIES = env.int("NUM_PROXIES", default=0)

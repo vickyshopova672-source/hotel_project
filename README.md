@@ -58,6 +58,11 @@ Rules:
 * `apps.reservations`: `Reservation` -> `ReservedRoom` (a room type for some dates, own status) -> `ReservedNight` (the
   agreed price). Free rooms are counted only in `availability.py`. Whatever takes a room locks the `Property` row and
   checks again. The room chart data comes from `selectors.py`. An inquiry stops keeping its rooms after `hold_until`; this is decided in the query, not by a job.
+  Guests (`guests.py`) and check-in, moves and check-out (`stays.py`) are in the same app. `RoomStay` keeps who was
+  in which room. Personal numbers and document numbers are in `core.encryption.EncryptedTextField` columns, with a
+  keyed hash next to them for exact search; the API returns them masked, except `guests/{id}/reveal/`, which needs
+  `guests.documents` and writes an audit event. The fields follow the ministry's ESTI interface description
+  (February 2023) and art. 116 of the Tourism Act; nothing is sent to ESTI yet.
 * A record that lives and dies with another one sets `part_of`, so that parts of a deleted record do not block others.
 * Many-to-many fields listed in `_history_m2m_fields` are kept in the history; `BaseModelViewSet` stores them.
 * Countries and currencies are stored by their ISO code and checked with `require_listed()`.
@@ -95,6 +100,7 @@ cd backend
 py -3.12 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements\dev.txt
 copy .env.example .env      # then fill in the values
+.venv\Scripts\python manage.py generate_data_keys   # two lines for .env; keep a copy elsewhere
 .venv\Scripts\python manage.py migrate
 .venv\Scripts\python manage.py bootstrap_superadmin --email you@example.com --first-name Name --last-name Surname
 .venv\Scripts\python manage.py runserver 127.0.0.1:8010

@@ -333,3 +333,84 @@ msgstr "резервирани стаи"
 
 msgid "payments"
 msgstr "плащания"
+
+msgid "The guests are already in. Only the departure, the guests and the price can change."
+msgstr "Гостите вече са настанени. Могат да се променят само напускането, броят на гостите и цената."
+
+msgid "More guests have been entered for this room."
+msgstr "За тази стая са въведени повече гости."
+
+msgid "The birth date does not match the personal number."
+msgstr "Рождената дата не съвпада с ЕГН."
+
+msgid "The sex does not match the personal number."
+msgstr "Полът не съвпада с ЕГН."
+
+msgid "The personal number is not valid."
+msgstr "Невалидно ЕГН или ЛНЧ."
+
+msgid "The date is not possible."
+msgstr "Датата не е възможна."
+
+msgid "Guests cannot be entered for this room any more."
+msgstr "За тази стая вече не могат да се въвеждат гости."
+
+msgid "All guests of this room have been entered. To add one, first change the number of guests."
+msgstr "Всички гости на стаята вече са въведени. За да добавите още един, първо променете броя на гостите."
+
+msgid "The guest has already stayed and remains in the register."
+msgstr "Гостът вече е отсядал и остава в регистъра."
+
+msgid "This is the only guest in the room."
+msgstr "Това е единственият гост в стаята."
+
+msgid "The data of this guest has been erased."
+msgstr "Данните на този гост са заличени."
+
+msgid "The guest is not in the hotel."
+msgstr "Гостът не е в хотела."
+
+msgid "This is the only guest in the room. Check out the room."
+msgstr "Това е единственият гост в стаята. Освободете стаята."
+
+msgid "The previous guests of room %(number)s have not been checked out."
+msgstr "Предишните гости на стая %(number)s още не са напуснали."
+
+msgid "Enter all guests: %(expected)s are expected and %(entered)s entered."
+msgstr "Въведете всички гости: очакват се %(expected)s, въведени са %(entered)s."
+
+msgid "Only a confirmed reservation can be checked in."
+msgstr "Може да се настани само потвърдена резервация."
+
+msgid "The arrival is on another date. If the guests came earlier, change it first."
+msgstr "Пристигането е на друга дата. Ако гостите са дошли по-рано, първо я променете."
+
+msgid "The dates of the stay have passed."
+msgstr "Датите на престоя са минали."
+
+msgid "Choose the room first."
+msgstr "Първо изберете номер на стая."
+
+msgid "The guests are not in the hotel."
+msgstr "Гостите не са в хотела."
+
+msgid "The guests are already in this room."
+msgstr "Гостите вече са в тази стая."
+
+msgid "The room is in another hotel."
+msgstr "Стаята е в друг хотел."
+
+msgid "This can be taken back only on the same day."
+msgstr "Това може да се върне само в същия ден."
+
+msgid "Some of the guests have already left."
+msgstr "Някои от гостите вече са напуснали."
+
+msgid "The guests have not been checked out."
+msgstr "Гостите не са напуснали."
+
+msgid "guests"
+msgstr "гости"
+
+msgid "stays in rooms"
+msgstr "престои в стаи"

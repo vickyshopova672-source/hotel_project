@@ -12,6 +12,7 @@ import { HotelsPage } from "../modules/hotels/HotelsPage";
 import { NomenclaturesPage } from "../modules/nomenclatures/NomenclaturesPage";
 import { VatCategoryPage } from "../modules/nomenclatures/VatLists";
 import { RatePlanPage } from "../modules/pricing/RatePlanPage";
+import { GuestsPage } from "../modules/reservations/GuestsPage";
 import { NewReservationPage } from "../modules/reservations/NewReservationPage";
 import { ReservationPage } from "../modules/reservations/ReservationPage";
 import { RoomChartPage } from "../modules/reservations/RoomChartPage";
@@ -64,6 +65,10 @@ export const routes: RouteObject[] = [
               { path: "/room-chart", element: <RoomChartPage /> },
               { path: "/reservations/:id", element: <ReservationPage /> },
             ],
+          },
+          {
+            element: <RequirePermission code="guests.view" />,
+            children: [{ path: "/guests", element: <GuestsPage /> }],
           },
           {
             element: <RequirePermission code="reservations.manage" />,

@@ -5,7 +5,7 @@ import { Link } from "react-router";
 import { useLabels } from "../../i18n/useLabels";
 import { isoWeekday, weekdayName } from "../pricing/dates";
 import { type ChartRoom, type ChartStay, isOpen, type RoomChartData, STATUS_COLORS } from "./api";
-import { coversNight, outagePosition, stayPosition, toLines } from "./chart";
+import { coversNight, outagePosition, partsInRoom, type Period, stayPosition, toLines } from "./chart";
 import classes from "./RoomChart.module.css";
 import { useGuestsText } from "./useGuestsText";
 
@@ -73,11 +73,11 @@ export function RoomChart({ data, days, today, canManage, onMove, onNew }: RoomC
     );
   };
   const emptyDay = (day: string) => <div key={day} className={classes.day} {...marks(day)} />;
-  const bar = (stay: ChartStay) => (
+  const bar = (stay: ChartStay, period: Period = stay) => (
     <StayBar
-      key={stay.id}
+      key={stay.id + period.arrival}
       stay={stay}
-      style={inDays(stayPosition(stay, from, days.length))}
+      style={inDays(stayPosition(period, from, days.length))}
       draggable={canManage && isOpen(stay.status)}
       onDragStart={() => setDragged(stay)}
       onDragEnd={drop}
@@ -85,11 +85,11 @@ export function RoomChart({ data, days, today, canManage, onMove, onNew }: RoomC
   );
 
   const roomRow = (room: ChartRoom) => {
-    const stays = data.stays.filter((stay) => stay.room === room.id);
+    const parts = partsInRoom(data.stays, room.id);
     const outages = data.outages.filter((outage) => outage.room === room.id);
     const isFree = (day: string) =>
       day >= today &&
-      !stays.some((stay) => coversNight(stay, day)) &&
+      !parts.some(({ period }) => coversNight(period, day)) &&
       !outages.some(
         ({ valid_from, valid_to }) => valid_from <= day && (valid_to === null || day <= valid_to),
       );
@@ -123,7 +123,7 @@ export function RoomChart({ data, days, today, canManage, onMove, onNew }: RoomC
             {outage.reason}
           </div>
         ))}
-        {stays.map(bar)}
+        {parts.map(({ stay, period }) => bar(stay, period))}
       </>
     );
     return row(room.id, t("chart.room", { number: room.number }), room.room_type, room, track);
@@ -141,7 +141,7 @@ export function RoomChart({ data, days, today, canManage, onMove, onNew }: RoomC
         null,
         <>
           {days.map(emptyDay)}
-          {stays.map(bar)}
+          {stays.map((stay) => bar(stay))}
         </>,
       ),
     );

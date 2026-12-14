@@ -1,5 +1,7 @@
 """API for reservations, limited to the hotels of the user."""
 
+from datetime import datetime, time, timedelta
+
 from django.db import models, transaction
 from django.db.models import Exists, Max, Min, OuterRef, Q
 from django.utils import timezone
@@ -19,14 +21,19 @@ from apps.core.exceptions import ForbiddenError
 from apps.core.models import ALIVE
 from apps.organizations.access import accessible_properties
 from apps.pricing.calculator import calculate_offers
-from apps.reservations import services
+from apps.reservations import guests, services, stays
 from apps.reservations.availability import free_by_night, free_rooms_for
-from apps.reservations.models import DROPPED, Payment, Reservation, ReservedRoom, Status
+from apps.reservations.models import DROPPED, Guest, Payment, Reservation, ReservedRoom, Status
 from apps.reservations.selectors import room_chart
 
 from .serializers import (
     ChartPeriodSerializer,
+    CheckOutSerializer,
     FreeRoomSerializer,
+    GuestNumbersSerializer,
+    GuestQuerySerializer,
+    GuestSerializer,
+    MoveSerializer,
     PaymentSerializer,
     ReasonSerializer,
     ReservationSerializer,
@@ -90,7 +97,13 @@ class ReservationFilter(filters.FilterSet):
 
 class ReservationViewSet(BaseModelViewSet):
     queryset = Reservation.all_objects.select_related("property", "client", "payer").prefetch_related(
-        "rooms__room_type", "rooms__rate_plan", "rooms__room", "rooms__nights", "payments"
+        "rooms__room_type",
+        "rooms__rate_plan",
+        "rooms__room",
+        "rooms__nights",
+        "rooms__guests",
+        "rooms__room_stays__room",
+        "payments",
     )
     serializer_class = ReservationSerializer
     permission_module = "reservations"
@@ -119,6 +132,9 @@ class ReservationViewSet(BaseModelViewSet):
 
     def save_record(self, instance) -> None:
         services.save_reservation(instance)
+
+    def perform_soft_delete(self, instance) -> None:
+        services.delete_reservation(instance)
 
     def perform_restore(self, instance) -> None:
         services.restore_reservation(instance)
@@ -158,7 +174,7 @@ class ReservationPartViewSet(BaseModelViewSet):
 class ReservedRoomViewSet(ReservationPartViewSet):
     queryset = ReservedRoom.all_objects.select_related(
         "reservation__property", "room_type", "rate_plan", "room"
-    ).prefetch_related("nights")
+    ).prefetch_related("nights", "guests", "room_stays__room")
     serializer_class = ReservedRoomSerializer
     search_fields = ["room_type__search_text", "room__number"]
     ordering_fields = ["arrival", "departure", "room_type__name", "room__number_key", "price", "status"]
@@ -190,7 +206,8 @@ class ReservedRoomViewSet(ReservationPartViewSet):
     @action(detail=True, methods=["get"], url_path="free-rooms", pagination_class=None, filter_backends=[])
     def free_rooms(self, request, *args, **kwargs):
         """The rooms that can be given for the whole stay, including the one given now."""
-        rooms = free_rooms_for(self.get_object()).order_by("floor", "number_key")
+        rooms = free_rooms_for(self.get_object()).select_related("room_type")
+        rooms = rooms.order_by("floor", "number_key")
         return Response(FreeRoomSerializer(rooms, many=True).data)
 
     @extend_schema(request=ReasonSerializer, responses={200: ReservedRoomSerializer})
@@ -210,6 +227,141 @@ class ReservedRoomViewSet(ReservationPartViewSet):
     def reopen(self, request, *args, **kwargs):
         services.reopen_room(self.get_object())
         return self._changed()
+
+    @extend_schema(request=None, responses={200: ReservedRoomSerializer})
+    @action(detail=True, methods=["post"], url_path="check-in")
+    def check_in(self, request, *args, **kwargs):
+        stays.check_in(self.get_object())
+        return self._changed()
+
+    @extend_schema(request=None, responses={200: ReservedRoomSerializer})
+    @action(detail=True, methods=["post"], url_path="undo-check-in")
+    def undo_check_in(self, request, *args, **kwargs):
+        stays.undo_check_in(self.get_object())
+        return self._changed()
+
+    @extend_schema(request=MoveSerializer, responses={200: ReservedRoomSerializer})
+    @action(detail=True, methods=["post"])
+    def move(self, request, *args, **kwargs):
+        """To another room during the stay."""
+        serializer = MoveSerializer(data=request.data, context=self.get_serializer_context())
+        serializer.is_valid(raise_exception=True)
+        stays.move(self.get_object(), serializer.validated_data["room"])
+        return self._changed()
+
+    @extend_schema(request=CheckOutSerializer, responses={200: ReservedRoomSerializer})
+    @action(detail=True, methods=["post"], url_path="check-out")
+    def check_out(self, request, *args, **kwargs):
+        serializer = CheckOutSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        stays.check_out(self.get_object(), **serializer.validated_data)
+        return self._changed()
+
+    @extend_schema(request=None, responses={200: ReservedRoomSerializer})
+    @action(detail=True, methods=["post"], url_path="undo-check-out")
+    def undo_check_out(self, request, *args, **kwargs):
+        stays.undo_check_out(self.get_object())
+        return self._changed()
+
+
+# --------------------------------------------------------------------------
+# Guests
+# --------------------------------------------------------------------------
+class GuestState(models.TextChoices):
+    EXPECTED = "expected", gettext_lazy("Expected")
+    IN_HOUSE = "in_house", gettext_lazy("In the hotel")
+    LEFT = "left", gettext_lazy("Left")
+
+
+def _midnight(day) -> datetime:
+    return timezone.make_aware(datetime.combine(day, time.min))
+
+
+class GuestFilter(filters.FilterSet):
+    property = filters.UUIDFilter(field_name="reserved_room__reservation__property__public_id")
+    reservation = filters.UUIDFilter(field_name="reserved_room__reservation__public_id")
+    reserved_room = filters.UUIDFilter(field_name="reserved_room__public_id")
+    state = filters.ChoiceFilter(choices=GuestState.choices, method="by_state")
+    arrived_from = filters.DateFilter(method="by_first_day")
+    arrived_to = filters.DateFilter(method="by_last_day")
+    incomplete = filters.BooleanFilter(method="by_incomplete")
+
+    # Not ``arrived_at__date``: MySQL needs its time zone tables for it.
+    def by_first_day(self, queryset, _name, value):
+        return queryset.filter(arrived_at__gte=_midnight(value))
+
+    def by_last_day(self, queryset, _name, value):
+        return queryset.filter(arrived_at__lt=_midnight(value + timedelta(days=1)))
+
+    def by_state(self, queryset, _name, value):
+        return queryset.filter(
+            arrived_at__isnull=value == GuestState.EXPECTED, left_at__isnull=value != GuestState.LEFT
+        )
+
+    def by_incomplete(self, queryset, _name, value):
+        return queryset.incomplete() if value else queryset
+
+
+class GuestViewSet(BaseModelViewSet):
+    """The register of guests. Whole numbers are returned only by ``reveal``."""
+
+    queryset = Guest.all_objects.select_related("client", "reserved_room__reservation", "reserved_room__room")
+    serializer_class = GuestSerializer
+    permission_module = "guests"
+    action_permissions = {"reveal": "guests.documents", "find": "guests.manage"}
+    filterset_class = GuestFilter
+    search_fields = ["first_name", "middle_name", "last_name"]
+    ordering_fields = ["arrived_at", "left_at", "last_name", "reserved_room__room__number_key"]
+    ordering = ["-arrived_at", "id"]
+
+    def scope_queryset(self, queryset):
+        hotels = accessible_properties(self.request.user)
+        return queryset.filter(
+            reserved_room__reservation__property__in=hotels,
+            reserved_room__reservation__deleted_marker=ALIVE,
+            reserved_room__deleted_marker=ALIVE,
+        )
+
+    @transaction.atomic
+    def perform_create(self, serializer) -> None:
+        values = dict(serializer.validated_data)
+        earlier = values.pop("copy_from", None)
+        for field in ("personal_number", "document_number") if earlier else ():
+            values.setdefault(field, getattr(earlier, field))
+        guest = Guest(**values)
+        guests.save_guest(guest)
+        serializer.instance = guest
+
+    def save_record(self, instance) -> None:
+        guests.save_guest(instance)
+
+    def perform_soft_delete(self, instance) -> None:
+        guests.delete_guest(instance)
+
+    def perform_restore(self, instance) -> None:
+        guests.restore_guest(instance)
+
+    @extend_schema(request=GuestQuerySerializer, responses={200: GuestSerializer(many=True)}, filters=False)
+    @action(detail=False, methods=["post"], pagination_class=None, filter_backends=[])
+    def find(self, request, *args, **kwargs):
+        """People who have stayed before. POST, so that a personal number is never in an address or a log."""
+        serializer = GuestQuerySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        found = guests.find_guests(self.get_queryset(), serializer.validated_data["query"])
+        return Response(self.get_serializer(found, many=True).data)
+
+    @extend_schema(request=None, responses={200: GuestNumbersSerializer})
+    @action(detail=True, methods=["post"])
+    def reveal(self, request, *args, **kwargs):
+        """The whole personal number and document number. Every time is written in the log."""
+        return Response(guests.reveal(self.get_object(), request=request))
+
+    @extend_schema(request=None, responses={200: GuestSerializer})
+    @action(detail=True, methods=["post"])
+    def leave(self, request, *args, **kwargs):
+        """This guest leaves earlier than the others in the room."""
+        guests.leave(self.get_object())
+        return Response(self.get_serializer(self.get_object()).data)
 
 
 class PaymentViewSet(ReservationPartViewSet):

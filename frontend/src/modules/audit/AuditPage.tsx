@@ -26,6 +26,7 @@ const EVENT_TYPES = Object.keys({
   "roles.permissions_changed": true,
   "clients.anonymized": true,
   "clients.data_exported": true,
+  "guests.documents_viewed": true,
   "superadmin.created": true,
   "superadmin.recovered": true,
   "superadmin.recovery_failed": true,

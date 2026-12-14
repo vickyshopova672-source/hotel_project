@@ -3,7 +3,7 @@
 Whatever takes a room first locks the hotel, so that two people cannot sell the last room together.
 """
 
-from datetime import date
+from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.core.exceptions import ValidationError
@@ -20,11 +20,12 @@ from apps.organizations.models import Property
 from apps.pricing.calculator import calculate_nights, check_stay
 from apps.pricing.models import CENT
 
-from .availability import free_by_night, free_rooms_for, nights
+from .availability import free_by_night, free_rooms_for, nights, remaining_period
+from .guests import forget_guests
 from .models import OPEN, Payment, Reservation, ReservedNight, ReservedRoom, Status
 
 
-def _lock_hotel(hotel_id: int) -> None:
+def lock_hotel(hotel_id: int) -> None:
     Property.all_objects.select_for_update().get(pk=hotel_id)
 
 
@@ -65,7 +66,7 @@ def save_reservation(reservation: Reservation) -> None:
         reservation.hold_until = None
     elif reservation.hold_until != previous.hold_until:
         _check_hold(reservation)
-        _lock_hotel(reservation.property_id)
+        lock_hotel(reservation.property_id)
     save_record(reservation)
     if has_inquiries and previous.is_expired and not reservation.is_expired:
         # The rooms were given up in the meantime and are taken again.
@@ -81,7 +82,7 @@ def create_reservation(reservation: Reservation, rooms: list[ReservedRoom], *, c
         reservation.hold_until = None
     else:
         _check_hold(reservation)
-    _lock_hotel(reservation.property_id)
+    lock_hotel(reservation.property_id)
     last = Reservation.all_objects.filter(property=reservation.property_id).aggregate(last=Max("number"))
     reservation.number = (last["last"] or 0) + 1
     save_record(reservation)
@@ -94,9 +95,10 @@ def create_reservation(reservation: Reservation, rooms: list[ReservedRoom], *, c
 # --------------------------------------------------------------------------
 # Free rooms
 # --------------------------------------------------------------------------
-def _check_free(reserved: ReservedRoom) -> None:
+def check_free(reserved: ReservedRoom) -> None:
     hotel = reserved.reservation.property
-    free = free_by_night(hotel, reserved.arrival, reserved.departure, exclude=reserved)
+    start, end = remaining_period(reserved)
+    free = free_by_night(hotel, start, end, exclude=reserved)
     full = [day for day, count in free[reserved.room_type_id].items() if count < 1]
     if full:
         raise ValidationError(
@@ -108,14 +110,14 @@ def _check_free(reserved: ReservedRoom) -> None:
                 }
             }
         )
-    if reserved.room_id and not free_rooms_for(reserved).filter(pk=reserved.room_id).exists():
+    if reserved.room_id and start < end and not free_rooms_for(reserved).filter(pk=reserved.room_id).exists():
         raise ValidationError({"room": _("The room is not free for the whole stay.")})
 
 
 def check_rooms_free(reservation: Reservation) -> None:
     """The hotel must be locked. Each room is checked against all others, also of this reservation."""
     for reserved in ReservedRoom.objects.keeping_rooms().filter(reservation=reservation):
-        _check_free(reserved)
+        check_free(reserved)
 
 
 # --------------------------------------------------------------------------
@@ -135,15 +137,22 @@ def distribute(total: Decimal, weights: list[Decimal | None]) -> list[Decimal]:
 
 
 def _price_nights(reserved: ReservedRoom, previous: ReservedRoom | None) -> list[ReservedNight]:
-    """Nights agreed earlier keep their price, unless the room type, the plan or the guests change."""
+    """Nights agreed earlier keep their price, unless the room type, the plan or the guests change.
+
+    Nights that the guests have already spent keep it in any case.
+    """
 
     def conditions(item: ReservedRoom):
         return (item.room_type_id, item.rate_plan_id, item.adults, sorted(item.children_ages))
 
     agreed: dict[date, Decimal] = {}
-    if previous and conditions(previous) == conditions(reserved):
+    if previous:
+        unchanged = conditions(previous) == conditions(reserved)
+        spent_before = timezone.localdate() if reserved.status == Status.CHECKED_IN else date.min
         agreed = {
-            night.day: night.calculated for night in previous.nights.all() if night.calculated is not None
+            night.day: night.calculated
+            for night in previous.nights.all()
+            if night.calculated is not None and (unchanged or night.day < spent_before)
         }
     days = nights(reserved.arrival, reserved.departure)
     offer = calculate_nights(
@@ -184,6 +193,18 @@ def _check_choice(reserved: ReservedRoom, previous: ReservedRoom | None) -> None
             raise ValidationError({field: _("It is not active.")})
 
 
+def _check_hosted(reserved: ReservedRoom, previous: ReservedRoom) -> None:
+    """After check-in only the departure, the guests and the agreed price can change."""
+    for field in ("arrival", "room_type_id", "rate_plan_id", "room_id"):
+        if getattr(reserved, field) != getattr(previous, field):
+            raise ConflictError(
+                _("The guests are already in. Only the departure, the guests and the price can change."),
+                code="already_checked_in",
+            )
+    if reserved.expected_guests < reserved.guests.filter(left_at=None).count():
+        raise ValidationError({"adults": _("More guests have been entered for this room.")})
+
+
 def _check_manual_price(reserved: ReservedRoom) -> None:
     if reserved.manual_price is None:
         reserved.manual_price_reason = ""
@@ -194,8 +215,11 @@ def _check_manual_price(reserved: ReservedRoom) -> None:
 @transaction.atomic
 def save_reserved_room(reserved: ReservedRoom) -> None:
     previous = ReservedRoom.objects.filter(pk=reserved.pk).first()
-    if reserved.status not in OPEN:
+    hosted = reserved.status == Status.CHECKED_IN
+    if reserved.status not in OPEN and not hosted:
         raise ConflictError(_("This reserved room cannot be changed any more."), code="room_not_open")
+    if hosted:
+        _check_hosted(reserved, previous)
     if previous is None and reserved.reservation.pk and reserved.reservation.is_expired:
         raise ConflictError(_("The term of the inquiry has passed."), code="inquiry_expired")
     _check_choice(reserved, previous)
@@ -204,13 +228,15 @@ def save_reserved_room(reserved: ReservedRoom) -> None:
         reserved.arrival,
         reserved.departure,
     )
-    if dates_changed and reserved.departure <= timezone.localdate():
+    # Guests who stay longer than planned: the nights until today can be added.
+    earliest = timezone.localdate() + timedelta(days=0 if hosted else 1)
+    if dates_changed and reserved.departure < earliest:
         raise ValidationError({"departure": _("The date is in the past.")})
     _check_manual_price(reserved)
     if previous and previous.room_type_id != reserved.room_type_id and previous.room_id == reserved.room_id:
         reserved.room = None  # it is of the previous type
-    _lock_hotel(reserved.reservation.property_id)
-    _check_free(reserved)
+    lock_hotel(reserved.reservation.property_id)
+    check_free(reserved)
 
     reserved.children_ages = sorted(reserved.children_ages, reverse=True)
     priced = _price_nights(reserved, previous)
@@ -232,7 +258,7 @@ def new_room_status(reservation: Reservation) -> str:
 # --------------------------------------------------------------------------
 @transaction.atomic
 def confirm(reservation: Reservation) -> None:
-    _lock_hotel(reservation.property_id)
+    lock_hotel(reservation.property_id)
     inquiries = list(reservation.rooms.filter(status=Status.INQUIRY))
     if not inquiries:
         raise ConflictError(_("There is nothing to confirm."), code="nothing_to_confirm")
@@ -250,6 +276,7 @@ def _drop(reserved: ReservedRoom, status: str, reason: str) -> None:
     reserved.status = status
     reserved.cancellation_reason = reason
     save_record(reserved)
+    forget_guests(reserved)
 
 
 @transaction.atomic
@@ -280,13 +307,13 @@ def mark_no_show(reserved: ReservedRoom) -> None:
 @transaction.atomic
 def reopen_room(reserved: ReservedRoom) -> None:
     """Takes back a cancellation or a no-show, if there still is a free room."""
-    _lock_hotel(reserved.reservation.property_id)
+    lock_hotel(reserved.reservation.property_id)
     reserved = ReservedRoom.objects.select_for_update().get(pk=reserved.pk)
     if reserved.status not in (Status.CANCELLED, Status.NO_SHOW):
         raise ConflictError(_("The reserved room is not cancelled."), code="room_not_cancelled")
     reserved.status = Status.CONFIRMED
     reserved.cancellation_reason = ""
-    _check_free(reserved)
+    check_free(reserved)
     save_record(reserved)
 
 
@@ -294,8 +321,15 @@ def reopen_room(reserved: ReservedRoom) -> None:
 # Deleting and restoring
 # --------------------------------------------------------------------------
 @transaction.atomic
+def delete_reservation(reservation: Reservation) -> None:
+    soft_delete(reservation)
+    for reserved in reservation.rooms.all():
+        forget_guests(reserved)
+
+
+@transaction.atomic
 def restore_reservation(reservation: Reservation) -> None:
-    _lock_hotel(reservation.property_id)
+    lock_hotel(reservation.property_id)
     restore(reservation)
     # The room types, plans and rooms were free to be deleted in the meantime.
     for reserved in reservation.rooms.all():
@@ -312,14 +346,15 @@ def delete_room(reserved: ReservedRoom) -> None:
             _("This is the only room. Cancel or delete the whole reservation."), code="last_room"
         )
     soft_delete(reserved)
+    forget_guests(reserved)
 
 
 @transaction.atomic
 def restore_room(reserved: ReservedRoom) -> None:
-    _lock_hotel(reserved.reservation.property_id)
+    lock_hotel(reserved.reservation.property_id)
     restore(reserved)
     if ReservedRoom.objects.keeping_rooms().filter(pk=reserved.pk).exists():
-        _check_free(reserved)
+        check_free(reserved)
 
 
 # --------------------------------------------------------------------------

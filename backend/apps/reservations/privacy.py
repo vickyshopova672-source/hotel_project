@@ -6,7 +6,7 @@ from django.utils.translation import gettext as _
 from apps.core.exceptions import ConflictError
 from apps.parties.models import Client
 
-from .models import OPEN, Payment, Reservation, ReservedRoom, Status
+from .models import OPEN, Guest, Payment, Reservation, ReservedRoom, Status
 
 
 def _reservations(client: Client):
@@ -38,10 +38,28 @@ class ReservationData:
         rooms.update(**room_texts)
         payments.update(notes="")
         Reservation.all_objects.filter(pk__in=ids).update(notes="", external_reference="")
+        # The register of guests is required by law (Tourism Act, art. 116), so it is only separated
+        # from the client. GDPR art. 17 (3) (b).
+        Guest.history.filter(client=client).update(client=None)
+        Guest.all_objects.filter(client=client).update(client=None)
 
     def export(self, client: Client) -> list[dict]:
         records = _reservations(client).select_related("property").prefetch_related("rooms", "payments")
-        return [
+        stays = [
+            {
+                "hotel": guest.reserved_room.reservation.property.name,
+                "name": guest.full_name,
+                "personal_number": guest.personal_number,
+                "document_type": guest.document_type,
+                "document_number": guest.document_number,
+                "arrived_at": guest.arrived_at and guest.arrived_at.isoformat(),
+                "left_at": guest.left_at and guest.left_at.isoformat(),
+            }
+            for guest in Guest.all_objects.filter(client=client).select_related(
+                "reserved_room__reservation__property"
+            )
+        ]
+        return stays + [
             {
                 "hotel": record.property.name,
                 "number": record.number,

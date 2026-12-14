@@ -47,6 +47,7 @@ export function ReservedRoomForm({ reservation, room, onClose }: ReservedRoomFor
     }),
   });
   const { values } = form;
+  const arrived = room?.status === "checked_in";
   const hasManualPrice = values.manual_price !== "";
 
   const complete = Object.keys(emptyStayFields(values, required)).length === 0;
@@ -93,18 +94,20 @@ export function ReservedRoomForm({ reservation, room, onClose }: ReservedRoomFor
       }}
     >
       <Group align="flex-end">
-        <StayFields form={form} />
+        <StayFields form={form} arrived={arrived} />
       </Group>
       <SimpleGrid cols={{ base: 1, xs: 2 }}>
         <Select
           label={t("fields.room_type")}
           required
+          disabled={arrived}
           data={unique(types)}
           {...form.getInputProps("room_type")}
         />
         <Select
           label={t("fields.rate_plan")}
           required
+          disabled={arrived}
           data={unique(plans)}
           {...form.getInputProps("rate_plan")}
         />

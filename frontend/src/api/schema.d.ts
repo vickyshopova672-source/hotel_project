@@ -1259,6 +1259,128 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/guests/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The register of guests. Whole numbers are returned only by ``reveal``. */
+        get: operations["guests_list"];
+        put?: never;
+        /** @description The register of guests. Whole numbers are returned only by ``reveal``. */
+        post: operations["guests_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guests/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The register of guests. Whole numbers are returned only by ``reveal``. */
+        get: operations["guests_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description The register of guests. Whole numbers are returned only by ``reveal``. */
+        delete: operations["guests_destroy"];
+        options?: never;
+        head?: never;
+        /** @description The register of guests. Whole numbers are returned only by ``reveal``. */
+        patch: operations["guests_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/guests/{public_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The register of guests. Whole numbers are returned only by ``reveal``. */
+        get: operations["guests_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guests/{public_id}/leave/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description This guest leaves earlier than the others in the room. */
+        post: operations["guests_leave_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guests/{public_id}/restore/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The register of guests. Whole numbers are returned only by ``reveal``. */
+        post: operations["guests_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guests/{public_id}/reveal/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The whole personal number and document number. Every time is written in the log. */
+        post: operations["guests_reveal_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guests/find/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description People who have stayed before. POST, so that a personal number is never in an address or a log. */
+        post: operations["guests_find_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/": {
         parameters: {
             query?: never;
@@ -2996,6 +3118,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reserved-rooms/{public_id}/check-in/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["reserved_rooms_check_in_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reserved-rooms/{public_id}/check-out/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["reserved_rooms_check_out_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reserved-rooms/{public_id}/free-rooms/": {
         parameters: {
             query?: never;
@@ -3034,6 +3210,23 @@ export interface paths {
         get: operations["reserved_rooms_history_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reserved-rooms/{public_id}/move/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description To another room during the stay. */
+        post: operations["reserved_rooms_move_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3115,6 +3308,60 @@ export interface paths {
          *     ``?deleted=true`` lists only them.
          */
         post: operations["reserved_rooms_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reserved-rooms/{public_id}/undo-check-in/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["reserved_rooms_undo_check_in_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reserved-rooms/{public_id}/undo-check-out/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["reserved_rooms_undo_check_out_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5205,6 +5452,8 @@ export interface components {
             /** Default */
             is_default?: boolean;
         };
+        /** @enum {unknown} */
+        BlankEnum: "";
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         Building: {
             /** Format: uuid */
@@ -5227,6 +5476,14 @@ export interface components {
         ChangePasswordRequest: {
             current_password: string;
             new_password: string;
+        };
+        ChartEarlierRoom: {
+            /** Format: uuid */
+            room: string;
+            /** Format: date */
+            date_from: string;
+            /** Format: date */
+            date_to: string;
         };
         ChartOutage: {
             /** Format: uuid */
@@ -5256,6 +5513,12 @@ export interface components {
         ChartStay: {
             /** Format: uuid */
             id: string;
+            /**
+             * Format: date
+             * @description Later than the arrival if the guests were moved.
+             */
+            room_since: string;
+            earlier_rooms: components["schemas"]["ChartEarlierRoom"][];
             /** Format: uuid */
             reservation: string;
             number: number;
@@ -5278,6 +5541,13 @@ export interface components {
             readonly name: string;
             /** @description For every night in turn. */
             free: number[];
+        };
+        CheckOutRequest: {
+            /**
+             * @description On earlier departure: the guests still pay for the nights left.
+             * @default false
+             */
+            charge_unused: boolean;
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         Client: {
@@ -5499,6 +5769,13 @@ export interface components {
             price?: string | null;
         };
         /**
+         * @description * `ICA` - Identity card
+         *     * `PAS` - Passport
+         *     * `DRL` - Driving licence
+         * @enum {string}
+         */
+        DocumentTypeEnum: "ICA" | "PAS" | "DRL";
+        /**
          * @description * `auth.login_succeeded` - Login succeeded
          *     * `auth.login_failed` - Login failed
          *     * `auth.logout` - Logout
@@ -5511,12 +5788,13 @@ export interface components {
          *     * `roles.permissions_changed` - Role permissions changed
          *     * `clients.anonymized` - Client anonymized
          *     * `clients.data_exported` - Client data exported
+         *     * `guests.documents_viewed` - Personal number and document of a guest viewed
          *     * `superadmin.created` - Superadmin created
          *     * `superadmin.recovered` - Superadmin recovered
          *     * `superadmin.recovery_failed` - Superadmin recovery failed
          * @enum {string}
          */
-        EventTypeEnum: "auth.login_succeeded" | "auth.login_failed" | "auth.logout" | "auth.account_locked" | "auth.password_changed" | "users.password_reset" | "users.unlocked" | "users.roles_changed" | "users.access_changed" | "roles.permissions_changed" | "clients.anonymized" | "clients.data_exported" | "superadmin.created" | "superadmin.recovered" | "superadmin.recovery_failed";
+        EventTypeEnum: "auth.login_succeeded" | "auth.login_failed" | "auth.logout" | "auth.account_locked" | "auth.password_changed" | "users.password_reset" | "users.unlocked" | "users.roles_changed" | "users.access_changed" | "roles.permissions_changed" | "clients.anonymized" | "clients.data_exported" | "guests.documents_viewed" | "superadmin.created" | "superadmin.recovered" | "superadmin.recovery_failed";
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         ExtraPersonCharge: {
             /** Format: uuid */
@@ -5571,6 +5849,90 @@ export interface components {
             id: string;
             number: string;
             floor: number;
+            readonly room_type_name: string;
+        };
+        /** @description Whole numbers are only accepted, never returned; see the action ``reveal``. */
+        Guest: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            reserved_room: string;
+            /** Format: uuid */
+            readonly reservation: string;
+            readonly reservation_number: number;
+            readonly room_number: string | null;
+            /** Format: date */
+            readonly departure: string;
+            /** Format: uuid */
+            client?: string | null;
+            readonly full_name: string;
+            /** Собствено име */
+            first_name: string;
+            middle_name?: string;
+            /** Фамилно име */
+            last_name: string;
+            /** Format: date */
+            birth_date: string;
+            sex: components["schemas"]["SexEnum"];
+            citizenship: string;
+            readonly personal_number_masked: string;
+            /** Document */
+            document_type?: components["schemas"]["DocumentTypeEnum"] | components["schemas"]["BlankEnum"];
+            readonly document_number_masked: string;
+            /**
+             * Issued on
+             * Format: date
+             */
+            document_issued_on?: string | null;
+            /** Issued by */
+            document_country?: string;
+            /** @description Required by the register, not entered. */
+            readonly missing: string[];
+            /** Format: date-time */
+            readonly arrived_at: string | null;
+            /** Format: date-time */
+            readonly left_at: string | null;
+            readonly is_deleted: boolean;
+        };
+        GuestNumbers: {
+            personal_number: string;
+            document_number: string;
+        };
+        GuestQueryRequest: {
+            /** @description Name, whole personal number or whole document number. */
+            query: string;
+        };
+        /** @description Whole numbers are only accepted, never returned; see the action ``reveal``. */
+        GuestRequest: {
+            /** Format: uuid */
+            reserved_room: string;
+            /** Format: uuid */
+            client?: string | null;
+            /**
+             * Format: uuid
+             * @description An earlier stay of the same person: the numbers that are not sent are taken from it.
+             */
+            copy_from?: string;
+            /** Собствено име */
+            first_name: string;
+            middle_name?: string;
+            /** Фамилно име */
+            last_name: string;
+            /** Format: date */
+            birth_date: string;
+            sex: components["schemas"]["SexEnum"];
+            citizenship: string;
+            personal_number?: string;
+            /** Document */
+            document_type?: components["schemas"]["DocumentTypeEnum"] | components["schemas"]["BlankEnum"];
+            document_number?: string;
+            /**
+             * Issued on
+             * Format: date
+             */
+            document_issued_on?: string | null;
+            /** Issued by */
+            document_country?: string;
         };
         Health: {
             status: string;
@@ -5730,6 +6092,10 @@ export interface components {
          * @enum {string}
          */
         ModeEnum: "percent" | "amount";
+        MoveRequest: {
+            /** Format: uuid */
+            room: string;
+        };
         /** @description A room inside a reservation that is being created. */
         NewReservedRoom: {
             /** Format: uuid */
@@ -5764,6 +6130,13 @@ export interface components {
             /** Reason for the agreed price */
             manual_price_reason?: string;
             readonly nights: components["schemas"]["ReservedNight"][];
+            /** @description Entered in the register. */
+            readonly guest_count: number;
+            readonly room_stays: components["schemas"]["RoomStay"][];
+            /** Format: date-time */
+            readonly checked_in_at: string | null;
+            /** Format: date-time */
+            readonly checked_out_at: string | null;
             readonly is_deleted: boolean;
         };
         /** @description A room inside a reservation that is being created. */
@@ -5819,6 +6192,7 @@ export interface components {
              */
             valid_to?: string | null;
             readonly is_deleted: boolean;
+            /** Гости */
             guests: number;
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
@@ -5841,6 +6215,7 @@ export interface components {
              * Format: date
              */
             valid_to?: string | null;
+            /** Гости */
             guests: number;
         };
         Offer: {
@@ -6066,6 +6441,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["ExtraPersonCharge"][];
+        };
+        PaginatedGuestList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Guest"][];
         };
         PaginatedHotelServiceList: {
             /** @example 123 */
@@ -6643,6 +7033,38 @@ export interface components {
             /** Format: uuid */
             age_group?: string;
         };
+        /** @description Whole numbers are only accepted, never returned; see the action ``reveal``. */
+        PatchedGuestRequest: {
+            /** Format: uuid */
+            reserved_room?: string;
+            /** Format: uuid */
+            client?: string | null;
+            /**
+             * Format: uuid
+             * @description An earlier stay of the same person: the numbers that are not sent are taken from it.
+             */
+            copy_from?: string;
+            /** Собствено име */
+            first_name?: string;
+            middle_name?: string;
+            /** Фамилно име */
+            last_name?: string;
+            /** Format: date */
+            birth_date?: string;
+            sex?: components["schemas"]["SexEnum"];
+            citizenship?: string;
+            personal_number?: string;
+            /** Document */
+            document_type?: components["schemas"]["DocumentTypeEnum"] | components["schemas"]["BlankEnum"];
+            document_number?: string;
+            /**
+             * Issued on
+             * Format: date
+             */
+            document_issued_on?: string | null;
+            /** Issued by */
+            document_country?: string;
+        };
         PatchedHotelServiceRequest: {
             /** Format: uuid */
             service?: string;
@@ -6717,6 +7139,7 @@ export interface components {
              * Format: date
              */
             valid_to?: string | null;
+            /** Гости */
             guests?: number;
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
@@ -7499,6 +7922,13 @@ export interface components {
             /** Reason for the agreed price */
             manual_price_reason?: string;
             readonly nights: components["schemas"]["ReservedNight"][];
+            /** @description Entered in the register. */
+            readonly guest_count: number;
+            readonly room_stays: components["schemas"]["RoomStay"][];
+            /** Format: date-time */
+            readonly checked_in_at: string | null;
+            /** Format: date-time */
+            readonly checked_out_at: string | null;
             readonly is_deleted: boolean;
             /** Format: uuid */
             reservation: string;
@@ -7688,6 +8118,22 @@ export interface components {
              */
             reserved_room?: string | null;
         };
+        RoomStay: {
+            number: string;
+            /**
+             * From
+             * Format: date-time
+             */
+            readonly start: string;
+            /**
+             * Until
+             * Format: date-time
+             */
+            readonly end: string | null;
+        };
+        RoomStayRequest: {
+            number: string;
+        };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         RoomType: {
             /** Format: uuid */
@@ -7856,6 +8302,12 @@ export interface components {
         SetPricesResult: {
             nights: number;
         };
+        /**
+         * @description * `M` - Male
+         *     * `F` - Female
+         * @enum {string}
+         */
+        SexEnum: "M" | "F";
         /**
          * @description * `phone` - Phone
          *     * `email` - E-mail
@@ -8751,11 +9203,12 @@ export interface operations {
                  *     * `roles.permissions_changed` - Role permissions changed
                  *     * `clients.anonymized` - Client anonymized
                  *     * `clients.data_exported` - Client data exported
+                 *     * `guests.documents_viewed` - Personal number and document of a guest viewed
                  *     * `superadmin.created` - Superadmin created
                  *     * `superadmin.recovered` - Superadmin recovered
                  *     * `superadmin.recovery_failed` - Superadmin recovery failed
                  */
-                event_type?: "auth.account_locked" | "auth.login_failed" | "auth.login_succeeded" | "auth.logout" | "auth.password_changed" | "clients.anonymized" | "clients.data_exported" | "roles.permissions_changed" | "superadmin.created" | "superadmin.recovered" | "superadmin.recovery_failed" | "users.access_changed" | "users.password_reset" | "users.roles_changed" | "users.unlocked";
+                event_type?: "auth.account_locked" | "auth.login_failed" | "auth.login_succeeded" | "auth.logout" | "auth.password_changed" | "clients.anonymized" | "clients.data_exported" | "guests.documents_viewed" | "roles.permissions_changed" | "superadmin.created" | "superadmin.recovered" | "superadmin.recovery_failed" | "users.access_changed" | "users.password_reset" | "users.roles_changed" | "users.unlocked";
                 occurred_from?: string;
                 occurred_to?: string;
                 /** @description Which field to use when ordering the results. */
@@ -10197,6 +10650,250 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExtraPersonCharge"];
+                };
+            };
+        };
+    };
+    guests_list: {
+        parameters: {
+            query?: {
+                arrived_from?: string;
+                arrived_to?: string;
+                /** @description List only deleted records. */
+                deleted?: boolean;
+                incomplete?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                property?: string;
+                reservation?: string;
+                reserved_room?: string;
+                /** @description A search term. */
+                search?: string;
+                /**
+                 * @description * `expected` - Expected
+                 *     * `in_house` - In the hotel
+                 *     * `left` - Left
+                 */
+                state?: "expected" | "in_house" | "left";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedGuestList"];
+                };
+            };
+        };
+    };
+    guests_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["GuestRequest"];
+                "multipart/form-data": components["schemas"]["GuestRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Guest"];
+                };
+            };
+        };
+    };
+    guests_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Guest"];
+                };
+            };
+        };
+    };
+    guests_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    guests_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedGuestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedGuestRequest"];
+                "multipart/form-data": components["schemas"]["PatchedGuestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Guest"];
+                };
+            };
+        };
+    };
+    guests_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    guests_leave_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Guest"];
+                };
+            };
+        };
+    };
+    guests_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Guest"];
+                };
+            };
+        };
+    };
+    guests_reveal_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestNumbers"];
+                };
+            };
+        };
+    };
+    guests_find_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuestQueryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["GuestQueryRequest"];
+                "multipart/form-data": components["schemas"]["GuestQueryRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Guest"][];
                 };
             };
         };
@@ -12636,6 +13333,54 @@ export interface operations {
             };
         };
     };
+    reserved_rooms_check_in_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservedRoom"];
+                };
+            };
+        };
+    };
+    reserved_rooms_check_out_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CheckOutRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CheckOutRequest"];
+                "multipart/form-data": components["schemas"]["CheckOutRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservedRoom"];
+                };
+            };
+        };
+    };
     reserved_rooms_free_rooms_list: {
         parameters: {
             query?: never;
@@ -12674,6 +13419,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    reserved_rooms_move_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MoveRequest"];
+                "multipart/form-data": components["schemas"]["MoveRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservedRoom"];
                 };
             };
         };
@@ -12721,6 +13493,48 @@ export interface operations {
         };
     };
     reserved_rooms_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservedRoom"];
+                };
+            };
+        };
+    };
+    reserved_rooms_undo_check_in_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservedRoom"];
+                };
+            };
+        };
+    };
+    reserved_rooms_undo_check_out_create: {
         parameters: {
             query?: never;
             header?: never;

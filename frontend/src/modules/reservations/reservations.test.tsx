@@ -21,6 +21,8 @@ const offer = {
   total: "100.00",
   problems: [],
   nights: [],
+  guest_count: 0,
+  room_stays: [],
   free: 2,
 };
 const room = {
@@ -43,6 +45,8 @@ const room = {
   manual_price: null,
   manual_price_reason: "",
   nights: [],
+  guest_count: 0,
+  room_stays: [],
   is_deleted: false,
 };
 const reservation = {

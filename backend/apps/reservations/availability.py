@@ -9,11 +9,12 @@ from collections.abc import Iterable
 from datetime import date, timedelta
 
 from django.db.models import Q
+from django.utils import timezone
 
 from apps.organizations.models import Property
 from apps.rooms.models import Room, RoomOutage
 
-from .models import ReservedRoom
+from .models import ReservedRoom, Status
 
 
 def nights(arrival: date, departure: date) -> list[date]:
@@ -56,13 +57,23 @@ def free_by_night(
     return {type_id: {day: total[type_id] - taken[type_id, day] for day in days} for type_id in type_ids}
 
 
+def remaining_period(reserved: ReservedRoom) -> tuple[date, date]:
+    """The nights of a stay that are still ahead: only they need a free room."""
+    return max(reserved.arrival, timezone.localdate()), reserved.departure
+
+
 def free_rooms_for(reserved: ReservedRoom):
-    """The rooms that can be given to ``reserved`` for its whole stay."""
+    """The rooms that can be given to ``reserved`` until the end of the stay.
+
+    Guests who are already in the hotel may be moved to a room of any type.
+    """
     hotel = reserved.reservation.property
-    period = (reserved.arrival, reserved.departure)
-    taken = _others(hotel, *period, reserved).filter(room__isnull=False)
-    return (
-        Room.objects.filter(property=hotel, room_type=reserved.room_type_id, is_active=True)
-        .exclude(pk__in=taken.values("room_id"))
-        .exclude(pk__in=outages_in(*period).values("room_id"))
+    start, end = remaining_period(reserved)
+    end = max(end, start + timedelta(days=1))
+    taken = _others(hotel, start, end, reserved).filter(room__isnull=False)
+    rooms = Room.objects.filter(property=hotel, is_active=True)
+    if reserved.status != Status.CHECKED_IN:
+        rooms = rooms.filter(room_type=reserved.room_type_id)
+    return rooms.exclude(pk__in=taken.values("room_id")).exclude(
+        pk__in=outages_in(start, end).values("room_id")
     )

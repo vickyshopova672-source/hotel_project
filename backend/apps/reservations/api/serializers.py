@@ -6,7 +6,15 @@ from apps.organizations.api.serializers import in_scope, property_field
 from apps.parties.models import Client
 from apps.pricing.api.serializers import LocalNameField, OfferSerializer, StaySerializer, price_field
 from apps.pricing.models import RatePlan
-from apps.reservations.models import Payment, Reservation, ReservedNight, ReservedRoom, Status
+from apps.reservations.models import (
+    Guest,
+    Payment,
+    Reservation,
+    ReservedNight,
+    ReservedRoom,
+    RoomStay,
+    Status,
+)
 from apps.rooms.api.serializers import room_field, room_type_field
 from apps.rooms.models import MAX_GUESTS, Room, RoomOutage
 
@@ -26,6 +34,15 @@ class ReservedNightSerializer(serializers.ModelSerializer):
         fields = ["day", "calculated", "amount"]
 
 
+class RoomStaySerializer(serializers.ModelSerializer):
+    number = serializers.CharField(source="room.number")
+
+    class Meta:
+        model = RoomStay
+        fields = ["number", "start", "end"]
+        read_only_fields = fields
+
+
 class NewReservedRoomSerializer(serializers.ModelSerializer):
     """A room inside a reservation that is being created."""
 
@@ -39,6 +56,8 @@ class NewReservedRoomSerializer(serializers.ModelSerializer):
     children_ages = child_ages_field(required=False)
     calculated_price = price_field(read_only=True, allow_null=True)
     nights = ReservedNightSerializer(many=True, read_only=True)
+    guest_count = serializers.IntegerField(read_only=True, help_text="Entered in the register.")
+    room_stays = RoomStaySerializer(many=True, read_only=True)
 
     class Meta:
         model = ReservedRoom
@@ -61,9 +80,20 @@ class NewReservedRoomSerializer(serializers.ModelSerializer):
             "manual_price",
             "manual_price_reason",
             "nights",
+            "guest_count",
+            "room_stays",
+            "checked_in_at",
+            "checked_out_at",
             "is_deleted",
         ]
-        read_only_fields = ["status", "cancellation_reason", "price", "is_deleted"]
+        read_only_fields = [
+            "status",
+            "cancellation_reason",
+            "price",
+            "checked_in_at",
+            "checked_out_at",
+            "is_deleted",
+        ]
 
 
 class ReservedRoomSerializer(CreateOnlyFieldsMixin, NewReservedRoomSerializer):
@@ -76,10 +106,21 @@ class ReservedRoomSerializer(CreateOnlyFieldsMixin, NewReservedRoomSerializer):
 
 class FreeRoomSerializer(serializers.ModelSerializer):
     id = serializers.UUIDField(source="public_id")
+    room_type_name = LocalNameField(source="room_type")
 
     class Meta:
         model = Room
-        fields = ["id", "number", "floor"]
+        fields = ["id", "number", "floor", "room_type_name"]
+
+
+class MoveSerializer(serializers.Serializer):
+    room = room_field()
+
+
+class CheckOutSerializer(serializers.Serializer):
+    charge_unused = serializers.BooleanField(
+        default=False, help_text="On earlier departure: the guests still pay for the nights left."
+    )
 
 
 class ReasonSerializer(serializers.Serializer):
@@ -188,6 +229,84 @@ class PaymentSerializer(CreateOnlyFieldsMixin, serializers.ModelSerializer):
 
 
 # --------------------------------------------------------------------------
+# Guests
+# --------------------------------------------------------------------------
+class GuestSerializer(CreateOnlyFieldsMixin, serializers.ModelSerializer):
+    """Whole numbers are only accepted, never returned; see the action ``reveal``."""
+
+    id = serializers.UUIDField(source="public_id", read_only=True)
+    reserved_room = PublicIdRelatedField(
+        queryset=ReservedRoom.objects.all(), scope=in_scope(ReservedRoom, "reservation__property")
+    )
+    client = PublicIdRelatedField(queryset=Client.objects.all(), allow_null=True, required=False)
+    copy_from = PublicIdRelatedField(
+        queryset=Guest.objects.all(),
+        scope=in_scope(Guest, "reserved_room__reservation__property"),
+        write_only=True,
+        required=False,
+        help_text="An earlier stay of the same person: the numbers that are not sent are taken from it.",
+    )
+    personal_number = serializers.CharField(max_length=20, allow_blank=True, required=False, write_only=True)
+    personal_number_masked = serializers.CharField(read_only=True)
+    document_number = serializers.CharField(max_length=20, allow_blank=True, required=False, write_only=True)
+    document_number_masked = serializers.CharField(read_only=True)
+    missing = serializers.ListField(
+        child=serializers.CharField(), read_only=True, help_text="Required by the register, not entered."
+    )
+    reservation = serializers.UUIDField(source="reserved_room.reservation.public_id", read_only=True)
+    reservation_number = serializers.IntegerField(source="reserved_room.reservation.number", read_only=True)
+    room_number = serializers.CharField(
+        source="reserved_room.room.number", read_only=True, default=None, allow_null=True
+    )
+    departure = serializers.DateField(source="reserved_room.departure", read_only=True)
+
+    class Meta:
+        model = Guest
+        fields = [
+            "id",
+            "reserved_room",
+            "reservation",
+            "reservation_number",
+            "room_number",
+            "departure",
+            "client",
+            "copy_from",
+            "full_name",
+            "first_name",
+            "middle_name",
+            "last_name",
+            "birth_date",
+            "sex",
+            "citizenship",
+            "personal_number",
+            "personal_number_masked",
+            "document_type",
+            "document_number",
+            "document_number_masked",
+            "document_issued_on",
+            "document_country",
+            "missing",
+            "arrived_at",
+            "left_at",
+            "is_deleted",
+        ]
+        read_only_fields = ["full_name", "arrived_at", "left_at", "is_deleted"]
+        extra_kwargs = {"birth_date": {"required": True, "allow_null": False}}
+        create_only_fields = ["reserved_room", "copy_from"]
+
+
+class GuestQuerySerializer(serializers.Serializer):
+    query = serializers.CharField(
+        min_length=3, max_length=100, help_text="Name, whole personal number or whole document number."
+    )
+
+
+class GuestNumbersSerializer(serializers.Serializer):
+    personal_number = serializers.CharField()
+    document_number = serializers.CharField()
+
+
+# --------------------------------------------------------------------------
 # Room chart
 # --------------------------------------------------------------------------
 class ChartPeriodSerializer(serializers.Serializer):
@@ -212,6 +331,12 @@ class ChartRoomSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class ChartEarlierRoomSerializer(serializers.Serializer):
+    room = serializers.UUIDField()
+    date_from = serializers.DateField()
+    date_to = serializers.DateField()
+
+
 class ChartStaySerializer(serializers.ModelSerializer):
     id = serializers.UUIDField(source="public_id")
     reservation = serializers.UUIDField(source="reservation.public_id")
@@ -220,11 +345,15 @@ class ChartStaySerializer(serializers.ModelSerializer):
     room = serializers.UUIDField(source="room.public_id", default=None, allow_null=True)
     room_type = serializers.UUIDField(source="room_type.public_id")
     children_ages = child_ages_field()
+    room_since = serializers.DateField(help_text="Later than the arrival if the guests were moved.")
+    earlier_rooms = ChartEarlierRoomSerializer(many=True)
 
     class Meta:
         model = ReservedRoom
         fields = [
             "id",
+            "room_since",
+            "earlier_rooms",
             "reservation",
             "number",
             "client_name",

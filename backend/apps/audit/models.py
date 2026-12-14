@@ -24,6 +24,7 @@ class AuditEventType(models.TextChoices):
     ROLE_PERMISSIONS_CHANGED = "roles.permissions_changed", _("Role permissions changed")
     CLIENT_ANONYMIZED = "clients.anonymized", _("Client anonymized")
     CLIENT_DATA_EXPORTED = "clients.data_exported", _("Client data exported")
+    GUEST_DOCUMENTS_VIEWED = "guests.documents_viewed", _("Personal number and document of a guest viewed")
     SUPERADMIN_CREATED = "superadmin.created", _("Superadmin created")
     SUPERADMIN_RECOVERED = "superadmin.recovered", _("Superadmin recovered")
     SUPERADMIN_RECOVERY_FAILED = "superadmin.recovery_failed", _("Superadmin recovery failed")

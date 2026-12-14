@@ -14,6 +14,7 @@ interface FormModalProps<V extends object> {
   onSubmit: (values: V) => Promise<unknown>;
   onClose: () => void;
   successMessage?: string;
+  submitLabel?: string;
   size?: string;
   children: ReactNode;
 }
@@ -75,7 +76,7 @@ export function FormModal<V extends object>(props: FormModalProps<V>) {
               {t("common.cancel")}
             </Button>
             <Button type="submit" loading={save.isPending}>
-              {t("common.save")}
+              {props.submitLabel ?? t("common.save")}
             </Button>
           </Group>
         </Stack>

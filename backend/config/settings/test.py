@@ -8,3 +8,7 @@ ALLOWED_HOSTS = ["testserver", "localhost"]
 
 # Fast hashing in tests only.
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+
+# Only for tests.
+PERSONAL_DATA_KEYS = ["dGVzdC1vbmx5LWtleS10ZXN0LW9ubHkta2V5LTEyMzQ="]
+PERSONAL_DATA_INDEX_KEY = "test-only"

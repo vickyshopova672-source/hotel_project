@@ -1,120 +1,19 @@
 from datetime import timedelta
-from decimal import Decimal
 
 import pytest
 from django.utils import timezone
 
 from apps.conftest import client_for
-from apps.nomenclatures.models import AgeGroup, MealPlan, PaymentMethod
+from apps.nomenclatures.models import AgeGroup, PaymentMethod
 from apps.parties.models import Client
-from apps.pricing.models import ExtraPersonCharge, RatePlan
-from apps.pricing.services import set_prices
+from apps.pricing.models import ExtraPersonCharge
 from apps.reservations.models import Reservation, ReservedNight, ReservedRoom
 from apps.reservations.services import distribute
 from apps.rooms.models import Room, RoomOutage, RoomType
 
+from .helpers import API, D, code, day, errors, free, patch, post, price_list, stay_data
+
 pytestmark = pytest.mark.django_db
-API = "/api/v1/"
-D = Decimal
-
-
-def day(number: int) -> str:
-    """Days from today."""
-    return str(timezone.localdate() + timedelta(days=number))
-
-
-@pytest.fixture
-def double(hotel):
-    return RoomType.objects.create(
-        property=hotel,
-        name="Double",
-        code="DBL",
-        standard_occupancy=2,
-        max_adults=3,
-        max_children=1,
-        max_occupancy=3,
-    )
-
-
-@pytest.fixture
-def rooms(hotel, double):
-    """Two rooms of the only type."""
-    return [
-        Room.objects.create(property=hotel, room_type=double, number=number, floor=1)
-        for number in ("101", "102")
-    ]
-
-
-@pytest.fixture
-def plan(hotel, double):
-    plan = RatePlan.objects.create(property=hotel, name="BB", code="BB", meal_plan=MealPlan.objects.first())
-    price_list(plan, double, "100")
-    return plan
-
-
-def price_list(plan, room_type, price, start=-30, end=90):
-    today = timezone.localdate()
-    period = {"date_from": today + timedelta(days=start), "date_to": today + timedelta(days=end)}
-    set_prices(plan, **period, weekdays=range(1, 8), prices={room_type: D(price)})
-
-
-@pytest.fixture
-def maria():
-    return Client.objects.create(
-        kind="person", first_name="Мария", last_name="Иванова", email="m@example.com"
-    )
-
-
-@pytest.fixture
-def book(hotel, double, plan, rooms, maria):
-    """Creates a reservation; ``stays`` are dicts that change the default room."""
-
-    def _book(client, *stays, status=201, **extra):
-        data = {
-            "property": str(hotel.public_id),
-            "client": str(maria.public_id),
-            "rooms": [{**stay_data(double, plan), **stay} for stay in (stays or [{}])],
-            **extra,
-        }
-        response = post(client, "reservations", data)
-        assert response.status_code == status, response.json()
-        return response.json()
-
-    return _book
-
-
-def stay_data(room_type, plan, **extra):
-    return {
-        "room_type": str(room_type.public_id),
-        "rate_plan": str(plan.public_id),
-        "arrival": day(10),
-        "departure": day(12),
-        "adults": 2,
-        **extra,
-    }
-
-
-def post(client, path, data=None):
-    return client.post(f"{API}{path}/", data, format="json")
-
-
-def patch(client, path, data):
-    return client.patch(f"{API}{path}/", data, format="json")
-
-
-def errors(response):
-    assert response.status_code == 400, response.json()
-    return response.json()["error"]["details"]
-
-
-def code(response):
-    return response.json()["error"]["code"]
-
-
-def free(client, hotel, arrival=10, departure=12):
-    stay = {"property": str(hotel.public_id), "arrival": day(arrival), "departure": day(departure)}
-    (offer,) = post(client, "room-offers", {**stay, "adults": 2}).json()
-    return offer["free"]
 
 
 # --------------------------------------------------------------------------

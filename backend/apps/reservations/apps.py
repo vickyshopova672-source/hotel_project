@@ -12,6 +12,8 @@ class ReservationsConfig(AppConfig):
     def ready(self) -> None:
         # "price": to agree on a price different from the calculated one.
         register_permissions("reservations", "view", "manage", "price")
+        # The register of guests. "documents": to see whole personal numbers and document numbers.
+        register_permissions("guests", "view", "manage", "documents")
 
         from apps.parties.privacy import register_personal_data
 

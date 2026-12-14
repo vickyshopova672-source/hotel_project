@@ -12,6 +12,9 @@ Docker Compose.
 
 1. Копирай `deploy/.env.example` като `deploy/.env` и попълни стойностите
    (дълъг случаен `DJANGO_SECRET_KEY`, пароли за базата, домейн).
+   За `PERSONAL_DATA_KEYS` и `PERSONAL_DATA_INDEX_KEY` пусни `python manage.py generate_data_keys` и сложи двата
+   реда в `.env`. **Пази копие на сигурно място извън сървъра, отделно от копията на базата:** без тези ключове
+   ЕГН и номерата на документи не могат да се прочетат никога повече.
 2. Избери база и пусни:
 
    ```powershell

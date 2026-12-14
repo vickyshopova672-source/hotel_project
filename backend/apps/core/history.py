@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from .encryption import EncryptedTextField
 from .models import ALIVE
 
 # Bookkeeping fields: the entry itself already says who and when.
@@ -15,6 +16,8 @@ _HIDDEN_FIELDS = {
     "search_text",
     "number_key",
     "display_name",
+    "personal_number_index",
+    "document_number_index",
 }
 MAX_ENTRIES = 200
 
@@ -25,10 +28,12 @@ def _plain(value: Any) -> Any:
     return str(value)
 
 
-def _change(change, many_to_many: dict[str, str]) -> dict[str, Any]:
+def _change(change, many_to_many: dict[str, str], encrypted: set[str]) -> dict[str, Any]:
     """Many-to-many values come as rows of the linking table; show the records they point to."""
 
     def value(raw):
+        if change.field in encrypted:
+            return "••••" if raw else ""
         target = many_to_many.get(change.field)
         return sorted(str(row[target]) for row in raw) if target else _plain(raw)
 
@@ -56,6 +61,8 @@ def record_history(instance) -> list[dict[str, Any]]:
     )
     # Field name -> name of its column in the linking table.
     many_to_many = {field.name: field.m2m_reverse_field_name() for field in instance._meta.many_to_many}
+    fields = instance._meta.concrete_fields
+    encrypted = {field.name for field in fields if isinstance(field, EncryptedTextField)}
     entries = []
     for index, record in enumerate(records[:MAX_ENTRIES]):
         previous = records[index + 1] if index + 1 < len(records) else None
@@ -63,7 +70,7 @@ def record_history(instance) -> list[dict[str, Any]]:
         if previous is not None:
             delta = record.diff_against(previous, foreign_keys_are_objs=True)
             changes = [
-                _change(change, many_to_many)
+                _change(change, many_to_many, encrypted)
                 for change in delta.changes
                 if change.field not in _HIDDEN_FIELDS
             ]
