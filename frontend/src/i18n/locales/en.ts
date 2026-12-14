@@ -167,6 +167,13 @@ const en: Messages = {
     max_occupancy: "Max. guests",
     reason: "Reason",
     room: "Room",
+    unit: "Unit",
+    vat_category: "VAT category",
+    service: "Service",
+    outlet: "Outlet",
+    hotel_service: "Hotel service",
+    age_group: "Age group",
+    price: "Price",
   },
   users: {
     create: "New user",
@@ -211,6 +218,7 @@ const en: Messages = {
     properties: "Hotels",
     nomenclatures: "Nomenclatures",
     rooms: "Rooms",
+    services: "Hotel services and prices",
   },
   permissionActions: {
     view: "view",
@@ -314,6 +322,8 @@ const en: Messages = {
     createRate: "New rate",
     rateFromHint: "In force until the date of the next rate.",
     legalGroundHint: "Printed on the invoice when the rate is 0%, e.g. an article of the VAT Act.",
+    services: "Services",
+    serviceCategories: "Service categories",
   },
   rooms: {
     rooms: "Rooms",
@@ -370,7 +380,32 @@ const en: Messages = {
     noRows: "There are no rooms to add.",
     tooMany: "At most {{max}} rooms at once.",
   },
+  services: {
+    services: "Services",
+    add: "Add service",
+    noOutlets:
+      'First add an outlet (reception, spa centre, …) in the tab "Outlets". It shows which company sells the service.',
+    noServices: "The list of services is empty. Add services in Nomenclatures → Services.",
+    outletHint: "The company of the outlet sells the service.",
+    currentPrice: "Price today",
+    noPrice: "no price",
+    prices: "Prices",
+    createPrice: "New price",
+    priceHint: "In euro, VAT included. 0 = free.",
+    everyone: "Everyone",
+    ageGroupHint: "Empty = for everyone without a price of their own.",
+    untilChanged: "until changed",
+    untilChangedHint: "Empty = until changed. The previous such price ends the day before.",
+  },
   choices: {
+    unit: {
+      piece: "piece",
+      person: "per person",
+      hour: "hour",
+      day: "day",
+      night: "night",
+      person_night: "per person per night",
+    },
     kind: {
       cash: "Cash",
       card: "Card",
@@ -409,6 +444,12 @@ const en: Messages = {
     },
   },
   models: {
+    catalog: {
+      servicecategory: "Service categories",
+      service: "Services",
+      hotelservice: "Hotel services",
+      serviceprice: "Service prices",
+    },
     rooms: {
       room: "Rooms",
       roomtype: "Room types",

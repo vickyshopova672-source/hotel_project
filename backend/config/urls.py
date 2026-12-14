@@ -6,6 +6,12 @@ from rest_framework.routers import SimpleRouter
 
 from apps.accounts.api.management_views import RoleViewSet, UserViewSet
 from apps.audit.api.views import AuditEventViewSet
+from apps.catalog.api.views import (
+    HotelServiceViewSet,
+    ServiceCategoryViewSet,
+    ServicePriceViewSet,
+    ServiceViewSet,
+)
 from apps.core.api.views import HealthView
 from apps.nomenclatures.api.views import (
     AgeGroupViewSet,
@@ -55,6 +61,10 @@ router.register("amenities", AmenityViewSet, basename="amenity")
 router.register("room-types", RoomTypeViewSet, basename="room-type")
 router.register("rooms", RoomViewSet, basename="room")
 router.register("room-outages", RoomOutageViewSet, basename="room-outage")
+router.register("service-categories", ServiceCategoryViewSet, basename="service-category")
+router.register("services", ServiceViewSet, basename="service")
+router.register("hotel-services", HotelServiceViewSet, basename="hotel-service")
+router.register("service-prices", ServicePriceViewSet, basename="service-price")
 
 api_v1 = [
     path("health/", HealthView.as_view(), name="health"),

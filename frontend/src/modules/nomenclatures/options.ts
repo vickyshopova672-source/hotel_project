@@ -3,15 +3,19 @@ import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
+  ageGroups,
   amenities,
   amenityCategories,
   countries,
   currencies,
+  fetchAgeGroups,
   fetchAmenities,
   fetchAmenityCategories,
   fetchCountries,
   fetchCurrencies,
+  fetchVatCategories,
   type NomenclatureRecord,
+  vatCategories,
 } from "./api";
 
 /** The name in the language of the interface; without a translation - the main name. */
@@ -25,7 +29,7 @@ export function useLocalName() {
 }
 
 /** Data for <Select>, sorted by name. Inactive records are marked; the backend refuses new use of them. */
-function useOptions<T extends NomenclatureRecord>(
+export function useOptions<T extends NomenclatureRecord>(
   key: string,
   queryFn: () => Promise<T[]>,
   valueOf: (record: T) => string,
@@ -70,9 +74,11 @@ export function useAmenityOptions() {
 }
 
 const byCode = (record: { code: string }) => record.code;
-const byId = (record: { id: string }) => record.id;
+export const byId = (record: { id: string }) => record.id;
 
 export const useCountryOptions = () => useOptions(countries.key, fetchCountries, byCode);
 export const useCurrencyOptions = () => useOptions(currencies.key, fetchCurrencies, byCode, true);
 export const useAmenityCategoryOptions = () =>
   useOptions(amenityCategories.key, fetchAmenityCategories, byId);
+export const useVatCategoryOptions = () => useOptions(vatCategories.key, fetchVatCategories, byId);
+export const useAgeGroupOptions = () => useOptions(ageGroups.key, fetchAgeGroups, byId);

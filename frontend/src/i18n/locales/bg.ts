@@ -165,6 +165,13 @@ const bg = {
     max_occupancy: "Макс. гости",
     reason: "Причина",
     room: "Стая",
+    unit: "Мерна единица",
+    vat_category: "ДДС категория",
+    service: "Услуга",
+    outlet: "Обект",
+    hotel_service: "Услуга в хотела",
+    age_group: "Възрастова група",
+    price: "Цена",
   },
   users: {
     create: "Нов потребител",
@@ -209,6 +216,7 @@ const bg = {
     properties: "Хотели",
     nomenclatures: "Номенклатури",
     rooms: "Стаи",
+    services: "Услуги и цени в хотела",
   },
   permissionActions: {
     view: "преглед",
@@ -312,6 +320,8 @@ const bg = {
     createRate: "Нова ставка",
     rateFromHint: "Важи до датата на следващата ставка.",
     legalGroundHint: "Изписва се във фактурата при ставка 0%, например член от ЗДДС.",
+    services: "Услуги",
+    serviceCategories: "Категории услуги",
   },
   rooms: {
     rooms: "Стаи",
@@ -368,7 +378,32 @@ const bg = {
     noRows: "Няма стаи за добавяне.",
     tooMany: "Най-много {{max}} стаи наведнъж.",
   },
+  services: {
+    services: "Услуги",
+    add: "Добави услуга",
+    noOutlets:
+      "Първо добавете обект (рецепция, спа център, …) в раздел „Обекти“. От него се знае коя фирма продава услугата.",
+    noServices: "Списъкът с услуги е празен. Добавете услуги от Номенклатури → Услуги.",
+    outletHint: "Фирмата на обекта е продавачът на услугата.",
+    currentPrice: "Цена днес",
+    noPrice: "няма цена",
+    prices: "Цени",
+    createPrice: "Нова цена",
+    priceHint: "В евро, с включен ДДС. 0 = безплатно.",
+    everyone: "Всички",
+    ageGroupHint: "Празно = за всички, които нямат своя цена.",
+    untilChanged: "до промяна",
+    untilChangedHint: "Празно = до промяна. Предишната такава цена спира от предния ден.",
+  },
   choices: {
+    unit: {
+      piece: "брой",
+      person: "на човек",
+      hour: "час",
+      day: "ден",
+      night: "нощувка",
+      person_night: "на човек на нощувка",
+    },
     kind: {
       cash: "В брой",
       card: "Карта",
@@ -407,6 +442,12 @@ const bg = {
     },
   },
   models: {
+    catalog: {
+      servicecategory: "Категории услуги",
+      service: "Услуги",
+      hotelservice: "Услуги в хотелите",
+      serviceprice: "Цени на услуги",
+    },
     rooms: {
       room: "Стаи",
       roomtype: "Видове стаи",

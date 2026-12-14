@@ -2043,6 +2043,272 @@ paths:
               schema:
                 $ref: '#/components/schemas/Health'
           description: ''
+  /api/v1/hotel-services/:
+    get:
+      operationId: hotel_services_list
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: deleted
+        schema:
+          type: boolean
+        description: List only deleted records.
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - in: query
+        name: outlet
+        schema:
+          type: string
+          format: uuid
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: property
+        schema:
+          type: string
+          format: uuid
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - hotel-services
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedHotelServiceList'
+          description: ''
+    post:
+      operationId: hotel_services_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      tags:
+      - hotel-services
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HotelServiceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HotelServiceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HotelServiceRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HotelService'
+          description: ''
+  /api/v1/hotel-services/{public_id}/:
+    get:
+      operationId: hotel_services_retrieve
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - hotel-services
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HotelService'
+          description: ''
+    patch:
+      operationId: hotel_services_partial_update
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - hotel-services
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedHotelServiceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedHotelServiceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedHotelServiceRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HotelService'
+          description: ''
+    delete:
+      operationId: hotel_services_destroy
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - hotel-services
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/hotel-services/{public_id}/history/:
+    get:
+      operationId: hotel_services_history_list
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - hotel-services
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/v1/hotel-services/{public_id}/restore/:
+    post:
+      operationId: hotel_services_restore_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - hotel-services
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HotelService'
+          description: ''
   /api/v1/identity-document-types/:
     get:
       operationId: identity_document_types_list
@@ -4833,6 +5099,695 @@ paths:
               schema:
                 $ref: '#/components/schemas/RoomBulkUpdateResult'
           description: ''
+  /api/v1/service-categories/:
+    get:
+      operationId: service_categories_list
+      description: 'CRUD + ``options/``: all records at once for drop-down lists,
+        readable by every user.'
+      parameters:
+      - in: query
+        name: deleted
+        schema:
+          type: boolean
+        description: List only deleted records.
+      - in: query
+        name: is_active
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - service-categories
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedServiceCategoryList'
+          description: ''
+    post:
+      operationId: service_categories_create
+      description: 'CRUD + ``options/``: all records at once for drop-down lists,
+        readable by every user.'
+      tags:
+      - service-categories
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceCategoryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ServiceCategoryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ServiceCategoryRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceCategory'
+          description: ''
+  /api/v1/service-categories/{public_id}/:
+    get:
+      operationId: service_categories_retrieve
+      description: 'CRUD + ``options/``: all records at once for drop-down lists,
+        readable by every user.'
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - service-categories
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceCategory'
+          description: ''
+    patch:
+      operationId: service_categories_partial_update
+      description: 'CRUD + ``options/``: all records at once for drop-down lists,
+        readable by every user.'
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - service-categories
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedServiceCategoryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedServiceCategoryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedServiceCategoryRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceCategory'
+          description: ''
+    delete:
+      operationId: service_categories_destroy
+      description: 'CRUD + ``options/``: all records at once for drop-down lists,
+        readable by every user.'
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - service-categories
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/service-categories/{public_id}/history/:
+    get:
+      operationId: service_categories_history_list
+      description: 'CRUD + ``options/``: all records at once for drop-down lists,
+        readable by every user.'
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - service-categories
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/v1/service-categories/{public_id}/restore/:
+    post:
+      operationId: service_categories_restore_create
+      description: 'CRUD + ``options/``: all records at once for drop-down lists,
+        readable by every user.'
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - service-categories
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceCategory'
+          description: ''
+  /api/v1/service-categories/options/:
+    get:
+      operationId: service_categories_options_list
+      description: Handler method for HTTP 'OPTIONS' request.
+      tags:
+      - service-categories
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ServiceCategory'
+          description: ''
+  /api/v1/service-prices/:
+    get:
+      operationId: service_prices_list
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: query
+        name: deleted
+        schema:
+          type: boolean
+        description: List only deleted records.
+      - in: query
+        name: hotel_service
+        schema:
+          type: string
+          format: uuid
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - service-prices
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedServicePriceList'
+          description: ''
+    post:
+      operationId: service_prices_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      tags:
+      - service-prices
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServicePriceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ServicePriceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ServicePriceRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServicePrice'
+          description: ''
+  /api/v1/service-prices/{public_id}/:
+    get:
+      operationId: service_prices_retrieve
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - service-prices
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServicePrice'
+          description: ''
+    patch:
+      operationId: service_prices_partial_update
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - service-prices
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedServicePriceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedServicePriceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedServicePriceRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServicePrice'
+          description: ''
+    delete:
+      operationId: service_prices_destroy
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - service-prices
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/service-prices/{public_id}/history/:
+    get:
+      operationId: service_prices_history_list
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - service-prices
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/v1/service-prices/{public_id}/restore/:
+    post:
+      operationId: service_prices_restore_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - service-prices
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServicePrice'
+          description: ''
+  /api/v1/services/:
+    get:
+      operationId: services_list
+      description: 'CRUD + ``options/``: all records at once for drop-down lists,
+        readable by every user.'
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: deleted
+        schema:
+          type: boolean
+        description: List only deleted records.
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - services
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedServiceList'
+          description: ''
+    post:
+      operationId: services_create
+      description: 'CRUD + ``options/``: all records at once for drop-down lists,
+        readable by every user.'
+      tags:
+      - services
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ServiceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ServiceRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Service'
+          description: ''
+  /api/v1/services/{public_id}/:
+    get:
+      operationId: services_retrieve
+      description: 'CRUD + ``options/``: all records at once for drop-down lists,
+        readable by every user.'
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - services
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Service'
+          description: ''
+    patch:
+      operationId: services_partial_update
+      description: 'CRUD + ``options/``: all records at once for drop-down lists,
+        readable by every user.'
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - services
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedServiceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedServiceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedServiceRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Service'
+          description: ''
+    delete:
+      operationId: services_destroy
+      description: 'CRUD + ``options/``: all records at once for drop-down lists,
+        readable by every user.'
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - services
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/services/{public_id}/history/:
+    get:
+      operationId: services_history_list
+      description: 'CRUD + ``options/``: all records at once for drop-down lists,
+        readable by every user.'
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - services
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/v1/services/{public_id}/restore/:
+    post:
+      operationId: services_restore_create
+      description: 'CRUD + ``options/``: all records at once for drop-down lists,
+        readable by every user.'
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - services
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Service'
+          description: ''
+  /api/v1/services/options/:
+    get:
+      operationId: services_options_list
+      description: Handler method for HTTP 'OPTIONS' request.
+      tags:
+      - services
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Service'
+          description: ''
   /api/v1/user-access/{public_id}/:
     get:
       operationId: user_access_retrieve
@@ -6457,6 +7412,60 @@ components:
       - id
       - type
       - user
+    HotelService:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        service:
+          type: string
+          format: uuid
+        outlet:
+          type: string
+          format: uuid
+        outlet_name:
+          type: string
+          readOnly: true
+        company_name:
+          type: string
+          readOnly: true
+        current_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+        is_active:
+          type: boolean
+          title: Активен
+        is_deleted:
+          type: boolean
+          readOnly: true
+      required:
+      - company_name
+      - current_price
+      - id
+      - is_deleted
+      - outlet
+      - outlet_name
+      - service
+    HotelServiceRequest:
+      type: object
+      properties:
+        service:
+          type: string
+          format: uuid
+        outlet:
+          type: string
+          format: uuid
+        is_active:
+          type: boolean
+          title: Активен
+      required:
+      - outlet
+      - service
     IdentityDocumentType:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -7032,6 +8041,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Currency'
+    PaginatedHotelServiceList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/HotelService'
     PaginatedIdentityDocumentTypeList:
       type: object
       required:
@@ -7285,6 +8317,75 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RoomType'
+    PaginatedServiceCategoryList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServiceCategory'
+    PaginatedServiceList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Service'
+    PaginatedServicePriceList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServicePrice'
     PaginatedUserList:
       type: object
       required:
@@ -7579,6 +8680,18 @@ components:
         symbol:
           type: string
           maxLength: 5
+    PatchedHotelServiceRequest:
+      type: object
+      properties:
+        service:
+          type: string
+          format: uuid
+        outlet:
+          type: string
+          format: uuid
+        is_active:
+          type: boolean
+          title: Активен
     PatchedIdentityDocumentTypeRequest:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -7914,6 +9027,77 @@ components:
           items:
             type: string
             format: uuid
+    PatchedServiceCategoryRequest:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: Име
+          maxLength: 100
+        translations:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 100
+        is_active:
+          type: boolean
+          title: Активен
+    PatchedServicePriceRequest:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        hotel_service:
+          type: string
+          format: uuid
+        age_group:
+          type: string
+          format: uuid
+          nullable: true
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        valid_from:
+          type: string
+          format: date
+          title: From
+        valid_to:
+          type: string
+          format: date
+          nullable: true
+          title: Until
+    PatchedServiceRequest:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: Име
+          maxLength: 100
+        translations:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 100
+        is_active:
+          type: boolean
+          title: Активен
+        category:
+          type: string
+          format: uuid
+        unit:
+          $ref: '#/components/schemas/UnitEnum'
+        vat_category:
+          type: string
+          format: uuid
+        description:
+          type: string
     PatchedUserRequest:
       type: object
       properties:
@@ -8718,6 +9902,193 @@ components:
       required:
       - index
       - message
+    Service:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          title: Име
+          maxLength: 100
+        translations:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 100
+        is_active:
+          type: boolean
+          title: Активен
+        is_deleted:
+          type: boolean
+          readOnly: true
+        category:
+          type: string
+          format: uuid
+        unit:
+          $ref: '#/components/schemas/UnitEnum'
+        vat_category:
+          type: string
+          format: uuid
+        description:
+          type: string
+      required:
+      - category
+      - id
+      - is_deleted
+      - name
+      - vat_category
+    ServiceCategory:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          title: Име
+          maxLength: 100
+        translations:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 100
+        is_active:
+          type: boolean
+          title: Активен
+        is_deleted:
+          type: boolean
+          readOnly: true
+      required:
+      - id
+      - is_deleted
+      - name
+    ServiceCategoryRequest:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: Име
+          maxLength: 100
+        translations:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 100
+        is_active:
+          type: boolean
+          title: Активен
+      required:
+      - name
+    ServicePrice:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        hotel_service:
+          type: string
+          format: uuid
+        age_group:
+          type: string
+          format: uuid
+          nullable: true
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        valid_from:
+          type: string
+          format: date
+          title: From
+        valid_to:
+          type: string
+          format: date
+          nullable: true
+          title: Until
+        is_deleted:
+          type: boolean
+          readOnly: true
+      required:
+      - hotel_service
+      - id
+      - is_deleted
+      - price
+      - valid_from
+    ServicePriceRequest:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        hotel_service:
+          type: string
+          format: uuid
+        age_group:
+          type: string
+          format: uuid
+          nullable: true
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        valid_from:
+          type: string
+          format: date
+          title: From
+        valid_to:
+          type: string
+          format: date
+          nullable: true
+          title: Until
+      required:
+      - hotel_service
+      - price
+      - valid_from
+    ServiceRequest:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: Име
+          maxLength: 100
+        translations:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 100
+        is_active:
+          type: boolean
+          title: Активен
+        category:
+          type: string
+          format: uuid
+        unit:
+          $ref: '#/components/schemas/UnitEnum'
+        vat_category:
+          type: string
+          format: uuid
+        description:
+          type: string
+      required:
+      - category
+      - name
+      - vat_category
     SuperadminRecoveryRequest:
       type: object
       properties:
@@ -8744,6 +10115,22 @@ components:
         * `changed` - changed
         * `deleted` - deleted
         * `restored` - restored
+    UnitEnum:
+      enum:
+      - piece
+      - person
+      - hour
+      - day
+      - night
+      - person_night
+      type: string
+      description: |-
+        * `piece` - Piece
+        * `person` - Person
+        * `hour` - Hour
+        * `day` - Day
+        * `night` - Night
+        * `person_night` - Person per night
     User:
       type: object
       properties:

@@ -167,3 +167,15 @@ msgstr "Стаята вече е извън употреба през този �
 #, python-format
 msgid "Select at most %(count)s rooms."
 msgstr "Изберете най-много %(count)s стаи."
+
+msgid "The outlet belongs to another hotel."
+msgstr "Обектът е от друг хотел."
+
+msgid "This service is not active."
+msgstr "Тази услуга не е активна."
+
+msgid "The service is already offered in this outlet."
+msgstr "Услугата вече се предлага в този обект."
+
+msgid "There is already a price for this period."
+msgstr "Вече има цена за този период."

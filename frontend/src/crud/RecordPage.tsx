@@ -14,7 +14,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 
 import { useErrorMessage } from "../i18n/useErrorMessage";
 import type { RecordBase, Resource } from "./resource";
@@ -34,6 +34,7 @@ export function RecordPage<T extends RecordBase>(props: RecordPageProps<T>) {
   const { t } = useTranslation();
   const errorMessage = useErrorMessage();
   const { id = "" } = useParams();
+  const [searchParams] = useSearchParams();
   const { data: record, error } = useQuery({
     queryKey: [props.resource.key, "detail", id],
     queryFn: () => props.resource.get(id),
@@ -62,6 +63,9 @@ export function RecordPage<T extends RecordBase>(props: RecordPageProps<T>) {
     );
   }
 
+  // `?tab=...` opens a given tab: for links back from a page inside it.
+  const wanted = props.tabs.find(({ key }) => key === searchParams.get("tab"));
+
   return (
     <Stack>
       {back}
@@ -77,13 +81,15 @@ export function RecordPage<T extends RecordBase>(props: RecordPageProps<T>) {
               <Text size="xs" c="dimmed">
                 {label}
               </Text>
-              <Text size="sm">{value || "—"}</Text>
+              <Text size="sm" component="div">
+                {value || "—"}
+              </Text>
             </div>
           ))}
         </SimpleGrid>
       </Paper>
       {!record.is_deleted && (
-        <Tabs defaultValue={props.tabs[0]?.key} keepMounted={false}>
+        <Tabs defaultValue={(wanted ?? props.tabs[0])?.key} keepMounted={false}>
           <Tabs.List mb="md">
             {props.tabs.map((tab) => (
               <Tabs.Tab key={tab.key} value={tab.key}>

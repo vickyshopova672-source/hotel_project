@@ -45,6 +45,9 @@ Rules:
   `translations`; `name_in(language)` gives the right one. Services refer to a `VatCategory`, never to a percentage.
 * `apps.rooms`: a room type belongs to one hotel and holds the capacity and the common amenities; a room adds only
   what is different. Room numbers are unique per hotel. Bulk operations are all or nothing. No prices here.
+* `apps.catalog`: shared `Service` -> `HotelService` (sold in an outlet, whose company is the seller) ->
+  `ServicePrice` by period and age group. Use `HotelService.price_on(day, age_group)`, never read prices directly.
+  Prices are in euro and include VAT.
 * Many-to-many fields listed in `_history_m2m_fields` are kept in the history; `BaseModelViewSet` stores them.
 * Countries and currencies are stored by their ISO code and checked with `require_listed()`.
 * Messages for users go through gettext; Bulgarian texts are in `backend/locale/bg/LC_MESSAGES/django.po`

@@ -49,6 +49,13 @@ export function useLabels() {
     [i18n.language],
   );
 
+  /** Prices are kept in euro. */
+  const formatMoney = useCallback(
+    (value: string): string =>
+      new Intl.NumberFormat(i18n.language, { style: "currency", currency: "EUR" }).format(Number(value)),
+    [i18n.language],
+  );
+
   /** A raw value from the change history or the audit log; `field` translates choices. */
   const formatValue = useCallback(
     (value: unknown, field?: string): string => {
@@ -67,5 +74,5 @@ export function useLabels() {
     [t, i18n, label, permissionLabel],
   );
 
-  return { label, permissionLabel, formatDate, formatDateTime, formatValue };
+  return { label, permissionLabel, formatDate, formatDateTime, formatMoney, formatValue };
 }

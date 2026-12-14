@@ -10,6 +10,7 @@ import { HotelsPage } from "../modules/hotels/HotelsPage";
 import { NomenclaturesPage } from "../modules/nomenclatures/NomenclaturesPage";
 import { VatCategoryPage } from "../modules/nomenclatures/VatLists";
 import { RolesPage } from "../modules/roles/RolesPage";
+import { HotelServicePage } from "../modules/services/HotelServicePage";
 import { UsersPage } from "../modules/users/UsersPage";
 import { ChangePasswordPage } from "../pages/ChangePasswordPage";
 import { DashboardPage } from "../pages/DashboardPage";
@@ -37,6 +38,10 @@ export const routes: RouteObject[] = [
             children: [
               { path: "/hotels", element: <HotelsPage /> },
               { path: "/hotels/:id", element: <HotelPage /> },
+              {
+                element: <RequirePermission code="services.view" />,
+                children: [{ path: "/hotels/:hotelId/services/:id", element: <HotelServicePage /> }],
+              },
             ],
           },
           {

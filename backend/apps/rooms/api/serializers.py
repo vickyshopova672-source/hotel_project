@@ -4,17 +4,11 @@ from rest_framework import serializers
 from apps.core.api.fields import CreateOnlyFieldsMixin, PublicIdRelatedField
 from apps.nomenclatures.api.serializers import NomenclatureSerializer
 from apps.nomenclatures.models import Amenity
-from apps.organizations.access import accessible_properties
-from apps.organizations.api.serializers import property_field
+from apps.organizations.api.serializers import in_scope, property_field
 from apps.organizations.models import Building
 from apps.rooms.models import MAX_FLOOR, MIN_FLOOR, Room, RoomOutage, RoomType
 
 MAX_BULK = 500
-
-
-def in_scope(model, path="property"):
-    """``function(user) -> queryset`` of the records in the hotels of the user."""
-    return lambda user: model.objects.filter(**{f"{path}__in": accessible_properties(user)})
 
 
 def room_type_field(**kwargs):

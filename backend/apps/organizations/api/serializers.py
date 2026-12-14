@@ -23,6 +23,11 @@ def property_field(**kwargs):
     return PublicIdRelatedField(queryset=Property.objects.all(), scope=accessible_properties, **kwargs)
 
 
+def in_scope(model, path="property"):
+    """``function(user) -> queryset`` of the records in the hotels of the user."""
+    return lambda user: model.objects.filter(**{f"{path}__in": accessible_properties(user)})
+
+
 class OptionSerializer(serializers.Serializer):
     """A record in a drop-down list."""
 

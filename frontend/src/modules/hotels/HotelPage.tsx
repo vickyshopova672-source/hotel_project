@@ -8,6 +8,7 @@ import { type Hotel, hotels } from "../organizations/api";
 import { OutagesTab } from "../rooms/OutagesTab";
 import { RoomsTab } from "../rooms/RoomsTab";
 import { RoomTypesTab } from "../rooms/RoomTypesTab";
+import { HotelServicesTab } from "../services/HotelServicesTab";
 import { BuildingsTab } from "./BuildingsTab";
 import { OperatorsTab } from "./OperatorsTab";
 import { OutletsTab } from "./OutletsTab";
@@ -15,7 +16,9 @@ import { OutletsTab } from "./OutletsTab";
 export function HotelPage() {
   const { t } = useTranslation();
   const { formatValue } = useLabels();
-  const canSeeRooms = usePermissions()("rooms.view");
+  const can = usePermissions();
+  const canSeeRooms = can("rooms.view");
+  const canSeeServices = can("services.view");
   return (
     <RecordPage
       resource={hotels}
@@ -52,6 +55,15 @@ export function HotelPage() {
                 key: "outages",
                 label: t("rooms.outages"),
                 render: (hotel: Hotel) => <OutagesTab hotelId={hotel.id} />,
+              },
+            ]
+          : []),
+        ...(canSeeServices
+          ? [
+              {
+                key: "services",
+                label: t("services.services"),
+                render: (hotel: Hotel) => <HotelServicesTab hotelId={hotel.id} />,
               },
             ]
           : []),

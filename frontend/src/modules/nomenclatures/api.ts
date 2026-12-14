@@ -39,5 +39,7 @@ export const amenities = makeResource<"Amenity">("/api/v1/amenities/", MODULE);
 
 export const fetchCountries = () => fetchOptions<"Country">("/api/v1/countries/");
 export const fetchCurrencies = () => fetchOptions<"Currency">("/api/v1/currencies/");
+export const fetchVatCategories = () => fetchOptions<"VatCategory">("/api/v1/vat-categories/");
+export const fetchAgeGroups = () => fetchOptions<"AgeGroup">("/api/v1/age-groups/");
 export const fetchAmenities = () => fetchOptions<"Amenity">("/api/v1/amenities/");
 export const fetchAmenityCategories = () => fetchOptions<"AmenityCategory">("/api/v1/amenity-categories/");
