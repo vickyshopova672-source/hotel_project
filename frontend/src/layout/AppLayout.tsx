@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link, Outlet, useLocation } from "react-router";
 
 import { useCurrentUser } from "../auth/hooks";
+import { usePermissions } from "../auth/permissions";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
 import { NAV_ITEMS } from "./navigation";
 import { UserMenu } from "./UserMenu";
@@ -13,6 +14,7 @@ export function AppLayout() {
   const [opened, { toggle, close }] = useDisclosure();
   const location = useLocation();
   const { data: user } = useCurrentUser();
+  const can = usePermissions();
   // While a password change is required, only that page is usable.
   const locked = user?.must_change_password ?? false;
 
@@ -38,7 +40,7 @@ export function AppLayout() {
       </AppShell.Header>
 
       <AppShell.Navbar p="xs">
-        {NAV_ITEMS.map((item) => (
+        {NAV_ITEMS.filter((item) => !item.permission || can(item.permission)).map((item) => (
           <NavLink
             key={item.path}
             component={Link}

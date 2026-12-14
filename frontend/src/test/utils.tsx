@@ -10,6 +10,7 @@ import { routes } from "../app/routes";
 export interface RecordedRequest {
   method: string;
   path: string;
+  query: Record<string, string>;
   headers: Headers;
   body: unknown;
 }
@@ -48,6 +49,7 @@ export function mockApi(handlers: Record<string, Handler>): RecordedRequest[] {
       const recorded: RecordedRequest = {
         method: request.method,
         path: new URL(request.url).pathname,
+        query: Object.fromEntries(new URL(request.url).searchParams),
         headers: request.headers,
         body: text ? JSON.parse(text) : undefined,
       };
@@ -70,6 +72,7 @@ export function makeUser(overrides: Partial<CurrentUser> = {}): CurrentUser {
     language: "bg",
     is_superadmin: false,
     must_change_password: false,
+    permissions: [],
     ...overrides,
   };
 }
@@ -80,7 +83,7 @@ export function renderApp(path = "/") {
   });
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   const utils = render(
-    <Providers queryClient={queryClient}>
+    <Providers queryClient={queryClient} env="test">
       <RouterProvider router={router} />
     </Providers>,
   );

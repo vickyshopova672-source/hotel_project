@@ -42,4 +42,9 @@ export function changeLanguage(language: Language): void {
   void i18n.changeLanguage(language);
 }
 
+/** The language from the user's profile, unless another one was chosen on this device. */
+export function applyProfileLanguage(language: Language): void {
+  if (!globalThis.localStorage?.getItem(STORAGE_KEY)) void i18n.changeLanguage(language);
+}
+
 export default i18n;

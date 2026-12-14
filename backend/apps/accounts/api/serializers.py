@@ -22,6 +22,7 @@ class CurrentUserSerializer(serializers.ModelSerializer):
     id = serializers.UUIDField(source="public_id", read_only=True)
     full_name = serializers.CharField(source="get_full_name", read_only=True)
     is_superadmin = serializers.BooleanField(read_only=True)
+    permissions = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -34,5 +35,9 @@ class CurrentUserSerializer(serializers.ModelSerializer):
             "language",
             "is_superadmin",
             "must_change_password",
+            "permissions",
         ]
         read_only_fields = fields
+
+    def get_permissions(self, user: User) -> list[str]:
+        return sorted(user.permission_codes)

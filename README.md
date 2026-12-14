@@ -33,6 +33,12 @@ Rules:
 * No raw SQL and no engine-specific features in business code: the same code must run on
   MySQL and PostgreSQL (`DB_ENGINE` in `.env`).
 * Money is always `DecimalField`; datetimes are stored in UTC.
+* CRUD endpoints inherit `apps.core.api.viewsets.BaseModelViewSet` (list, search, ordering, soft delete,
+  restore, history) and set `permission_module`.
+* Permissions are defined in code: each app calls `register_permissions("module", "view", "manage")` in
+  `AppConfig.ready()`. Roles are data and are edited in the UI. Nobody can grant rights they do not have.
+* Messages for users go through gettext; Bulgarian texts are in `backend/locale/bg/LC_MESSAGES/django.po`
+  (compile after editing, the command is at the top of the file, and commit the `.mo`).
 * API errors always have the form `{"error": {"code", "message", "details"}}`.
 
 ## Frontend architecture
@@ -43,13 +49,17 @@ Rules:
 | `src/auth/`       | session, login/logout hooks, route guards |
 | `src/i18n/`       | translations (`locales/bg.ts` is the reference, other languages must match it) |
 | `src/layout/`     | application shell and main menu (`navigation.ts`) |
-| `src/pages/`      | screens |
+| `src/crud/`       | generic list screen, form dialog, change history - used by every module |
+| `src/modules/`    | one folder per business module (users, roles, audit, ...) |
+| `src/pages/`      | general screens (login, dashboard, ...) |
 | `src/components/` | shared UI pieces |
 
 Rules:
 
 * Server data goes through TanStack Query hooks; no `fetch` calls in components.
 * Every visible text comes from `t("...")`; backend errors are translated by their `code`.
+* A new nomenclature = a `Resource` (API calls) + columns + a form passed to `ResourcePage`,
+  a route with `RequirePermission`, a menu entry and its texts.
 * After any backend API change run `npm run api:generate` and commit the regenerated files.
 
 ## Local setup (Windows)

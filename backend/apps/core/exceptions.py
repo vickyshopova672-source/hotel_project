@@ -34,5 +34,12 @@ class ProtectedError(DomainError):
     http_status = 409
 
 
+class ForbiddenError(DomainError):
+    """The user has access to the module, but not to do this to this record."""
+
+    code = "forbidden"
+    http_status = 403
+
+
 class HardDeleteForbidden(RuntimeError):
     """Programming error: records are never physically deleted through the ORM."""

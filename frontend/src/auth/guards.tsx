@@ -1,7 +1,9 @@
-import { Center, Loader } from "@mantine/core";
+import { Alert, Center, Loader } from "@mantine/core";
+import { useTranslation } from "react-i18next";
 import { Navigate, Outlet, useLocation } from "react-router";
 
 import { useCurrentUser } from "./hooks";
+import { usePermissions } from "./permissions";
 
 export const CHANGE_PASSWORD_PATH = "/change-password";
 
@@ -22,6 +24,20 @@ export function RequireAuth() {
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   if (user.must_change_password && location.pathname !== CHANGE_PASSWORD_PATH) {
     return <Navigate to={CHANGE_PASSWORD_PATH} replace />;
+  }
+  return <Outlet />;
+}
+
+/** For the pages of a module; used inside RequireAuth. */
+export function RequirePermission({ code }: { code: string }) {
+  const { t } = useTranslation();
+  const can = usePermissions();
+  if (!can(code)) {
+    return (
+      <Alert color="yellow" role="alert">
+        {t("errors.permission_denied")}
+      </Alert>
+    );
   }
   return <Outlet />;
 }

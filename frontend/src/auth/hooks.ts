@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { CurrentUser } from "../api/client";
+import { applyProfileLanguage } from "../i18n";
 import * as authApi from "./api";
 
 export const currentUserKey = ["auth", "me"] as const;
@@ -21,6 +22,7 @@ export function useLogin() {
     onSuccess: (user) => {
       queryClient.clear(); // nothing cached from a previous user may survive
       queryClient.setQueryData<CurrentUser | null>(currentUserKey, user);
+      applyProfileLanguage(user.language);
     },
   });
 }

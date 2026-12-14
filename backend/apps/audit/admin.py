@@ -8,7 +8,7 @@ class AuditEventAdmin(admin.ModelAdmin):
     list_display = ["occurred_at", "event_type", "success", "actor_email", "ip_address", "target_type"]
     list_filter = ["event_type", "success"]
     search_fields = ["actor_email", "ip_address", "target_id"]
-    date_hierarchy = "occurred_at"
+    # No date_hierarchy: it needs time zone tables inside MySQL.
 
     def has_add_permission(self, request) -> bool:
         return False

@@ -80,7 +80,7 @@ def test_bootstrap_if_missing_skips_when_superadmin_exists(superadmin, capsys):
 
 def test_bootstrap_refuses_second_superadmin(superadmin, monkeypatch):
     monkeypatch.setenv("DJANGO_SUPERADMIN_PASSWORD", STRONG_PASSWORD)
-    with pytest.raises(CommandError, match="already exists"):
+    with pytest.raises(CommandError, match="Вече има суперадмин"):
         call_command(
             "bootstrap_superadmin",
             "--email",

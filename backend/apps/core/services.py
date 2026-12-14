@@ -1,5 +1,9 @@
 """Generic soft delete / restore operations used by every module."""
 
+from collections.abc import Iterator
+from contextlib import contextmanager
+
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError, models, transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -7,6 +11,25 @@ from django.utils.translation import gettext as _
 from .context import get_current_user
 from .exceptions import ConflictError, ProtectedError
 from .models import ALIVE, SoftDeleteModel
+
+
+@contextmanager
+def conflict_on_duplicate() -> Iterator[None]:
+    """Last line of defence: two people saved the same unique value at the same moment."""
+    try:
+        with transaction.atomic():
+            yield
+    except IntegrityError as exc:
+        raise ConflictError(_("An active record with the same unique data already exists.")) from exc
+
+
+def ensure_unique(model: type[SoftDeleteModel], field: str, value: str, *, exclude_pk=None) -> None:
+    """Friendly field error for a value already used by an alive record.
+
+    Case-insensitive on every database (MySQL compares that way anyway, PostgreSQL does not).
+    """
+    if model.objects.filter(**{f"{field}__iexact": value}).exclude(pk=exclude_pk).exists():
+        raise ValidationError({field: _("This value is already in use.")})
 
 
 def _active_dependents(instance: SoftDeleteModel) -> list[dict]:
@@ -99,9 +122,6 @@ def restore(instance: SoftDeleteModel) -> None:
         locked.deleted_at = None
         locked.deleted_by = None
         locked.deleted_marker = ALIVE
-        try:
-            with transaction.atomic():
-                locked.save(update_fields=_state_fields(locked))
-        except IntegrityError as exc:
-            raise ConflictError(_("An active record with the same unique data already exists.")) from exc
+        with conflict_on_duplicate():
+            locked.save(update_fields=_state_fields(locked))
     instance.refresh_from_db()

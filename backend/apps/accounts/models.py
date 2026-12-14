@@ -12,6 +12,7 @@ from django.contrib.auth.models import PermissionsMixin
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.functional import cached_property
 from django.utils.translation import gettext_lazy as _
 from simple_history.models import HistoricalRecords
 
@@ -19,12 +20,14 @@ from apps.core.exceptions import ProtectedError
 from apps.core.models import (
     AllObjectsManager,
     AuthoredModel,
+    BaseModel,
     PublicIdModel,
     SoftDeleteModel,
     SoftDeleteQuerySet,
     TimeStampedModel,
     unique_alive,
 )
+from apps.core.permission_registry import all_permissions
 
 
 def normalize_email(email: str) -> str:
@@ -57,6 +60,32 @@ class UserManager(BaseUserManager.from_queryset(SoftDeleteQuerySet)):
         return self.filter(superadmin_flag=True).first()
 
 
+class Role(BaseModel):
+    """A named set of permission codes (see apps.core.permission_registry)."""
+
+    name = models.CharField(_("name"), max_length=100)
+    description = models.CharField(_("description"), max_length=500, blank=True)
+    permissions = models.JSONField(_("permissions"), default=list, blank=True)
+
+    class Meta:
+        verbose_name = _("role")
+        verbose_name_plural = _("roles")
+        ordering = ["name"]
+        constraints = [unique_alive("name", name="accounts_role_name_unique_alive")]
+
+    def __str__(self) -> str:
+        return self.name
+
+    def check_can_soft_delete(self) -> None:
+        count = self.users.count()
+        if count:
+            raise ProtectedError(
+                _("The role is assigned to active users and cannot be deleted."),
+                code="role_in_use",
+                details={"users": count},
+            )
+
+
 class User(
     AbstractBaseUser, PermissionsMixin, PublicIdModel, TimeStampedModel, AuthoredModel, SoftDeleteModel
 ):
@@ -67,6 +96,8 @@ class User(
     language = models.CharField(
         _("language"), max_length=10, choices=settings.LANGUAGES, default=settings.LANGUAGE_CODE
     )
+
+    roles = models.ManyToManyField(Role, verbose_name=_("roles"), related_name="users", blank=True)
 
     is_active = models.BooleanField(_("active"), default=True)
     is_staff = models.BooleanField(
@@ -124,6 +155,19 @@ class User(
     @property
     def is_locked(self) -> bool:
         return self.locked_until is not None and self.locked_until > timezone.now()
+
+    @cached_property
+    def permission_codes(self) -> frozenset[str]:
+        """Effective permissions: everything for the superadmin, else the union of the roles."""
+        if not self.is_active:
+            return frozenset()
+        if self.is_superadmin:
+            return all_permissions()
+        granted = {code for role in self.roles.all() for code in role.permissions}
+        return all_permissions() & granted
+
+    def has_permission(self, code: str) -> bool:
+        return code in self.permission_codes
 
     def set_password(self, raw_password: str | None) -> None:
         super().set_password(raw_password)

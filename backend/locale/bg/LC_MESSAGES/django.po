@@ -1,0 +1,65 @@
+# Bulgarian texts of the messages the API returns to users.
+# After editing compile with:  .venv\Scripts\pybabel compile -D django -d locale -l bg
+msgid ""
+msgstr ""
+"Language: bg\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "This value is already in use."
+msgstr "Тази стойност вече се използва."
+
+msgid "An active record with the same unique data already exists."
+msgstr "Вече има активен запис със същите уникални данни."
+
+msgid "The record is used by other active records and cannot be deleted."
+msgstr "Записът се използва от други активни записи и не може да бъде изтрит."
+
+msgid "The record refers to deleted records. Restore them first."
+msgstr "Записът сочи към изтрити записи. Първо възстановете тях."
+
+msgid "The superadmin cannot be deleted."
+msgstr "Суперадминът не може да бъде изтрит."
+
+msgid "The role is assigned to active users and cannot be deleted."
+msgstr "Ролята е дадена на активни потребители и не може да бъде изтрита."
+
+msgid "You cannot manage permissions that you do not have yourself."
+msgstr "Не можете да управлявате права, които самите вие нямате."
+
+msgid "Only the superadmin can change this account."
+msgstr "Само суперадминът може да променя този акаунт."
+
+msgid "You cannot do this to your own account."
+msgstr "Не можете да направите това със собствения си акаунт."
+
+#, python-format
+msgid "Unknown permissions: %(codes)s"
+msgstr "Непознати права: %(codes)s"
+
+msgid "Invalid e-mail or password, or the account is temporarily locked."
+msgstr "Грешен имейл или парола, или акаунтът е временно заключен."
+
+msgid "The current password is not correct."
+msgstr "Текущата парола не е вярна."
+
+msgid "The new password must differ from the current one."
+msgstr "Новата парола трябва да е различна от текущата."
+
+msgid "A superadmin already exists."
+msgstr "Вече има суперадмин."
+
+msgid "The recovery code is invalid or has expired."
+msgstr "Кодът за възстановяване е невалиден или е изтекъл."
+
+msgid "There is no superadmin. Create one with the bootstrap_superadmin command."
+msgstr "Няма суперадмин. Създайте го с командата bootstrap_superadmin."
+
+msgid "Superadmin password was reset"
+msgstr "Паролата на суперадмина е сменена"
+
+#, python-format
+msgid "The superadmin password of the hotel system was reset with a recovery code from IP address %(ip)s at %(time)s UTC. If this was not you, contact your administrator."
+msgstr "Паролата на суперадмина на хотелската система беше сменена с код за възстановяване от IP адрес %(ip)s в %(time)s UTC. Ако не сте били вие, свържете се с администратора си."

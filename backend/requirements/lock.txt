@@ -2,10 +2,12 @@
 argon2-cffi-bindings==26.2.0
 asgiref==3.13.0
 attrs==26.1.0
+babel==2.19.0
 cffi==2.1.1
 colorama==0.4.6
 Django==5.2.20
 django-environ==0.14.0
+django-filter==26.2
 django-simple-history==3.13.0
 djangorestframework==3.16.1
 drf-spectacular==0.30.0
