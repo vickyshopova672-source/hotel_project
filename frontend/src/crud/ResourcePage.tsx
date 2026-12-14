@@ -27,8 +27,10 @@ export interface RowAction {
 }
 
 interface ResourcePageProps<T extends RecordBase> {
-  resource: Resource<T>;
+  resource: Omit<Resource<T>, "create" | "update">;
   title: string;
+  /** Inside the page of another record: smaller title, only the records matching `filter`. */
+  filter?: Record<string, string>;
   createLabel: string;
   columns: Column<T>[];
   nameOf: (record: T) => string;
@@ -51,8 +53,8 @@ export function ResourcePage<T extends RecordBase>(props: ResourcePageProps<T>) 
   const closeDialog = () => setDialog(null);
 
   const query = useQuery({
-    queryKey: [resource.module, "list", list.params],
-    queryFn: () => resource.list(list.params),
+    queryKey: [resource.key, "list", props.filter, list.params],
+    queryFn: () => resource.list({ ...props.filter, ...list.params }),
     placeholderData: keepPreviousData,
   });
 
@@ -130,7 +132,7 @@ export function ResourcePage<T extends RecordBase>(props: ResourcePageProps<T>) 
   return (
     <Stack>
       <Group justify="space-between">
-        <Title order={2}>{props.title}</Title>
+        <Title order={props.filter ? 3 : 2}>{props.title}</Title>
         {canManage && (
           <Button
             leftSection={<IconPlus size={18} />}
@@ -178,7 +180,7 @@ export function ResourcePage<T extends RecordBase>(props: ResourcePageProps<T>) 
       {dialog?.type === "history" && (
         <HistoryModal
           title={nameOf(dialog.record)}
-          queryKey={[resource.module, "history", dialog.record.id]}
+          queryKey={[resource.key, "history", dialog.record.id]}
           load={() => resource.history(dialog.record.id)}
           onClose={closeDialog}
         />

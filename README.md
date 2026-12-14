@@ -5,7 +5,7 @@ Django + DRF backend (API-first) and a React single-page frontend.
 ```
 backend/    Django project (config/ = settings, apps/ = business modules)
 frontend/   React + TypeScript + Vite + Mantine
-docs/       operating documentation (e.g. docs/recovery/ - superadmin recovery)
+docs/       files.md (what every file is for), technologies.md (what it is built with), testing.md (how to test), recovery/ (superadmin recovery)
 deploy/     Docker Compose, nginx - see deploy/README.md
 scripts/    developer scripts (test-all-dbs.ps1: tests on MySQL and PostgreSQL)
 ```
@@ -37,6 +37,13 @@ Rules:
   restore, history) and set `permission_module`.
 * Permissions are defined in code: each app calls `register_permissions("module", "view", "manage")` in
   `AppConfig.ready()`. Roles are data and are edited in the UI. Nobody can grant rights they do not have.
+* Roles say *what* a user may do, `apps.organizations.access` says *for which* companies and hotels.
+  Views of data that belongs to a company or hotel must limit it in `scope_queryset()`
+  (`accessible_companies` / `accessible_properties`). A new user has access to none.
+* Rules that compare several rows (overlaps, "only one default") lock the parent row first.
+* `apps.nomenclatures` holds the shared lists. `name` is Bulgarian, other languages are in the JSON field
+  `translations`; `name_in(language)` gives the right one. Services refer to a `VatCategory`, never to a percentage.
+* Countries and currencies are stored by their ISO code and checked with `require_listed()`.
 * Messages for users go through gettext; Bulgarian texts are in `backend/locale/bg/LC_MESSAGES/django.po`
   (compile after editing, the command is at the top of the file, and commit the `.mo`).
 * API errors always have the form `{"error": {"code", "message", "details"}}`.
@@ -58,7 +65,7 @@ Rules:
 
 * Server data goes through TanStack Query hooks; no `fetch` calls in components.
 * Every visible text comes from `t("...")`; backend errors are translated by their `code`.
-* A new nomenclature = a `Resource` (API calls) + columns + a form passed to `ResourcePage`,
+* A new nomenclature = `makeResource<"SchemaName">(url, module)` + columns + a form passed to `ResourcePage`,
   a route with `RequirePermission`, a menu entry and its texts.
 * After any backend API change run `npm run api:generate` and commit the regenerated files.
 

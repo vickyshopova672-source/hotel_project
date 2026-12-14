@@ -6,7 +6,7 @@ import type { Column } from "../../crud/DataTable";
 import { FormModal } from "../../crud/FormModal";
 import { ResourcePage } from "../../crud/ResourcePage";
 import { useLabels } from "../../i18n/useLabels";
-import { createRole, type Role, rolesResource, updateRole } from "./api";
+import { type Role, rolesResource } from "./api";
 import { PermissionPicker } from "./PermissionPicker";
 
 export function RolesPage() {
@@ -49,7 +49,7 @@ function RoleForm({ role, onClose }: { role: Role | null; onClose: () => void })
       title={role ? t("roles.editTitle", { name: role.name }) : t("roles.create")}
       form={form}
       onClose={onClose}
-      onSubmit={(values) => (role ? updateRole(role.id, values) : createRole(values))}
+      onSubmit={(values) => (role ? rolesResource.update(role.id, values) : rolesResource.create(values))}
     >
       <TextInput label={t("fields.name")} required data-autofocus {...form.getInputProps("name")} />
       <Textarea label={t("fields.description")} autosize minRows={2} {...form.getInputProps("description")} />

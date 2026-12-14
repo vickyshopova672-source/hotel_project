@@ -11,6 +11,8 @@ import bg from "./locales/bg";
 import en from "./locales/en";
 
 export const LANGUAGES = ["bg", "en"] as const;
+/** The language of the main names in the nomenclatures. */
+export const MAIN_LANGUAGE = "bg";
 export type Language = (typeof LANGUAGES)[number];
 
 const STORAGE_KEY = "language";

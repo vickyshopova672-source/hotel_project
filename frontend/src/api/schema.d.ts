@@ -4,6 +4,270 @@
  */
 
 export interface paths {
+    "/api/v1/age-groups/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        get: operations["age_groups_list"];
+        put?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        post: operations["age_groups_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/age-groups/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        get: operations["age_groups_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        delete: operations["age_groups_destroy"];
+        options?: never;
+        head?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        patch: operations["age_groups_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/age-groups/{public_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        get: operations["age_groups_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/age-groups/{public_id}/restore/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        post: operations["age_groups_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/age-groups/options/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Handler method for HTTP 'OPTIONS' request. */
+        get: operations["age_groups_options_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/amenities/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        get: operations["amenities_list"];
+        put?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        post: operations["amenities_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/amenities/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        get: operations["amenities_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        delete: operations["amenities_destroy"];
+        options?: never;
+        head?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        patch: operations["amenities_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/amenities/{public_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        get: operations["amenities_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/amenities/{public_id}/restore/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        post: operations["amenities_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/amenities/options/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Handler method for HTTP 'OPTIONS' request. */
+        get: operations["amenities_options_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/amenity-categories/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        get: operations["amenity_categories_list"];
+        put?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        post: operations["amenity_categories_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/amenity-categories/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        get: operations["amenity_categories_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        delete: operations["amenity_categories_destroy"];
+        options?: never;
+        head?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        patch: operations["amenity_categories_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/amenity-categories/{public_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        get: operations["amenity_categories_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/amenity-categories/{public_id}/restore/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        post: operations["amenity_categories_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/amenity-categories/options/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Handler method for HTTP 'OPTIONS' request. */
+        get: operations["amenity_categories_options_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/audit-events/": {
         parameters: {
             query?: never;
@@ -133,6 +397,552 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bank-accounts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["bank_accounts_list"];
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["bank_accounts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bank-accounts/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["bank_accounts_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        delete: operations["bank_accounts_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        patch: operations["bank_accounts_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/bank-accounts/{public_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["bank_accounts_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bank-accounts/{public_id}/restore/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["bank_accounts_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/buildings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["buildings_list"];
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["buildings_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/buildings/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["buildings_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        delete: operations["buildings_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        patch: operations["buildings_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/buildings/{public_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["buildings_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/buildings/{public_id}/restore/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["buildings_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companies/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description ``options/``: names for drop-down lists, for every user, within their scope. */
+        get: operations["companies_list"];
+        put?: never;
+        /** @description ``options/``: names for drop-down lists, for every user, within their scope. */
+        post: operations["companies_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companies/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description ``options/``: names for drop-down lists, for every user, within their scope. */
+        get: operations["companies_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description ``options/``: names for drop-down lists, for every user, within their scope. */
+        delete: operations["companies_destroy"];
+        options?: never;
+        head?: never;
+        /** @description ``options/``: names for drop-down lists, for every user, within their scope. */
+        patch: operations["companies_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/companies/{public_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description ``options/``: names for drop-down lists, for every user, within their scope. */
+        get: operations["companies_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companies/{public_id}/restore/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description ``options/``: names for drop-down lists, for every user, within their scope. */
+        post: operations["companies_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companies/options/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Handler method for HTTP 'OPTIONS' request. */
+        get: operations["companies_options_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/countries/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        get: operations["countries_list"];
+        put?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        post: operations["countries_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/countries/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        get: operations["countries_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        delete: operations["countries_destroy"];
+        options?: never;
+        head?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        patch: operations["countries_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/countries/{public_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        get: operations["countries_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/countries/{public_id}/restore/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        post: operations["countries_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/countries/options/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Handler method for HTTP 'OPTIONS' request. */
+        get: operations["countries_options_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/currencies/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        get: operations["currencies_list"];
+        put?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        post: operations["currencies_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/currencies/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        get: operations["currencies_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        delete: operations["currencies_destroy"];
+        options?: never;
+        head?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        patch: operations["currencies_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/currencies/{public_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        get: operations["currencies_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/currencies/{public_id}/restore/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        post: operations["currencies_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/currencies/options/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Handler method for HTTP 'OPTIONS' request. */
+        get: operations["currencies_options_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/": {
         parameters: {
             query?: never;
@@ -154,6 +964,781 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/identity-document-types/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        get: operations["identity_document_types_list"];
+        put?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        post: operations["identity_document_types_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/identity-document-types/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        get: operations["identity_document_types_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        delete: operations["identity_document_types_destroy"];
+        options?: never;
+        head?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        patch: operations["identity_document_types_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/identity-document-types/{public_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        get: operations["identity_document_types_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/identity-document-types/{public_id}/restore/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        post: operations["identity_document_types_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/identity-document-types/options/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Handler method for HTTP 'OPTIONS' request. */
+        get: operations["identity_document_types_options_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoice-books/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["invoice_books_list"];
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["invoice_books_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoice-books/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["invoice_books_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        delete: operations["invoice_books_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        patch: operations["invoice_books_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/invoice-books/{public_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["invoice_books_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoice-books/{public_id}/restore/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["invoice_books_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/meal-plans/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        get: operations["meal_plans_list"];
+        put?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        post: operations["meal_plans_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/meal-plans/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        get: operations["meal_plans_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        delete: operations["meal_plans_destroy"];
+        options?: never;
+        head?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        patch: operations["meal_plans_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/meal-plans/{public_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        get: operations["meal_plans_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/meal-plans/{public_id}/restore/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        post: operations["meal_plans_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/meal-plans/options/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Handler method for HTTP 'OPTIONS' request. */
+        get: operations["meal_plans_options_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/outlets/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["outlets_list"];
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["outlets_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/outlets/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["outlets_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        delete: operations["outlets_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        patch: operations["outlets_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/outlets/{public_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["outlets_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/outlets/{public_id}/restore/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["outlets_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payment-methods/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        get: operations["payment_methods_list"];
+        put?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        post: operations["payment_methods_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payment-methods/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        get: operations["payment_methods_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        delete: operations["payment_methods_destroy"];
+        options?: never;
+        head?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        patch: operations["payment_methods_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/payment-methods/{public_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        get: operations["payment_methods_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payment-methods/{public_id}/restore/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        post: operations["payment_methods_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payment-methods/options/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Handler method for HTTP 'OPTIONS' request. */
+        get: operations["payment_methods_options_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description ``options/``: names for drop-down lists, for every user, within their scope. */
+        get: operations["properties_list"];
+        put?: never;
+        /** @description ``options/``: names for drop-down lists, for every user, within their scope. */
+        post: operations["properties_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description ``options/``: names for drop-down lists, for every user, within their scope. */
+        get: operations["properties_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description ``options/``: names for drop-down lists, for every user, within their scope. */
+        delete: operations["properties_destroy"];
+        options?: never;
+        head?: never;
+        /** @description ``options/``: names for drop-down lists, for every user, within their scope. */
+        patch: operations["properties_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/properties/{public_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description ``options/``: names for drop-down lists, for every user, within their scope. */
+        get: operations["properties_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{public_id}/restore/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description ``options/``: names for drop-down lists, for every user, within their scope. */
+        post: operations["properties_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/options/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Handler method for HTTP 'OPTIONS' request. */
+        get: operations["properties_options_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/property-operators/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["property_operators_list"];
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["property_operators_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/property-operators/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["property_operators_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        delete: operations["property_operators_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        patch: operations["property_operators_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/property-operators/{public_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["property_operators_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/property-operators/{public_id}/restore/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["property_operators_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/roles/": {
         parameters: {
             query?: never;
@@ -165,8 +1750,9 @@ export interface paths {
          * @description List / create / read / update / soft delete / restore / history.
          *
          *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
-         *     ``permission_module`` and ``search_fields``; business rules go in services,
-         *     called from the ``perform_*`` methods.
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
          *
          *     Deleted records are visible only to users with ``<module>.manage``;
          *     ``?deleted=true`` lists only them.
@@ -177,8 +1763,9 @@ export interface paths {
          * @description List / create / read / update / soft delete / restore / history.
          *
          *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
-         *     ``permission_module`` and ``search_fields``; business rules go in services,
-         *     called from the ``perform_*`` methods.
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
          *
          *     Deleted records are visible only to users with ``<module>.manage``;
          *     ``?deleted=true`` lists only them.
@@ -201,8 +1788,9 @@ export interface paths {
          * @description List / create / read / update / soft delete / restore / history.
          *
          *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
-         *     ``permission_module`` and ``search_fields``; business rules go in services,
-         *     called from the ``perform_*`` methods.
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
          *
          *     Deleted records are visible only to users with ``<module>.manage``;
          *     ``?deleted=true`` lists only them.
@@ -214,8 +1802,9 @@ export interface paths {
          * @description List / create / read / update / soft delete / restore / history.
          *
          *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
-         *     ``permission_module`` and ``search_fields``; business rules go in services,
-         *     called from the ``perform_*`` methods.
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
          *
          *     Deleted records are visible only to users with ``<module>.manage``;
          *     ``?deleted=true`` lists only them.
@@ -227,8 +1816,9 @@ export interface paths {
          * @description List / create / read / update / soft delete / restore / history.
          *
          *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
-         *     ``permission_module`` and ``search_fields``; business rules go in services,
-         *     called from the ``perform_*`` methods.
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
          *
          *     Deleted records are visible only to users with ``<module>.manage``;
          *     ``?deleted=true`` lists only them.
@@ -247,8 +1837,9 @@ export interface paths {
          * @description List / create / read / update / soft delete / restore / history.
          *
          *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
-         *     ``permission_module`` and ``search_fields``; business rules go in services,
-         *     called from the ``perform_*`` methods.
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
          *
          *     Deleted records are visible only to users with ``<module>.manage``;
          *     ``?deleted=true`` lists only them.
@@ -275,8 +1866,9 @@ export interface paths {
          * @description List / create / read / update / soft delete / restore / history.
          *
          *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
-         *     ``permission_module`` and ``search_fields``; business rules go in services,
-         *     called from the ``perform_*`` methods.
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
          *
          *     Deleted records are visible only to users with ``<module>.manage``;
          *     ``?deleted=true`` lists only them.
@@ -305,6 +1897,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/user-access/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["user_access_retrieve"];
+        put: operations["user_access_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/": {
         parameters: {
             query?: never;
@@ -316,8 +1924,9 @@ export interface paths {
          * @description List / create / read / update / soft delete / restore / history.
          *
          *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
-         *     ``permission_module`` and ``search_fields``; business rules go in services,
-         *     called from the ``perform_*`` methods.
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
          *
          *     Deleted records are visible only to users with ``<module>.manage``;
          *     ``?deleted=true`` lists only them.
@@ -328,8 +1937,9 @@ export interface paths {
          * @description List / create / read / update / soft delete / restore / history.
          *
          *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
-         *     ``permission_module`` and ``search_fields``; business rules go in services,
-         *     called from the ``perform_*`` methods.
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
          *
          *     Deleted records are visible only to users with ``<module>.manage``;
          *     ``?deleted=true`` lists only them.
@@ -352,8 +1962,9 @@ export interface paths {
          * @description List / create / read / update / soft delete / restore / history.
          *
          *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
-         *     ``permission_module`` and ``search_fields``; business rules go in services,
-         *     called from the ``perform_*`` methods.
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
          *
          *     Deleted records are visible only to users with ``<module>.manage``;
          *     ``?deleted=true`` lists only them.
@@ -365,8 +1976,9 @@ export interface paths {
          * @description List / create / read / update / soft delete / restore / history.
          *
          *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
-         *     ``permission_module`` and ``search_fields``; business rules go in services,
-         *     called from the ``perform_*`` methods.
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
          *
          *     Deleted records are visible only to users with ``<module>.manage``;
          *     ``?deleted=true`` lists only them.
@@ -378,8 +1990,9 @@ export interface paths {
          * @description List / create / read / update / soft delete / restore / history.
          *
          *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
-         *     ``permission_module`` and ``search_fields``; business rules go in services,
-         *     called from the ``perform_*`` methods.
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
          *
          *     Deleted records are visible only to users with ``<module>.manage``;
          *     ``?deleted=true`` lists only them.
@@ -398,8 +2011,9 @@ export interface paths {
          * @description List / create / read / update / soft delete / restore / history.
          *
          *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
-         *     ``permission_module`` and ``search_fields``; business rules go in services,
-         *     called from the ``perform_*`` methods.
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
          *
          *     Deleted records are visible only to users with ``<module>.manage``;
          *     ``?deleted=true`` lists only them.
@@ -426,8 +2040,9 @@ export interface paths {
          * @description List / create / read / update / soft delete / restore / history.
          *
          *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
-         *     ``permission_module`` and ``search_fields``; business rules go in services,
-         *     called from the ``perform_*`` methods.
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
          *
          *     Deleted records are visible only to users with ``<module>.manage``;
          *     ``?deleted=true`` lists only them.
@@ -452,8 +2067,9 @@ export interface paths {
          * @description List / create / read / update / soft delete / restore / history.
          *
          *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
-         *     ``permission_module`` and ``search_fields``; business rules go in services,
-         *     called from the ``perform_*`` methods.
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
          *
          *     Deleted records are visible only to users with ``<module>.manage``;
          *     ``?deleted=true`` lists only them.
@@ -478,8 +2094,9 @@ export interface paths {
          * @description List / create / read / update / soft delete / restore / history.
          *
          *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
-         *     ``permission_module`` and ``search_fields``; business rules go in services,
-         *     called from the ``perform_*`` methods.
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
          *
          *     Deleted records are visible only to users with ``<module>.manage``;
          *     ``?deleted=true`` lists only them.
@@ -508,10 +2125,325 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/vat-categories/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        get: operations["vat_categories_list"];
+        put?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        post: operations["vat_categories_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vat-categories/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        get: operations["vat_categories_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        delete: operations["vat_categories_destroy"];
+        options?: never;
+        head?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        patch: operations["vat_categories_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/vat-categories/{public_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        get: operations["vat_categories_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vat-categories/{public_id}/restore/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description CRUD + ``options/``: all records at once for drop-down lists, readable by every user. */
+        post: operations["vat_categories_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vat-categories/options/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Handler method for HTTP 'OPTIONS' request. */
+        get: operations["vat_categories_options_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vat-rates/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["vat_rates_list"];
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["vat_rates_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vat-rates/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["vat_rates_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        delete: operations["vat_rates_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        patch: operations["vat_rates_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/vat-rates/{public_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["vat_rates_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vat-rates/{public_id}/restore/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["vat_rates_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * @description * `accommodation` - Accommodation
+         *     * `food` - Food and beverage
+         *     * `spa` - Spa and wellness
+         *     * `events` - Events and conferences
+         *     * `other` - Other
+         * @enum {string}
+         */
+        ActivityEnum: "accommodation" | "food" | "spa" | "events" | "other";
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        AgeGroup: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Име */
+            name: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+            readonly is_deleted: boolean;
+            from_age: number;
+            to_age?: number | null;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        AgeGroupRequest: {
+            /** Име */
+            name: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+            from_age: number;
+            to_age?: number | null;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        Amenity: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Име */
+            name: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+            readonly is_deleted: boolean;
+            /** Format: uuid */
+            category: string;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        AmenityCategory: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Име */
+            name: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+            readonly is_deleted: boolean;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        AmenityCategoryRequest: {
+            /** Име */
+            name: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        AmenityRequest: {
+            /** Име */
+            name: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+            /** Format: uuid */
+            category: string;
+        };
         AuditEvent: {
             readonly id: number;
             /** Format: date-time */
@@ -528,9 +2460,156 @@ export interface components {
             readonly user_agent: string;
             readonly data: unknown;
         };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        BankAccount: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            company: string;
+            /** Bank */
+            bank_name: string;
+            iban: string;
+            bic?: string;
+            currency?: string;
+            /** Default */
+            is_default?: boolean;
+            readonly is_deleted: boolean;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        BankAccountRequest: {
+            /** Format: uuid */
+            company: string;
+            /** Bank */
+            bank_name: string;
+            iban: string;
+            bic?: string;
+            currency?: string;
+            /** Default */
+            is_default?: boolean;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        Building: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            property: string;
+            /** Име */
+            name: string;
+            description?: string;
+            readonly is_deleted: boolean;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        BuildingRequest: {
+            /** Format: uuid */
+            property: string;
+            /** Име */
+            name: string;
+            description?: string;
+        };
         ChangePasswordRequest: {
             current_password: string;
             new_password: string;
+        };
+        Company: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Име */
+            name: string;
+            /** Name in Latin letters */
+            name_latin?: string;
+            /** Company number */
+            eik: string;
+            vat_number?: string;
+            /** Manager */
+            manager_name?: string;
+            country?: string;
+            city?: string;
+            postal_code?: string;
+            address?: string;
+            phone?: string;
+            email?: string;
+            website?: string;
+            /** Активен */
+            is_active?: boolean;
+            notes?: string;
+            readonly is_deleted: boolean;
+        };
+        CompanyRequest: {
+            /** Име */
+            name: string;
+            /** Name in Latin letters */
+            name_latin?: string;
+            /** Company number */
+            eik: string;
+            vat_number?: string;
+            /** Manager */
+            manager_name?: string;
+            country?: string;
+            city?: string;
+            postal_code?: string;
+            address?: string;
+            phone?: string;
+            email?: string;
+            website?: string;
+            /** Активен */
+            is_active?: boolean;
+            notes?: string;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        Country: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Име */
+            name: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+            readonly is_deleted: boolean;
+            code: string;
+            /** Three-letter code */
+            alpha3: string;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        CountryRequest: {
+            /** Име */
+            name: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+            code: string;
+            /** Three-letter code */
+            alpha3: string;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        Currency: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Име */
+            name: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+            readonly is_deleted: boolean;
+            code: string;
+            symbol?: string;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        CurrencyRequest: {
+            /** Име */
+            name: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+            code: string;
+            symbol?: string;
         };
         CurrentUser: {
             /** Format: uuid */
@@ -556,13 +2635,14 @@ export interface components {
          *     * `users.password_reset` - Password reset by an administrator
          *     * `users.unlocked` - User unlocked
          *     * `users.roles_changed` - User roles changed
+         *     * `users.access_changed` - User companies and hotels changed
          *     * `roles.permissions_changed` - Role permissions changed
          *     * `superadmin.created` - Superadmin created
          *     * `superadmin.recovered` - Superadmin recovered
          *     * `superadmin.recovery_failed` - Superadmin recovery failed
          * @enum {string}
          */
-        EventTypeEnum: "auth.login_succeeded" | "auth.login_failed" | "auth.logout" | "auth.account_locked" | "auth.password_changed" | "users.password_reset" | "users.unlocked" | "users.roles_changed" | "roles.permissions_changed" | "superadmin.created" | "superadmin.recovered" | "superadmin.recovery_failed";
+        EventTypeEnum: "auth.login_succeeded" | "auth.login_failed" | "auth.logout" | "auth.account_locked" | "auth.password_changed" | "users.password_reset" | "users.unlocked" | "users.roles_changed" | "users.access_changed" | "roles.permissions_changed" | "superadmin.created" | "superadmin.recovered" | "superadmin.recovery_failed";
         Health: {
             status: string;
         };
@@ -579,6 +2659,87 @@ export interface components {
             user: string | null;
             changes: components["schemas"]["HistoryChange"][];
         };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        IdentityDocumentType: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Име */
+            name: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+            readonly is_deleted: boolean;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        IdentityDocumentTypeRequest: {
+            /** Име */
+            name: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        InvoiceBook: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            company: string;
+            /** Format: uuid */
+            property?: string | null;
+            readonly property_name: string | null;
+            /** Име */
+            name: string;
+            /**
+             * First number
+             * Format: int64
+             */
+            start_number: number;
+            /**
+             * Last number
+             * Format: int64
+             */
+            end_number: number;
+            next_number?: number;
+            /** Активен */
+            is_active?: boolean;
+            readonly is_deleted: boolean;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        InvoiceBookRequest: {
+            /** Format: uuid */
+            company: string;
+            /** Format: uuid */
+            property?: string | null;
+            /** Име */
+            name: string;
+            /**
+             * First number
+             * Format: int64
+             */
+            start_number: number;
+            /**
+             * Last number
+             * Format: int64
+             */
+            end_number: number;
+            next_number?: number;
+            /** Активен */
+            is_active?: boolean;
+        };
+        /**
+         * @description * `cash` - Cash
+         *     * `card` - Card
+         *     * `bank_transfer` - Bank transfer
+         *     * `online` - Online
+         *     * `voucher` - Voucher
+         *     * `other` - Other
+         * @enum {string}
+         */
+        KindEnum: "cash" | "card" | "bank_transfer" | "online" | "voucher" | "other";
         /**
          * @description * `bg` - български език
          *     * `en` - английски
@@ -589,6 +2750,129 @@ export interface components {
             /** Format: email */
             email: string;
             password: string;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        MealPlan: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Име */
+            name: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+            readonly is_deleted: boolean;
+            code: string;
+            breakfast?: boolean;
+            lunch?: boolean;
+            dinner?: boolean;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        MealPlanRequest: {
+            /** Име */
+            name: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+            code: string;
+            breakfast?: boolean;
+            lunch?: boolean;
+            dinner?: boolean;
+        };
+        /** @description A record in a drop-down list. */
+        Option: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            is_active: boolean;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        Outlet: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            property: string;
+            /** Format: uuid */
+            company: string;
+            readonly company_name: string;
+            /** Име */
+            name: string;
+            /** Type */
+            outlet_type: components["schemas"]["OutletTypeEnum"];
+            /** Активен */
+            is_active?: boolean;
+            readonly is_deleted: boolean;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        OutletRequest: {
+            /** Format: uuid */
+            property: string;
+            /** Format: uuid */
+            company: string;
+            /** Име */
+            name: string;
+            /** Type */
+            outlet_type: components["schemas"]["OutletTypeEnum"];
+            /** Активен */
+            is_active?: boolean;
+        };
+        /**
+         * @description * `reception` - Reception
+         *     * `spa` - Spa centre
+         *     * `restaurant` - Restaurant
+         *     * `bar` - Bar
+         *     * `shop` - Shop
+         *     * `other` - Other
+         * @enum {string}
+         */
+        OutletTypeEnum: "reception" | "spa" | "restaurant" | "bar" | "shop" | "other";
+        PaginatedAgeGroupList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["AgeGroup"][];
+        };
+        PaginatedAmenityCategoryList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["AmenityCategory"][];
+        };
+        PaginatedAmenityList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Amenity"][];
         };
         PaginatedAuditEventList: {
             /** @example 123 */
@@ -604,6 +2888,186 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["AuditEvent"][];
+        };
+        PaginatedBankAccountList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["BankAccount"][];
+        };
+        PaginatedBuildingList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Building"][];
+        };
+        PaginatedCompanyList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Company"][];
+        };
+        PaginatedCountryList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Country"][];
+        };
+        PaginatedCurrencyList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Currency"][];
+        };
+        PaginatedIdentityDocumentTypeList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["IdentityDocumentType"][];
+        };
+        PaginatedInvoiceBookList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["InvoiceBook"][];
+        };
+        PaginatedMealPlanList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["MealPlan"][];
+        };
+        PaginatedOutletList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Outlet"][];
+        };
+        PaginatedPaymentMethodList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["PaymentMethod"][];
+        };
+        PaginatedPropertyList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Property"][];
+        };
+        PaginatedPropertyOperatorList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["PropertyOperator"][];
         };
         PaginatedRoleList: {
             /** @example 123 */
@@ -635,6 +3099,254 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["User"][];
         };
+        PaginatedVatCategoryList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["VatCategory"][];
+        };
+        PaginatedVatRateList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["VatRate"][];
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PatchedAgeGroupRequest: {
+            /** Име */
+            name?: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+            from_age?: number;
+            to_age?: number | null;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PatchedAmenityCategoryRequest: {
+            /** Име */
+            name?: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PatchedAmenityRequest: {
+            /** Име */
+            name?: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+            /** Format: uuid */
+            category?: string;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PatchedBankAccountRequest: {
+            /** Format: uuid */
+            company?: string;
+            /** Bank */
+            bank_name?: string;
+            iban?: string;
+            bic?: string;
+            currency?: string;
+            /** Default */
+            is_default?: boolean;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PatchedBuildingRequest: {
+            /** Format: uuid */
+            property?: string;
+            /** Име */
+            name?: string;
+            description?: string;
+        };
+        PatchedCompanyRequest: {
+            /** Име */
+            name?: string;
+            /** Name in Latin letters */
+            name_latin?: string;
+            /** Company number */
+            eik?: string;
+            vat_number?: string;
+            /** Manager */
+            manager_name?: string;
+            country?: string;
+            city?: string;
+            postal_code?: string;
+            address?: string;
+            phone?: string;
+            email?: string;
+            website?: string;
+            /** Активен */
+            is_active?: boolean;
+            notes?: string;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PatchedCountryRequest: {
+            /** Име */
+            name?: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+            code?: string;
+            /** Three-letter code */
+            alpha3?: string;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PatchedCurrencyRequest: {
+            /** Име */
+            name?: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+            code?: string;
+            symbol?: string;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PatchedIdentityDocumentTypeRequest: {
+            /** Име */
+            name?: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PatchedInvoiceBookRequest: {
+            /** Format: uuid */
+            company?: string;
+            /** Format: uuid */
+            property?: string | null;
+            /** Име */
+            name?: string;
+            /**
+             * First number
+             * Format: int64
+             */
+            start_number?: number;
+            /**
+             * Last number
+             * Format: int64
+             */
+            end_number?: number;
+            next_number?: number;
+            /** Активен */
+            is_active?: boolean;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PatchedMealPlanRequest: {
+            /** Име */
+            name?: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+            code?: string;
+            breakfast?: boolean;
+            lunch?: boolean;
+            dinner?: boolean;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PatchedOutletRequest: {
+            /** Format: uuid */
+            property?: string;
+            /** Format: uuid */
+            company?: string;
+            /** Име */
+            name?: string;
+            /** Type */
+            outlet_type?: components["schemas"]["OutletTypeEnum"];
+            /** Активен */
+            is_active?: boolean;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PatchedPaymentMethodRequest: {
+            /** Име */
+            name?: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+            kind?: components["schemas"]["KindEnum"];
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PatchedPropertyOperatorRequest: {
+            /** Format: uuid */
+            property?: string;
+            /** Format: uuid */
+            company?: string;
+            activity?: components["schemas"]["ActivityEnum"];
+            /**
+             * From
+             * Format: date
+             */
+            valid_from?: string;
+            /**
+             * Until
+             * Format: date
+             */
+            valid_to?: string | null;
+        };
+        PatchedPropertyRequest: {
+            /** Име */
+            name?: string;
+            /** Name in Latin letters */
+            name_latin?: string;
+            /** Type */
+            property_type?: components["schemas"]["PropertyTypeEnum"];
+            stars?: number | null;
+            registration_number?: string;
+            /**
+             * Check-in from
+             * Format: time
+             */
+            check_in_time?: string;
+            /**
+             * Check-out until
+             * Format: time
+             */
+            check_out_time?: string;
+            country?: string;
+            city?: string;
+            postal_code?: string;
+            address?: string;
+            phone?: string;
+            email?: string;
+            website?: string;
+            /** Активен */
+            is_active?: boolean;
+            notes?: string;
+        };
         PatchedRoleRequest: {
             /** Име */
             name?: string;
@@ -654,10 +3366,176 @@ export interface components {
             is_active?: boolean;
             role_ids?: string[];
         };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PatchedVatCategoryRequest: {
+            /** Име */
+            name?: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+            /** Legal ground for no VAT */
+            legal_ground?: string;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PatchedVatRateRequest: {
+            /** Format: uuid */
+            category?: string;
+            /**
+             * Rate, %
+             * Format: decimal
+             */
+            rate?: string;
+            /**
+             * From
+             * Format: date
+             */
+            valid_from?: string;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PaymentMethod: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Име */
+            name: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+            readonly is_deleted: boolean;
+            kind: components["schemas"]["KindEnum"];
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PaymentMethodRequest: {
+            /** Име */
+            name: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+            kind: components["schemas"]["KindEnum"];
+        };
         PermissionModule: {
             module: string;
             permissions: string[];
         };
+        Property: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Име */
+            name: string;
+            /** Name in Latin letters */
+            name_latin?: string;
+            /** Type */
+            property_type?: components["schemas"]["PropertyTypeEnum"];
+            stars?: number | null;
+            registration_number?: string;
+            /**
+             * Check-in from
+             * Format: time
+             */
+            check_in_time?: string;
+            /**
+             * Check-out until
+             * Format: time
+             */
+            check_out_time?: string;
+            country?: string;
+            city?: string;
+            postal_code?: string;
+            address?: string;
+            phone?: string;
+            email?: string;
+            website?: string;
+            /** Активен */
+            is_active?: boolean;
+            notes?: string;
+            readonly is_deleted: boolean;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PropertyOperator: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            property: string;
+            /** Format: uuid */
+            company: string;
+            readonly company_name: string;
+            activity: components["schemas"]["ActivityEnum"];
+            /**
+             * From
+             * Format: date
+             */
+            valid_from: string;
+            /**
+             * Until
+             * Format: date
+             */
+            valid_to?: string | null;
+            readonly is_deleted: boolean;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PropertyOperatorRequest: {
+            /** Format: uuid */
+            property: string;
+            /** Format: uuid */
+            company: string;
+            activity: components["schemas"]["ActivityEnum"];
+            /**
+             * From
+             * Format: date
+             */
+            valid_from: string;
+            /**
+             * Until
+             * Format: date
+             */
+            valid_to?: string | null;
+        };
+        PropertyRequest: {
+            /** Име */
+            name: string;
+            /** Name in Latin letters */
+            name_latin?: string;
+            /** Type */
+            property_type?: components["schemas"]["PropertyTypeEnum"];
+            stars?: number | null;
+            registration_number?: string;
+            /**
+             * Check-in from
+             * Format: time
+             */
+            check_in_time?: string;
+            /**
+             * Check-out until
+             * Format: time
+             */
+            check_out_time?: string;
+            country?: string;
+            city?: string;
+            postal_code?: string;
+            address?: string;
+            phone?: string;
+            email?: string;
+            website?: string;
+            /** Активен */
+            is_active?: boolean;
+            notes?: string;
+        };
+        /**
+         * @description * `hotel` - Hotel
+         *     * `apart_hotel` - Apart-hotel
+         *     * `guest_house` - Guest house
+         *     * `hostel` - Hostel
+         *     * `apartments` - Apartments
+         *     * `villa` - Villa
+         *     * `other` - Other
+         * @enum {string}
+         */
+        PropertyTypeEnum: "hotel" | "apart_hotel" | "guest_house" | "hostel" | "apartments" | "villa" | "other";
         ResetPasswordRequest: {
             password: string;
         };
@@ -723,6 +3601,20 @@ export interface components {
             readonly created_at: string;
             readonly is_deleted: boolean;
         };
+        UserAccess: {
+            full_access: boolean;
+            /** Format: uuid */
+            employer: string | null;
+            companies: string[];
+            properties: string[];
+        };
+        UserAccessRequest: {
+            full_access: boolean;
+            /** Format: uuid */
+            employer: string | null;
+            companies: string[];
+            properties: string[];
+        };
         UserCreate: {
             /** Format: uuid */
             readonly id: string;
@@ -764,6 +3656,68 @@ export interface components {
             role_ids?: string[];
             password: string;
         };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        VatCategory: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Име */
+            name: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+            readonly is_deleted: boolean;
+            /** Legal ground for no VAT */
+            legal_ground?: string;
+            /** Format: decimal */
+            readonly current_rate: string | null;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        VatCategoryRequest: {
+            /** Име */
+            name: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+            /** Legal ground for no VAT */
+            legal_ground?: string;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        VatRate: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            category: string;
+            /**
+             * Rate, %
+             * Format: decimal
+             */
+            rate: string;
+            /**
+             * From
+             * Format: date
+             */
+            valid_from: string;
+            readonly is_deleted: boolean;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        VatRateRequest: {
+            /** Format: uuid */
+            category: string;
+            /**
+             * Rate, %
+             * Format: decimal
+             */
+            rate: string;
+            /**
+             * From
+             * Format: date
+             */
+            valid_from: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -773,6 +3727,561 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    age_groups_list: {
+        parameters: {
+            query?: {
+                /** @description List only deleted records. */
+                deleted?: boolean;
+                is_active?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAgeGroupList"];
+                };
+            };
+        };
+    };
+    age_groups_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgeGroupRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AgeGroupRequest"];
+                "multipart/form-data": components["schemas"]["AgeGroupRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgeGroup"];
+                };
+            };
+        };
+    };
+    age_groups_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgeGroup"];
+                };
+            };
+        };
+    };
+    age_groups_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    age_groups_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAgeGroupRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAgeGroupRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAgeGroupRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgeGroup"];
+                };
+            };
+        };
+    };
+    age_groups_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    age_groups_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgeGroup"];
+                };
+            };
+        };
+    };
+    age_groups_options_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgeGroup"][];
+                };
+            };
+        };
+    };
+    amenities_list: {
+        parameters: {
+            query?: {
+                /** @description List only deleted records. */
+                deleted?: boolean;
+                is_active?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAmenityList"];
+                };
+            };
+        };
+    };
+    amenities_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AmenityRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AmenityRequest"];
+                "multipart/form-data": components["schemas"]["AmenityRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Amenity"];
+                };
+            };
+        };
+    };
+    amenities_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Amenity"];
+                };
+            };
+        };
+    };
+    amenities_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    amenities_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAmenityRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAmenityRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAmenityRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Amenity"];
+                };
+            };
+        };
+    };
+    amenities_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    amenities_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Amenity"];
+                };
+            };
+        };
+    };
+    amenities_options_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Amenity"][];
+                };
+            };
+        };
+    };
+    amenity_categories_list: {
+        parameters: {
+            query?: {
+                /** @description List only deleted records. */
+                deleted?: boolean;
+                is_active?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAmenityCategoryList"];
+                };
+            };
+        };
+    };
+    amenity_categories_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AmenityCategoryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AmenityCategoryRequest"];
+                "multipart/form-data": components["schemas"]["AmenityCategoryRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AmenityCategory"];
+                };
+            };
+        };
+    };
+    amenity_categories_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AmenityCategory"];
+                };
+            };
+        };
+    };
+    amenity_categories_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    amenity_categories_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAmenityCategoryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAmenityCategoryRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAmenityCategoryRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AmenityCategory"];
+                };
+            };
+        };
+    };
+    amenity_categories_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    amenity_categories_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AmenityCategory"];
+                };
+            };
+        };
+    };
+    amenity_categories_options_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AmenityCategory"][];
+                };
+            };
+        };
+    };
     audit_events_list: {
         parameters: {
             query?: {
@@ -785,12 +4294,13 @@ export interface operations {
                  *     * `users.password_reset` - Password reset by an administrator
                  *     * `users.unlocked` - User unlocked
                  *     * `users.roles_changed` - User roles changed
+                 *     * `users.access_changed` - User companies and hotels changed
                  *     * `roles.permissions_changed` - Role permissions changed
                  *     * `superadmin.created` - Superadmin created
                  *     * `superadmin.recovered` - Superadmin recovered
                  *     * `superadmin.recovery_failed` - Superadmin recovery failed
                  */
-                event_type?: "auth.account_locked" | "auth.login_failed" | "auth.login_succeeded" | "auth.logout" | "auth.password_changed" | "roles.permissions_changed" | "superadmin.created" | "superadmin.recovered" | "superadmin.recovery_failed" | "users.password_reset" | "users.roles_changed" | "users.unlocked";
+                event_type?: "auth.account_locked" | "auth.login_failed" | "auth.login_succeeded" | "auth.logout" | "auth.password_changed" | "roles.permissions_changed" | "superadmin.created" | "superadmin.recovered" | "superadmin.recovery_failed" | "users.access_changed" | "users.password_reset" | "users.roles_changed" | "users.unlocked";
                 occurred_from?: string;
                 occurred_to?: string;
                 /** @description Which field to use when ordering the results. */
@@ -969,6 +4479,893 @@ export interface operations {
             };
         };
     };
+    bank_accounts_list: {
+        parameters: {
+            query?: {
+                company?: string;
+                /** @description List only deleted records. */
+                deleted?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedBankAccountList"];
+                };
+            };
+        };
+    };
+    bank_accounts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankAccountRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BankAccountRequest"];
+                "multipart/form-data": components["schemas"]["BankAccountRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankAccount"];
+                };
+            };
+        };
+    };
+    bank_accounts_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankAccount"];
+                };
+            };
+        };
+    };
+    bank_accounts_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    bank_accounts_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedBankAccountRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedBankAccountRequest"];
+                "multipart/form-data": components["schemas"]["PatchedBankAccountRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankAccount"];
+                };
+            };
+        };
+    };
+    bank_accounts_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    bank_accounts_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankAccount"];
+                };
+            };
+        };
+    };
+    buildings_list: {
+        parameters: {
+            query?: {
+                /** @description List only deleted records. */
+                deleted?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                property?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedBuildingList"];
+                };
+            };
+        };
+    };
+    buildings_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BuildingRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BuildingRequest"];
+                "multipart/form-data": components["schemas"]["BuildingRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Building"];
+                };
+            };
+        };
+    };
+    buildings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Building"];
+                };
+            };
+        };
+    };
+    buildings_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    buildings_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedBuildingRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedBuildingRequest"];
+                "multipart/form-data": components["schemas"]["PatchedBuildingRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Building"];
+                };
+            };
+        };
+    };
+    buildings_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    buildings_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Building"];
+                };
+            };
+        };
+    };
+    companies_list: {
+        parameters: {
+            query?: {
+                /** @description List only deleted records. */
+                deleted?: boolean;
+                is_active?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedCompanyList"];
+                };
+            };
+        };
+    };
+    companies_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompanyRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CompanyRequest"];
+                "multipart/form-data": components["schemas"]["CompanyRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Company"];
+                };
+            };
+        };
+    };
+    companies_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Company"];
+                };
+            };
+        };
+    };
+    companies_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    companies_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCompanyRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCompanyRequest"];
+                "multipart/form-data": components["schemas"]["PatchedCompanyRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Company"];
+                };
+            };
+        };
+    };
+    companies_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    companies_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Company"];
+                };
+            };
+        };
+    };
+    companies_options_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Option"][];
+                };
+            };
+        };
+    };
+    countries_list: {
+        parameters: {
+            query?: {
+                /** @description List only deleted records. */
+                deleted?: boolean;
+                is_active?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedCountryList"];
+                };
+            };
+        };
+    };
+    countries_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CountryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CountryRequest"];
+                "multipart/form-data": components["schemas"]["CountryRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Country"];
+                };
+            };
+        };
+    };
+    countries_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Country"];
+                };
+            };
+        };
+    };
+    countries_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    countries_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCountryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCountryRequest"];
+                "multipart/form-data": components["schemas"]["PatchedCountryRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Country"];
+                };
+            };
+        };
+    };
+    countries_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    countries_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Country"];
+                };
+            };
+        };
+    };
+    countries_options_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Country"][];
+                };
+            };
+        };
+    };
+    currencies_list: {
+        parameters: {
+            query?: {
+                /** @description List only deleted records. */
+                deleted?: boolean;
+                is_active?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedCurrencyList"];
+                };
+            };
+        };
+    };
+    currencies_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CurrencyRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CurrencyRequest"];
+                "multipart/form-data": components["schemas"]["CurrencyRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Currency"];
+                };
+            };
+        };
+    };
+    currencies_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Currency"];
+                };
+            };
+        };
+    };
+    currencies_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    currencies_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCurrencyRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCurrencyRequest"];
+                "multipart/form-data": components["schemas"]["PatchedCurrencyRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Currency"];
+                };
+            };
+        };
+    };
+    currencies_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    currencies_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Currency"];
+                };
+            };
+        };
+    };
+    currencies_options_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Currency"][];
+                };
+            };
+        };
+    };
     health_retrieve: {
         parameters: {
             query?: never;
@@ -984,6 +5381,1254 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    identity_document_types_list: {
+        parameters: {
+            query?: {
+                /** @description List only deleted records. */
+                deleted?: boolean;
+                is_active?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedIdentityDocumentTypeList"];
+                };
+            };
+        };
+    };
+    identity_document_types_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdentityDocumentTypeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["IdentityDocumentTypeRequest"];
+                "multipart/form-data": components["schemas"]["IdentityDocumentTypeRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityDocumentType"];
+                };
+            };
+        };
+    };
+    identity_document_types_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityDocumentType"];
+                };
+            };
+        };
+    };
+    identity_document_types_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    identity_document_types_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedIdentityDocumentTypeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedIdentityDocumentTypeRequest"];
+                "multipart/form-data": components["schemas"]["PatchedIdentityDocumentTypeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityDocumentType"];
+                };
+            };
+        };
+    };
+    identity_document_types_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    identity_document_types_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityDocumentType"];
+                };
+            };
+        };
+    };
+    identity_document_types_options_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityDocumentType"][];
+                };
+            };
+        };
+    };
+    invoice_books_list: {
+        parameters: {
+            query?: {
+                company?: string;
+                /** @description List only deleted records. */
+                deleted?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedInvoiceBookList"];
+                };
+            };
+        };
+    };
+    invoice_books_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceBookRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["InvoiceBookRequest"];
+                "multipart/form-data": components["schemas"]["InvoiceBookRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceBook"];
+                };
+            };
+        };
+    };
+    invoice_books_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceBook"];
+                };
+            };
+        };
+    };
+    invoice_books_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    invoice_books_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedInvoiceBookRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedInvoiceBookRequest"];
+                "multipart/form-data": components["schemas"]["PatchedInvoiceBookRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceBook"];
+                };
+            };
+        };
+    };
+    invoice_books_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    invoice_books_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceBook"];
+                };
+            };
+        };
+    };
+    meal_plans_list: {
+        parameters: {
+            query?: {
+                /** @description List only deleted records. */
+                deleted?: boolean;
+                is_active?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedMealPlanList"];
+                };
+            };
+        };
+    };
+    meal_plans_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MealPlanRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MealPlanRequest"];
+                "multipart/form-data": components["schemas"]["MealPlanRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MealPlan"];
+                };
+            };
+        };
+    };
+    meal_plans_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MealPlan"];
+                };
+            };
+        };
+    };
+    meal_plans_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    meal_plans_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedMealPlanRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedMealPlanRequest"];
+                "multipart/form-data": components["schemas"]["PatchedMealPlanRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MealPlan"];
+                };
+            };
+        };
+    };
+    meal_plans_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    meal_plans_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MealPlan"];
+                };
+            };
+        };
+    };
+    meal_plans_options_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MealPlan"][];
+                };
+            };
+        };
+    };
+    outlets_list: {
+        parameters: {
+            query?: {
+                /** @description List only deleted records. */
+                deleted?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                property?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedOutletList"];
+                };
+            };
+        };
+    };
+    outlets_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OutletRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["OutletRequest"];
+                "multipart/form-data": components["schemas"]["OutletRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Outlet"];
+                };
+            };
+        };
+    };
+    outlets_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Outlet"];
+                };
+            };
+        };
+    };
+    outlets_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    outlets_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedOutletRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedOutletRequest"];
+                "multipart/form-data": components["schemas"]["PatchedOutletRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Outlet"];
+                };
+            };
+        };
+    };
+    outlets_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    outlets_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Outlet"];
+                };
+            };
+        };
+    };
+    payment_methods_list: {
+        parameters: {
+            query?: {
+                /** @description List only deleted records. */
+                deleted?: boolean;
+                is_active?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPaymentMethodList"];
+                };
+            };
+        };
+    };
+    payment_methods_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentMethodRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PaymentMethodRequest"];
+                "multipart/form-data": components["schemas"]["PaymentMethodRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentMethod"];
+                };
+            };
+        };
+    };
+    payment_methods_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentMethod"];
+                };
+            };
+        };
+    };
+    payment_methods_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    payment_methods_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPaymentMethodRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPaymentMethodRequest"];
+                "multipart/form-data": components["schemas"]["PatchedPaymentMethodRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentMethod"];
+                };
+            };
+        };
+    };
+    payment_methods_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    payment_methods_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentMethod"];
+                };
+            };
+        };
+    };
+    payment_methods_options_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentMethod"][];
+                };
+            };
+        };
+    };
+    properties_list: {
+        parameters: {
+            query?: {
+                /** @description List only deleted records. */
+                deleted?: boolean;
+                is_active?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /**
+                 * @description * `hotel` - Hotel
+                 *     * `apart_hotel` - Apart-hotel
+                 *     * `guest_house` - Guest house
+                 *     * `hostel` - Hostel
+                 *     * `apartments` - Apartments
+                 *     * `villa` - Villa
+                 *     * `other` - Other
+                 */
+                property_type?: "apart_hotel" | "apartments" | "guest_house" | "hostel" | "hotel" | "other" | "villa";
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPropertyList"];
+                };
+            };
+        };
+    };
+    properties_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PropertyRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PropertyRequest"];
+                "multipart/form-data": components["schemas"]["PropertyRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Property"];
+                };
+            };
+        };
+    };
+    properties_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Property"];
+                };
+            };
+        };
+    };
+    properties_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    properties_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPropertyRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPropertyRequest"];
+                "multipart/form-data": components["schemas"]["PatchedPropertyRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Property"];
+                };
+            };
+        };
+    };
+    properties_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    properties_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Property"];
+                };
+            };
+        };
+    };
+    properties_options_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Option"][];
+                };
+            };
+        };
+    };
+    property_operators_list: {
+        parameters: {
+            query?: {
+                /** @description List only deleted records. */
+                deleted?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                property?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPropertyOperatorList"];
+                };
+            };
+        };
+    };
+    property_operators_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PropertyOperatorRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PropertyOperatorRequest"];
+                "multipart/form-data": components["schemas"]["PropertyOperatorRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PropertyOperator"];
+                };
+            };
+        };
+    };
+    property_operators_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PropertyOperator"];
+                };
+            };
+        };
+    };
+    property_operators_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    property_operators_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPropertyOperatorRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPropertyOperatorRequest"];
+                "multipart/form-data": components["schemas"]["PatchedPropertyOperatorRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PropertyOperator"];
+                };
+            };
+        };
+    };
+    property_operators_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    property_operators_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PropertyOperator"];
                 };
             };
         };
@@ -1168,6 +6813,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PermissionModule"][];
+                };
+            };
+        };
+    };
+    user_access_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserAccess"];
+                };
+            };
+        };
+    };
+    user_access_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserAccessRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["UserAccessRequest"];
+                "multipart/form-data": components["schemas"]["UserAccessRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserAccess"];
                 };
             };
         };
@@ -1400,6 +7093,357 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RoleRef"][];
+                };
+            };
+        };
+    };
+    vat_categories_list: {
+        parameters: {
+            query?: {
+                /** @description List only deleted records. */
+                deleted?: boolean;
+                is_active?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedVatCategoryList"];
+                };
+            };
+        };
+    };
+    vat_categories_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VatCategoryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["VatCategoryRequest"];
+                "multipart/form-data": components["schemas"]["VatCategoryRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VatCategory"];
+                };
+            };
+        };
+    };
+    vat_categories_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VatCategory"];
+                };
+            };
+        };
+    };
+    vat_categories_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    vat_categories_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedVatCategoryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedVatCategoryRequest"];
+                "multipart/form-data": components["schemas"]["PatchedVatCategoryRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VatCategory"];
+                };
+            };
+        };
+    };
+    vat_categories_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    vat_categories_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VatCategory"];
+                };
+            };
+        };
+    };
+    vat_categories_options_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VatCategory"][];
+                };
+            };
+        };
+    };
+    vat_rates_list: {
+        parameters: {
+            query?: {
+                category?: string;
+                /** @description List only deleted records. */
+                deleted?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedVatRateList"];
+                };
+            };
+        };
+    };
+    vat_rates_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VatRateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["VatRateRequest"];
+                "multipart/form-data": components["schemas"]["VatRateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VatRate"];
+                };
+            };
+        };
+    };
+    vat_rates_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VatRate"];
+                };
+            };
+        };
+    };
+    vat_rates_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    vat_rates_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedVatRateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedVatRateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedVatRateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VatRate"];
+                };
+            };
+        };
+    };
+    vat_rates_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    vat_rates_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VatRate"];
                 };
             };
         };

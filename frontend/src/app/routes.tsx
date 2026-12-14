@@ -3,6 +3,12 @@ import type { RouteObject } from "react-router";
 import { CHANGE_PASSWORD_PATH, GuestOnly, RequireAuth, RequirePermission } from "../auth/guards";
 import { AppLayout } from "../layout/AppLayout";
 import { AuditPage } from "../modules/audit/AuditPage";
+import { CompaniesPage } from "../modules/companies/CompaniesPage";
+import { CompanyPage } from "../modules/companies/CompanyPage";
+import { HotelPage } from "../modules/hotels/HotelPage";
+import { HotelsPage } from "../modules/hotels/HotelsPage";
+import { NomenclaturesPage } from "../modules/nomenclatures/NomenclaturesPage";
+import { VatCategoryPage } from "../modules/nomenclatures/VatLists";
 import { RolesPage } from "../modules/roles/RolesPage";
 import { UsersPage } from "../modules/users/UsersPage";
 import { ChangePasswordPage } from "../pages/ChangePasswordPage";
@@ -26,6 +32,27 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <DashboardPage /> },
           { path: CHANGE_PASSWORD_PATH, element: <ChangePasswordPage /> },
+          {
+            element: <RequirePermission code="properties.view" />,
+            children: [
+              { path: "/hotels", element: <HotelsPage /> },
+              { path: "/hotels/:id", element: <HotelPage /> },
+            ],
+          },
+          {
+            element: <RequirePermission code="companies.view" />,
+            children: [
+              { path: "/companies", element: <CompaniesPage /> },
+              { path: "/companies/:id", element: <CompanyPage /> },
+            ],
+          },
+          {
+            element: <RequirePermission code="nomenclatures.view" />,
+            children: [
+              { path: "/nomenclatures/:list?", element: <NomenclaturesPage /> },
+              { path: "/nomenclatures/vat/:id", element: <VatCategoryPage /> },
+            ],
+          },
           {
             element: <RequirePermission code="users.view" />,
             children: [{ path: "/users", element: <UsersPage /> }],

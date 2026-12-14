@@ -24,6 +24,12 @@ export class ApiError extends Error {
     return result;
   }
 
+  /** Records that prevent deletion: backend model name and how many. */
+  get dependents(): { model: string; count: number }[] {
+    const details = this.details as { dependents?: { model: string; count: number }[] } | null;
+    return details?.dependents ?? [];
+  }
+
   /** All validation messages in one list (field errors and non-field errors). */
   get allMessages(): string[] {
     return Object.values(this.fieldErrors).flat();

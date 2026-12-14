@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useCurrentUser } from "../../auth/hooks";
 import { FormModal } from "../../crud/FormModal";
 import { type Language, LANGUAGES } from "../../i18n";
-import { createUser, fetchAssignableRoles, updateUser, type User } from "./api";
+import { createUser, fetchAssignableRoles, type User, usersResource } from "./api";
 import { TemporaryPasswordInput } from "./TemporaryPasswordInput";
 
 interface UserFormProps {
@@ -53,7 +53,7 @@ export function UserForm({ user, onClose }: UserFormProps) {
       onClose={onClose}
       onSubmit={({ password, role_ids, is_active, ...profile }) => {
         if (!user) return createUser({ ...profile, is_active, role_ids, password });
-        return updateUser(user.id, canChangeAccess ? { ...profile, is_active, role_ids } : profile);
+        return usersResource.update(user.id, canChangeAccess ? { ...profile, is_active, role_ids } : profile);
       }}
     >
       <SimpleGrid cols={{ base: 1, sm: 2 }}>

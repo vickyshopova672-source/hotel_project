@@ -1,5 +1,5 @@
 import { Badge, Group } from "@mantine/core";
-import { IconKey, IconLockOpen } from "@tabler/icons-react";
+import { IconBuildingBank, IconKey, IconLockOpen } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -9,6 +9,7 @@ import { ResourcePage, type RowAction } from "../../crud/ResourcePage";
 import { useAction } from "../../crud/useAction";
 import { useLabels } from "../../i18n/useLabels";
 import { unlockUser, type User, usersResource } from "./api";
+import { UserAccessForm } from "./UserAccessForm";
 import { ResetPasswordForm } from "./ResetPasswordForm";
 import { UserForm } from "./UserForm";
 
@@ -17,6 +18,7 @@ export function UsersPage() {
   const { formatDateTime } = useLabels();
   const { data: currentUser } = useCurrentUser();
   const [resetFor, setResetFor] = useState<User | null>(null);
+  const [accessFor, setAccessFor] = useState<User | null>(null);
   const unlock = useAction((user: User) => unlockUser(user.id), { successMessage: t("users.unlocked") });
 
   const columns: Column<User>[] = [
@@ -42,6 +44,11 @@ export function UsersPage() {
   const extraActions = (user: User): RowAction[] => {
     const actions: RowAction[] = [];
     if (!isProtected(user)) {
+      actions.push({
+        label: t("users.access"),
+        icon: <IconBuildingBank size={16} />,
+        onClick: () => setAccessFor(user),
+      });
       actions.push({
         label: t("users.resetPassword"),
         icon: <IconKey size={16} />,
@@ -70,6 +77,7 @@ export function UsersPage() {
         canDelete={(user) => !isProtected(user)}
         extraActions={extraActions}
       />
+      {accessFor && <UserAccessForm user={accessFor} onClose={() => setAccessFor(null)} />}
       {resetFor && <ResetPasswordForm user={resetFor} onClose={() => setResetFor(null)} />}
     </>
   );

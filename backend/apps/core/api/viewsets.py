@@ -1,5 +1,6 @@
 """Base class for the CRUD API of every module."""
 
+from django.db import transaction
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import mixins, status
 from rest_framework.decorators import action
@@ -8,7 +9,7 @@ from rest_framework.settings import api_settings
 from rest_framework.viewsets import GenericViewSet
 
 from apps.core.history import record_history
-from apps.core.services import conflict_on_duplicate, restore, soft_delete
+from apps.core.services import restore, save_record, soft_delete
 
 from .permissions import ModulePermission
 from .serializers import HistoryEntrySerializer
@@ -24,8 +25,9 @@ class BaseModelViewSet(
     """List / create / read / update / soft delete / restore / history.
 
     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
-    ``permission_module`` and ``search_fields``; business rules go in services,
-    called from the ``perform_*`` methods.
+    ``permission_module`` and ``search_fields``. Business rules go in services,
+    called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+    limits the records to those the user may work with.
 
     Deleted records are visible only to users with ``<module>.manage``;
     ``?deleted=true`` lists only them.
@@ -44,6 +46,7 @@ class BaseModelViewSet(
         queryset = super().get_queryset()
         if getattr(self, "swagger_fake_view", False):
             return queryset
+        queryset = self.scope_queryset(queryset)
         may_see_deleted = self.request.user.has_permission(f"{self.permission_module}.manage")
         if self.action == "list" and self.request.query_params.get("deleted") == "true":
             return queryset.deleted() if may_see_deleted else queryset.none()
@@ -55,13 +58,27 @@ class BaseModelViewSet(
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
 
-    def perform_create(self, serializer) -> None:
-        with conflict_on_duplicate():
-            serializer.save()
+    def scope_queryset(self, queryset):
+        return queryset
 
+    def save_record(self, instance) -> None:
+        """Validate and save ``instance``, which already has the new values."""
+        save_record(instance)
+
+    def perform_create(self, serializer) -> None:
+        instance = serializer.Meta.model(**serializer.validated_data)
+        self.save_record(instance)
+        serializer.instance = instance
+
+    @transaction.atomic
     def perform_update(self, serializer) -> None:
-        with conflict_on_duplicate():
-            serializer.save()
+        # Locked and re-read, so that simultaneous changes of other fields are not lost.
+        model = type(serializer.instance)
+        instance = model.objects.select_for_update().get(pk=serializer.instance.pk)
+        for name, value in serializer.validated_data.items():
+            setattr(instance, name, value)
+        self.save_record(instance)
+        serializer.instance = instance
 
     def perform_soft_delete(self, instance) -> None:
         soft_delete(instance)

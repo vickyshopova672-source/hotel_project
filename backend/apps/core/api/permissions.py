@@ -1,5 +1,8 @@
 from rest_framework.permissions import SAFE_METHODS, BasePermission
 
+# For ``action_permissions``: any logged-in user.
+ANY_USER = "*"
+
 
 class ModulePermission(BasePermission):
     """Checks the user's role permissions: ``<module>.view`` to read, ``<module>.manage`` to write.
@@ -16,4 +19,4 @@ class ModulePermission(BasePermission):
             if not module:
                 return False
             code = f"{module}.{'view' if request.method in SAFE_METHODS else 'manage'}"
-        return request.user.has_permission(code)
+        return code == ANY_USER or request.user.has_permission(code)

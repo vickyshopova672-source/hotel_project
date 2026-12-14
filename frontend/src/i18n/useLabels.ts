@@ -5,7 +5,7 @@ import type { Messages } from "./locales/bg";
 
 type LabelGroup = keyof Pick<
   Messages,
-  "fields" | "eventTypes" | "auditData" | "permissionModules" | "permissionActions"
+  "choices" | "fields" | "models" | "eventTypes" | "auditData" | "permissionModules" | "permissionActions"
 >;
 
 /** Labels for names that come from the backend (fields, permission codes, event types).
@@ -41,17 +41,31 @@ export function useLabels() {
     [i18n.language],
   );
 
-  /** A raw value from the change history or the audit log. */
+  const formatDate = useCallback(
+    (value: string | null | undefined): string =>
+      value
+        ? new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" }).format(new Date(`${value}T00:00`))
+        : "—",
+    [i18n.language],
+  );
+
+  /** A raw value from the change history or the audit log; `field` translates choices. */
   const formatValue = useCallback(
-    (value: unknown): string => {
+    (value: unknown, field?: string): string => {
       if (value === null || value === undefined || value === "") return "—";
       if (typeof value === "boolean") return value ? t("common.yes") : t("common.no");
       if (Array.isArray(value)) return value.map((v) => permissionLabel(String(v))).join(", ") || "—";
-      if (typeof value === "object") return JSON.stringify(value);
+      if (typeof value === "object") {
+        const entries = Object.entries(value).map(([key, item]) => `${key}: ${String(item)}`);
+        return entries.join(", ") || "—";
+      }
+      if (field && i18n.exists(`choices.${field}.${String(value)}`)) {
+        return label("choices", `${field}.${String(value)}`);
+      }
       return String(value);
     },
-    [t, permissionLabel],
+    [t, i18n, label, permissionLabel],
   );
 
-  return { label, permissionLabel, formatDateTime, formatValue };
+  return { label, permissionLabel, formatDate, formatDateTime, formatValue };
 }

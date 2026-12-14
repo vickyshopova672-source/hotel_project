@@ -63,3 +63,82 @@ msgstr "Паролата на суперадмина е сменена"
 #, python-format
 msgid "The superadmin password of the hotel system was reset with a recovery code from IP address %(ip)s at %(time)s UTC. If this was not you, contact your administrator."
 msgstr "Паролата на суперадмина на хотелската система беше сменена с код за възстановяване от IP адрес %(ip)s в %(time)s UTC. Ако не сте били вие, свържете се с администратора си."
+
+msgid "Enter a two-letter country code, e.g. BG."
+msgstr "Въведете двубуквен код на държава, например BG."
+
+msgid "Enter a three-letter currency code, e.g. EUR."
+msgstr "Въведете трибуквен код на валута, например EUR."
+
+msgid "Only users with access to all companies and hotels can do this."
+msgstr "Това могат само потребители с достъп до всички фирми и хотели."
+
+msgid "You cannot manage access to companies and hotels that you do not have yourself."
+msgstr "Не можете да управлявате достъп до фирми и хотели, който самите вие нямате."
+
+msgid "Invalid company number (EIK)."
+msgstr "Невалиден ЕИК."
+
+msgid "Invalid VAT number. Example: BG123456789."
+msgstr "Невалиден ДДС номер. Пример: BG123456789."
+
+msgid "The company has employees and cannot be deleted."
+msgstr "Фирмата има служители и не може да бъде изтрита."
+
+msgid "Invalid IBAN."
+msgstr "Невалиден IBAN."
+
+msgid "Invalid BIC."
+msgstr "Невалиден BIC."
+
+#, python-format
+msgid "The numbers overlap with the book “%(name)s” (%(start)s – %(end)s)."
+msgstr "Номерата се застъпват с кочан „%(name)s“ (%(start)s – %(end)s)."
+
+msgid "Invoice numbers have up to 10 digits."
+msgstr "Номерата на фактури са до 10 цифри."
+
+msgid "The last number must be at least the first one, with up to 10 digits."
+msgstr "Последният номер трябва да е поне колкото първия и до 10 цифри."
+
+msgid "The next number must be within the book."
+msgstr "Следващият номер трябва да е в рамките на кочана."
+
+msgid "Numbers from this book have been used. Deactivate it instead of deleting it."
+msgstr "От този кочан вече има използвани номера. Деактивирайте го, вместо да го изтривате."
+
+#, python-format
+msgid "In this period the activity is already run by %(company)s."
+msgstr "През този период дейността вече се извършва от %(company)s."
+
+msgid "The end date is before the start date."
+msgstr "Крайната дата е преди началната."
+
+msgid "The company has outlets in this hotel. Change or delete them first."
+msgstr "Фирмата има обекти в този хотел. Първо ги променете или изтрийте."
+
+msgid "This company does not run any activity in the hotel."
+msgstr "Тази фирма не извършва дейност в хотела."
+
+msgid "Enter a three-letter country code, e.g. BGR."
+msgstr "Въведете трибуквен код на държава, например BGR."
+
+msgid "Standard codes cannot be deleted. Deactivate the record instead."
+msgstr "Стандартните кодове не се изтриват. Деактивирайте записа."
+
+msgid "This code is not among the active ones in the nomenclature."
+msgstr "Този код не е сред активните в номенклатурата."
+
+msgid "There is already a rate from this date."
+msgstr "Вече има ставка от тази дата."
+
+#, python-format
+msgid "The ages overlap with the group “%(name)s”."
+msgstr "Възрастите се застъпват с групата „%(name)s“."
+
+msgid "The end age is before the start age."
+msgstr "Крайната възраст е преди началната."
+
+#, python-format
+msgid "Unknown languages: %(codes)s"
+msgstr "Непознати езици: %(codes)s"

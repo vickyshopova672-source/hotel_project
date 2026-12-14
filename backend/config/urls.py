@@ -7,16 +7,56 @@ from rest_framework.routers import SimpleRouter
 from apps.accounts.api.management_views import RoleViewSet, UserViewSet
 from apps.audit.api.views import AuditEventViewSet
 from apps.core.api.views import HealthView
+from apps.nomenclatures.api.views import (
+    AgeGroupViewSet,
+    AmenityCategoryViewSet,
+    AmenityViewSet,
+    CountryViewSet,
+    CurrencyViewSet,
+    IdentityDocumentTypeViewSet,
+    MealPlanViewSet,
+    PaymentMethodViewSet,
+    VatCategoryViewSet,
+    VatRateViewSet,
+)
+from apps.organizations.api.views import (
+    BankAccountViewSet,
+    BuildingViewSet,
+    CompanyViewSet,
+    InvoiceBookViewSet,
+    OutletViewSet,
+    PropertyOperatorViewSet,
+    PropertyViewSet,
+    UserAccessView,
+)
 
 router = SimpleRouter()
 router.register("users", UserViewSet, basename="user")
 router.register("roles", RoleViewSet, basename="role")
 router.register("audit-events", AuditEventViewSet, basename="audit-event")
+router.register("companies", CompanyViewSet, basename="company")
+router.register("bank-accounts", BankAccountViewSet, basename="bank-account")
+router.register("invoice-books", InvoiceBookViewSet, basename="invoice-book")
+router.register("properties", PropertyViewSet, basename="property")
+router.register("property-operators", PropertyOperatorViewSet, basename="property-operator")
+router.register("buildings", BuildingViewSet, basename="building")
+router.register("outlets", OutletViewSet, basename="outlet")
+router.register("countries", CountryViewSet, basename="country")
+router.register("currencies", CurrencyViewSet, basename="currency")
+router.register("vat-categories", VatCategoryViewSet, basename="vat-category")
+router.register("vat-rates", VatRateViewSet, basename="vat-rate")
+router.register("payment-methods", PaymentMethodViewSet, basename="payment-method")
+router.register("identity-document-types", IdentityDocumentTypeViewSet, basename="identity-document-type")
+router.register("meal-plans", MealPlanViewSet, basename="meal-plan")
+router.register("age-groups", AgeGroupViewSet, basename="age-group")
+router.register("amenity-categories", AmenityCategoryViewSet, basename="amenity-category")
+router.register("amenities", AmenityViewSet, basename="amenity")
 
 api_v1 = [
     path("health/", HealthView.as_view(), name="health"),
     path("schema/", SpectacularAPIView.as_view(), name="schema"),
     path("auth/", include("apps.accounts.api.urls")),
+    path("user-access/<uuid:public_id>/", UserAccessView.as_view(), name="user-access"),
     *router.urls,
 ]
 

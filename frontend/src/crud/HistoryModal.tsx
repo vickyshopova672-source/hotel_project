@@ -64,8 +64,8 @@ function Changes({ changes }: { changes: HistoryEntry["changes"] }) {
         {changes.map((change) => (
           <Table.Tr key={change.field}>
             <Table.Td>{label("fields", change.field)}</Table.Td>
-            <Table.Td>{formatValue(change.old)}</Table.Td>
-            <Table.Td>{formatValue(change.new)}</Table.Td>
+            <Table.Td>{formatValue(change.old, change.field)}</Table.Td>
+            <Table.Td>{formatValue(change.new, change.field)}</Table.Td>
           </Table.Tr>
         ))}
       </Table.Tbody>

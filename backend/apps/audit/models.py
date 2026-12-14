@@ -20,6 +20,7 @@ class AuditEventType(models.TextChoices):
     PASSWORD_RESET = "users.password_reset", _("Password reset by an administrator")
     USER_UNLOCKED = "users.unlocked", _("User unlocked")
     USER_ROLES_CHANGED = "users.roles_changed", _("User roles changed")
+    USER_ACCESS_CHANGED = "users.access_changed", _("User companies and hotels changed")
     ROLE_PERMISSIONS_CHANGED = "roles.permissions_changed", _("Role permissions changed")
     SUPERADMIN_CREATED = "superadmin.created", _("Superadmin created")
     SUPERADMIN_RECOVERED = "superadmin.recovered", _("Superadmin recovered")

@@ -12,6 +12,7 @@ _HIDDEN_FIELDS = {
     "deleted_by",
     "deleted_marker",
     "password_changed_at",
+    "search_text",
 }
 MAX_ENTRIES = 200
 

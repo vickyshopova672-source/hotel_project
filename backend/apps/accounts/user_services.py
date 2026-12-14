@@ -6,9 +6,11 @@ Rules that stop privilege escalation (they do not apply to the superadmin):
 * nobody can touch a user or a role that holds permissions they do not have;
 * nobody manages their own account here (roles, active flag, deletion);
 * the superadmin's account is managed only by the superadmin.
+
+Other modules add their own rules with ``register_manage_check``.
 """
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 
 from django.contrib.auth import password_validation
 from django.core.exceptions import ValidationError
@@ -29,6 +31,15 @@ USER_FIELDS = ("email", "first_name", "last_name", "phone", "language", "is_acti
 # --------------------------------------------------------------------------
 # Rules
 # --------------------------------------------------------------------------
+_manage_checks: list[Callable[[User, User], None]] = []
+
+
+def register_manage_check(check: Callable[[User, User], None]) -> None:
+    """``check(actor, target)`` raises ForbiddenError when actor may not manage target."""
+    if check not in _manage_checks:
+        _manage_checks.append(check)
+
+
 def _codes(roles: Iterable[Role]) -> set[str]:
     return {code for role in roles for code in role.permissions}
 
@@ -45,14 +56,16 @@ def _require_can_grant(actor: User, codes: Iterable[str]) -> None:
         )
 
 
-def _require_can_manage(actor: User, target: User) -> None:
+def require_can_manage(actor: User, target: User) -> None:
     if target.is_superadmin and actor.pk != target.pk:
         raise ForbiddenError(_("Only the superadmin can change this account."), code="superadmin_protected")
     if actor.pk != target.pk:
         _require_can_grant(actor, _codes(target.roles.all()))
+        for check in _manage_checks:
+            check(actor, target)
 
 
-def _require_not_self(actor: User, target: User) -> None:
+def require_not_self(actor: User, target: User) -> None:
     if actor.pk == target.pk:
         raise ForbiddenError(_("You cannot do this to your own account."), code="cannot_change_self")
 
@@ -69,7 +82,7 @@ def _set_roles(user: User, roles: list[Role], *, actor: User, request) -> None:
     after = {role.pk: role.name for role in roles}
     if before == after:
         return
-    _require_not_self(actor, user)
+    require_not_self(actor, user)
     _require_can_grant(actor, _codes(roles))
     user.roles.set(roles)
     record_event(
@@ -100,12 +113,12 @@ def create_user(*, actor: User, password: str, roles: list[Role], request=None, 
 @transaction.atomic
 def update_user(user: User, *, actor: User, roles: list[Role] | None = None, request=None, **fields) -> User:
     user = _lock(user)
-    _require_can_manage(actor, user)
+    require_can_manage(actor, user)
     if "email" in fields:
         fields["email"] = normalize_email(fields["email"])
         ensure_unique(User, "email", fields["email"], exclude_pk=user.pk)
     if fields.get("is_active", user.is_active) != user.is_active:
-        _require_not_self(actor, user)
+        require_not_self(actor, user)
 
     changed = [name for name in USER_FIELDS if name in fields and fields[name] != getattr(user, name)]
     for name in changed:
@@ -120,14 +133,14 @@ def update_user(user: User, *, actor: User, roles: list[Role] | None = None, req
 
 @transaction.atomic
 def delete_user(user: User, *, actor: User) -> None:
-    _require_not_self(actor, user)
-    _require_can_manage(actor, user)
+    require_not_self(actor, user)
+    require_can_manage(actor, user)
     soft_delete(user)
 
 
 @transaction.atomic
 def restore_user(user: User, *, actor: User) -> None:
-    _require_can_manage(actor, user)
+    require_can_manage(actor, user)
     restore(user)
 
 
@@ -141,9 +154,9 @@ def _validate_password(password: str, user: User) -> None:
 @transaction.atomic
 def reset_password(user: User, *, actor: User, password: str, request=None) -> None:
     """Set a temporary password. Ends the user's sessions and lifts a lockout."""
-    _require_not_self(actor, user)  # own password: change_password, which asks for the current one
+    require_not_self(actor, user)  # own password: change_password, which asks for the current one
     user = _lock(user)
-    _require_can_manage(actor, user)
+    require_can_manage(actor, user)
     _validate_password(password, user)
     user.set_password(password)
     user.must_change_password = True
@@ -161,7 +174,7 @@ def reset_password(user: User, *, actor: User, password: str, request=None) -> N
 
 @transaction.atomic
 def unlock_user(user: User, *, actor: User, request=None) -> None:
-    _require_can_manage(actor, user)
+    require_can_manage(actor, user)
     User.objects.filter(pk=user.pk).update(failed_login_attempts=0, locked_until=None)
     record_event(
         AuditEventType.USER_UNLOCKED,

@@ -23,12 +23,19 @@ def conflict_on_duplicate() -> Iterator[None]:
         raise ConflictError(_("An active record with the same unique data already exists.")) from exc
 
 
-def ensure_unique(model: type[SoftDeleteModel], field: str, value: str, *, exclude_pk=None) -> None:
+def save_record(instance: SoftDeleteModel) -> None:
+    with conflict_on_duplicate():
+        instance.save()
+
+
+def ensure_unique(model: type[SoftDeleteModel], field: str, value: str, *, exclude_pk=None, **within) -> None:
     """Friendly field error for a value already used by an alive record.
+
+    ``within`` narrows the check, e.g. ``property=...`` for names unique per hotel.
 
     Case-insensitive on every database (MySQL compares that way anyway, PostgreSQL does not).
     """
-    if model.objects.filter(**{f"{field}__iexact": value}).exclude(pk=exclude_pk).exists():
+    if model.objects.filter(**{f"{field}__iexact": value}, **within).exclude(pk=exclude_pk).exists():
         raise ValidationError({field: _("This value is already in use.")})
 
 
@@ -36,7 +43,8 @@ def _active_dependents(instance: SoftDeleteModel) -> list[dict]:
     """Reverse relations that still point at ``instance`` from alive rows.
 
     Hidden relations (``related_name="+"``, e.g. created_by, history tables)
-    are bookkeeping, not business dependencies, and are skipped.
+    are bookkeeping, not business dependencies, and are skipped. So are one-to-one
+    extensions without their own soft delete: they are part of the record itself.
     """
     blockers = []
     for rel in instance._meta.related_objects:
@@ -45,6 +53,8 @@ def _active_dependents(instance: SoftDeleteModel) -> list[dict]:
         if rel.get_accessor_name() in instance.soft_delete_ignored_relations:
             continue
         related_model = rel.related_model
+        if rel.one_to_one and not issubclass(related_model, SoftDeleteModel):
+            continue
         count = related_model._default_manager.filter(**{rel.field.name: instance}).count()
         if count:
             blockers.append(
