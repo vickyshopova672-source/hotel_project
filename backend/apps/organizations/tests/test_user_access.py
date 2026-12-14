@@ -2,10 +2,9 @@ import pytest
 
 from apps.accounts.models import User
 from apps.audit.models import AuditEvent, AuditEventType
+from apps.conftest import client_for
 from apps.organizations.access import accessible_companies, accessible_properties
 from apps.organizations.models import Company, Property
-
-from .conftest import client_for
 
 pytestmark = pytest.mark.django_db
 

@@ -3964,6 +3964,875 @@ paths:
                 items:
                   $ref: '#/components/schemas/PermissionModule'
           description: ''
+  /api/v1/room-outages/:
+    get:
+      operationId: room_outages_list
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: query
+        name: deleted
+        schema:
+          type: boolean
+        description: List only deleted records.
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: property
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: room
+        schema:
+          type: string
+          format: uuid
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - room-outages
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRoomOutageList'
+          description: ''
+    post:
+      operationId: room_outages_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      tags:
+      - room-outages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomOutageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoomOutageRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoomOutageRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomOutage'
+          description: ''
+  /api/v1/room-outages/{public_id}/:
+    get:
+      operationId: room_outages_retrieve
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - room-outages
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomOutage'
+          description: ''
+    patch:
+      operationId: room_outages_partial_update
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - room-outages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRoomOutageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedRoomOutageRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedRoomOutageRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomOutage'
+          description: ''
+    delete:
+      operationId: room_outages_destroy
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - room-outages
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/room-outages/{public_id}/history/:
+    get:
+      operationId: room_outages_history_list
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - room-outages
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/v1/room-outages/{public_id}/restore/:
+    post:
+      operationId: room_outages_restore_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - room-outages
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomOutage'
+          description: ''
+  /api/v1/room-types/:
+    get:
+      operationId: room_types_list
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: query
+        name: deleted
+        schema:
+          type: boolean
+        description: List only deleted records.
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: property
+        schema:
+          type: string
+          format: uuid
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - room-types
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRoomTypeList'
+          description: ''
+    post:
+      operationId: room_types_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      tags:
+      - room-types
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomTypeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoomTypeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoomTypeRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomType'
+          description: ''
+  /api/v1/room-types/{public_id}/:
+    get:
+      operationId: room_types_retrieve
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - room-types
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomType'
+          description: ''
+    patch:
+      operationId: room_types_partial_update
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - room-types
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRoomTypeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedRoomTypeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedRoomTypeRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomType'
+          description: ''
+    delete:
+      operationId: room_types_destroy
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - room-types
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/room-types/{public_id}/history/:
+    get:
+      operationId: room_types_history_list
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - room-types
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/v1/room-types/{public_id}/restore/:
+    post:
+      operationId: room_types_restore_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - room-types
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomType'
+          description: ''
+  /api/v1/room-types/options/:
+    get:
+      operationId: room_types_options_list
+      description: 'For drop-down lists: all types (of one hotel with ``?property=``),
+        for every user.'
+      parameters:
+      - in: query
+        name: property
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - room-types
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RoomType'
+          description: ''
+  /api/v1/rooms/:
+    get:
+      operationId: rooms_list
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: query
+        name: building
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: deleted
+        schema:
+          type: boolean
+        description: List only deleted records.
+      - in: query
+        name: floor
+        schema:
+          type: integer
+      - in: query
+        name: is_active
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: property
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: room_type
+        schema:
+          type: string
+          format: uuid
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - rooms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRoomList'
+          description: ''
+    post:
+      operationId: rooms_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      tags:
+      - rooms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoomRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoomRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Room'
+          description: ''
+  /api/v1/rooms/{public_id}/:
+    get:
+      operationId: rooms_retrieve
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - rooms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Room'
+          description: ''
+    patch:
+      operationId: rooms_partial_update
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - rooms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRoomRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedRoomRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedRoomRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Room'
+          description: ''
+    delete:
+      operationId: rooms_destroy
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - rooms
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/rooms/{public_id}/history/:
+    get:
+      operationId: rooms_history_list
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - rooms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/v1/rooms/{public_id}/restore/:
+    post:
+      operationId: rooms_restore_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - rooms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Room'
+          description: ''
+  /api/v1/rooms/bulk-create/:
+    post:
+      operationId: rooms_bulk_create_create
+      description: Creates all rooms or, if ``errors`` is not empty, none of them.
+      tags:
+      - rooms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomBulkCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoomBulkCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoomBulkCreateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomBulkResult'
+          description: ''
+  /api/v1/rooms/bulk-update/:
+    post:
+      operationId: rooms_bulk_update_create
+      description: The same change for all given rooms.
+      tags:
+      - rooms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomBulkUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoomBulkUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoomBulkUpdateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomBulkUpdateResult'
+          description: ''
   /api/v1/user-access/{public_id}/:
     get:
       operationId: user_access_retrieve
@@ -5835,6 +6704,28 @@ components:
       required:
       - code
       - name
+    NewRoomRequest:
+      type: object
+      properties:
+        number:
+          type: string
+          minLength: 1
+          maxLength: 10
+        floor:
+          type: integer
+          maximum: 100
+          minimum: -5
+        building:
+          type: string
+          format: uuid
+          nullable: true
+        room_type:
+          type: string
+          format: uuid
+      required:
+      - floor
+      - number
+      - room_type
     Option:
       type: object
       description: A record in a drop-down list.
@@ -6325,6 +7216,75 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Role'
+    PaginatedRoomList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Room'
+    PaginatedRoomOutageList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoomOutage'
+    PaginatedRoomTypeList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoomType'
     PaginatedUserList:
       type: object
       required:
@@ -6849,6 +7809,111 @@ components:
             type: string
             minLength: 1
             maxLength: 100
+    PatchedRoomOutageRequest:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        room:
+          type: string
+          format: uuid
+        valid_from:
+          type: string
+          format: date
+          title: From
+        valid_to:
+          type: string
+          format: date
+          nullable: true
+          title: Until
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 200
+    PatchedRoomRequest:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        property:
+          type: string
+          format: uuid
+        number:
+          type: string
+          minLength: 1
+          maxLength: 10
+        floor:
+          type: integer
+          maximum: 100
+          minimum: -5
+        building:
+          type: string
+          format: uuid
+          nullable: true
+        room_type:
+          type: string
+          format: uuid
+        amenities:
+          type: array
+          items:
+            type: string
+            format: uuid
+        is_active:
+          type: boolean
+          title: Активен
+        notes:
+          type: string
+    PatchedRoomTypeRequest:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: Име
+          maxLength: 100
+        translations:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 100
+        is_active:
+          type: boolean
+          title: Активен
+        property:
+          type: string
+          format: uuid
+        code:
+          type: string
+          minLength: 1
+          maxLength: 10
+        description:
+          type: string
+        standard_occupancy:
+          type: integer
+          maximum: 50
+          minimum: 1
+        max_adults:
+          type: integer
+          maximum: 50
+          minimum: 1
+          title: Most adults
+        max_children:
+          type: integer
+          maximum: 50
+          minimum: 0
+          title: Most children
+        max_occupancy:
+          type: integer
+          maximum: 50
+          minimum: 1
+          title: Most guests
+        amenities:
+          type: array
+          items:
+            type: string
+            format: uuid
     PatchedUserRequest:
       type: object
       properties:
@@ -7294,6 +8359,365 @@ components:
       required:
       - name
       - permissions
+    Room:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        property:
+          type: string
+          format: uuid
+        number:
+          type: string
+          maxLength: 10
+        floor:
+          type: integer
+          maximum: 100
+          minimum: -5
+        building:
+          type: string
+          format: uuid
+          nullable: true
+        building_name:
+          type: string
+          readOnly: true
+          nullable: true
+        room_type:
+          type: string
+          format: uuid
+        amenities:
+          type: array
+          items:
+            type: string
+            format: uuid
+        is_active:
+          type: boolean
+          title: Активен
+        out_of_order:
+          type: boolean
+          readOnly: true
+        notes:
+          type: string
+        is_deleted:
+          type: boolean
+          readOnly: true
+      required:
+      - building_name
+      - floor
+      - id
+      - is_deleted
+      - number
+      - out_of_order
+      - property
+      - room_type
+    RoomBulkCreateRequest:
+      type: object
+      properties:
+        property:
+          type: string
+          format: uuid
+        rooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/NewRoomRequest'
+        dry_run:
+          type: boolean
+          default: false
+          description: Only check, create nothing.
+      required:
+      - property
+      - rooms
+    RoomBulkResult:
+      type: object
+      properties:
+        created:
+          type: integer
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/RowError'
+      required:
+      - created
+      - errors
+    RoomBulkUpdateRequest:
+      type: object
+      description: Only the fields that are sent are changed.
+      properties:
+        rooms:
+          type: array
+          items:
+            type: string
+            format: uuid
+        room_type:
+          type: string
+          format: uuid
+        building:
+          type: string
+          format: uuid
+          nullable: true
+        floor:
+          type: integer
+          maximum: 100
+          minimum: -5
+        is_active:
+          type: boolean
+        add_amenities:
+          type: array
+          items:
+            type: string
+            format: uuid
+        remove_amenities:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - rooms
+    RoomBulkUpdateResult:
+      type: object
+      properties:
+        updated:
+          type: integer
+      required:
+      - updated
+    RoomOutage:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        room:
+          type: string
+          format: uuid
+        room_number:
+          type: string
+          readOnly: true
+        valid_from:
+          type: string
+          format: date
+          title: From
+        valid_to:
+          type: string
+          format: date
+          nullable: true
+          title: Until
+        reason:
+          type: string
+          maxLength: 200
+        is_deleted:
+          type: boolean
+          readOnly: true
+      required:
+      - id
+      - is_deleted
+      - reason
+      - room
+      - room_number
+      - valid_from
+    RoomOutageRequest:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        room:
+          type: string
+          format: uuid
+        valid_from:
+          type: string
+          format: date
+          title: From
+        valid_to:
+          type: string
+          format: date
+          nullable: true
+          title: Until
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 200
+      required:
+      - reason
+      - room
+      - valid_from
+    RoomRequest:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        property:
+          type: string
+          format: uuid
+        number:
+          type: string
+          minLength: 1
+          maxLength: 10
+        floor:
+          type: integer
+          maximum: 100
+          minimum: -5
+        building:
+          type: string
+          format: uuid
+          nullable: true
+        room_type:
+          type: string
+          format: uuid
+        amenities:
+          type: array
+          items:
+            type: string
+            format: uuid
+        is_active:
+          type: boolean
+          title: Активен
+        notes:
+          type: string
+      required:
+      - floor
+      - number
+      - property
+      - room_type
+    RoomType:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          title: Име
+          maxLength: 100
+        translations:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 100
+        is_active:
+          type: boolean
+          title: Активен
+        is_deleted:
+          type: boolean
+          readOnly: true
+        property:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 10
+        description:
+          type: string
+        standard_occupancy:
+          type: integer
+          maximum: 50
+          minimum: 1
+        max_adults:
+          type: integer
+          maximum: 50
+          minimum: 1
+          title: Most adults
+        max_children:
+          type: integer
+          maximum: 50
+          minimum: 0
+          title: Most children
+        max_occupancy:
+          type: integer
+          maximum: 50
+          minimum: 1
+          title: Most guests
+        amenities:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - code
+      - id
+      - is_deleted
+      - max_adults
+      - max_occupancy
+      - name
+      - property
+      - standard_occupancy
+    RoomTypeRequest:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: Име
+          maxLength: 100
+        translations:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 100
+        is_active:
+          type: boolean
+          title: Активен
+        property:
+          type: string
+          format: uuid
+        code:
+          type: string
+          minLength: 1
+          maxLength: 10
+        description:
+          type: string
+        standard_occupancy:
+          type: integer
+          maximum: 50
+          minimum: 1
+        max_adults:
+          type: integer
+          maximum: 50
+          minimum: 1
+          title: Most adults
+        max_children:
+          type: integer
+          maximum: 50
+          minimum: 0
+          title: Most children
+        max_occupancy:
+          type: integer
+          maximum: 50
+          minimum: 1
+          title: Most guests
+        amenities:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - code
+      - max_adults
+      - max_occupancy
+      - name
+      - property
+      - standard_occupancy
+    RowError:
+      type: object
+      properties:
+        index:
+          type: integer
+          description: Position in ``rooms``, from 0.
+        message:
+          type: string
+      required:
+      - index
+      - message
     SuperadminRecoveryRequest:
       type: object
       properties:

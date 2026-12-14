@@ -25,6 +25,7 @@ interface NomenclatureFormProps<T extends NomenclatureRecord, C, U, X extends ob
   toInput: (values: CommonValues & X) => C & U;
   children?: (form: UseFormReturnType<CommonValues & X>) => ReactNode;
   onClose: () => void;
+  size?: string;
 }
 
 const OTHER_LANGUAGES = LANGUAGES.filter((language) => language !== MAIN_LANGUAGE);
@@ -60,6 +61,7 @@ export function NomenclatureForm<T extends NomenclatureRecord, C, U, X extends o
     <FormModal
       title={record ? t("crud.editTitle", { name: localName(record) }) : t("crud.newRecord")}
       form={form}
+      size={props.size}
       onClose={props.onClose}
       onSubmit={(values) => {
         const input = props.toInput(values);

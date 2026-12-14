@@ -43,6 +43,9 @@ Rules:
 * Rules that compare several rows (overlaps, "only one default") lock the parent row first.
 * `apps.nomenclatures` holds the shared lists. `name` is Bulgarian, other languages are in the JSON field
   `translations`; `name_in(language)` gives the right one. Services refer to a `VatCategory`, never to a percentage.
+* `apps.rooms`: a room type belongs to one hotel and holds the capacity and the common amenities; a room adds only
+  what is different. Room numbers are unique per hotel. Bulk operations are all or nothing. No prices here.
+* Many-to-many fields listed in `_history_m2m_fields` are kept in the history; `BaseModelViewSet` stores them.
 * Countries and currencies are stored by their ISO code and checked with `require_listed()`.
 * Messages for users go through gettext; Bulgarian texts are in `backend/locale/bg/LC_MESSAGES/django.po`
   (compile after editing, the command is at the top of the file, and commit the `.mo`).

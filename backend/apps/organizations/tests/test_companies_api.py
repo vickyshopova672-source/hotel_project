@@ -1,9 +1,8 @@
 import pytest
 
+from apps.conftest import client_for
 from apps.nomenclatures.models import Country
 from apps.organizations.models import BankAccount, Company, InvoiceBook, UserAccess
-
-from .conftest import client_for
 
 pytestmark = pytest.mark.django_db
 

@@ -2,9 +2,8 @@ from datetime import date, timedelta
 
 import pytest
 
+from apps.conftest import client_for
 from apps.organizations.models import PropertyOperator
-
-from .conftest import client_for
 
 pytestmark = pytest.mark.django_db
 

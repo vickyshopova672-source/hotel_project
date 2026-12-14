@@ -13,6 +13,7 @@ _HIDDEN_FIELDS = {
     "deleted_marker",
     "password_changed_at",
     "search_text",
+    "number_key",
 }
 MAX_ENTRIES = 200
 
@@ -21,6 +22,16 @@ def _plain(value: Any) -> Any:
     if value is None or isinstance(value, bool | int | float | str | list | dict):
         return value
     return str(value)
+
+
+def _change(change, many_to_many: dict[str, str]) -> dict[str, Any]:
+    """Many-to-many values come as rows of the linking table; show the records they point to."""
+
+    def value(raw):
+        target = many_to_many.get(change.field)
+        return sorted(str(row[target]) for row in raw) if target else _plain(raw)
+
+    return {"field": change.field, "old": value(change.old), "new": value(change.new)}
 
 
 def _entry_type(current, previous) -> str:
@@ -42,6 +53,8 @@ def record_history(instance) -> list[dict[str, Any]]:
             : MAX_ENTRIES + 1
         ]
     )
+    # Field name -> name of its column in the linking table.
+    many_to_many = {field.name: field.m2m_reverse_field_name() for field in instance._meta.many_to_many}
     entries = []
     for index, record in enumerate(records[:MAX_ENTRIES]):
         previous = records[index + 1] if index + 1 < len(records) else None
@@ -49,9 +62,9 @@ def record_history(instance) -> list[dict[str, Any]]:
         if previous is not None:
             delta = record.diff_against(previous, foreign_keys_are_objs=True)
             changes = [
-                {"field": c.field, "old": _plain(c.old), "new": _plain(c.new)}
-                for c in delta.changes
-                if c.field not in _HIDDEN_FIELDS
+                _change(change, many_to_many)
+                for change in delta.changes
+                if change.field not in _HIDDEN_FIELDS
             ]
         entry_type = _entry_type(record, previous)
         if entry_type == "changed" and not changes and previous is not None:

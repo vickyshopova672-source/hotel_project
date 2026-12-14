@@ -1,6 +1,7 @@
 import {
   Alert,
   Center,
+  Checkbox,
   Group,
   LoadingOverlay,
   Pagination,
@@ -23,7 +24,15 @@ export interface Column<T> {
   sortBy?: string;
 }
 
+/** Check boxes in front of the rows. The selection is kept by the caller, across pages. */
+export interface Selection<T> {
+  has: (row: T) => boolean;
+  toggle: (rows: T[], selected: boolean) => void;
+  labelOf: (row: T) => string;
+}
+
 interface DataTableProps<T> {
+  selection?: Selection<T>;
   columns: Column<T>[];
   rows: T[] | undefined;
   rowKey: (row: T) => string | number;
@@ -47,7 +56,7 @@ function nextOrdering(current: string | undefined, field: string): string | unde
 export function DataTable<T>(props: DataTableProps<T>) {
   const { t } = useTranslation();
   const errorMessage = useErrorMessage();
-  const { columns, rows, ordering, rowActions } = props;
+  const { columns, rows, ordering, rowActions, selection } = props;
   const pages = Math.max(1, Math.ceil(props.count / props.pageSize));
 
   if (props.error) {
@@ -65,6 +74,16 @@ export function DataTable<T>(props: DataTableProps<T>) {
         <Table highlightOnHover verticalSpacing="sm">
           <Table.Thead>
             <Table.Tr>
+              {selection && (
+                <Table.Th w={1}>
+                  <Checkbox
+                    aria-label={t("crud.selectPage")}
+                    checked={!!rows?.length && rows.every(selection.has)}
+                    indeterminate={!!rows?.some(selection.has) && !rows.every(selection.has)}
+                    onChange={(event) => selection.toggle(rows ?? [], event.currentTarget.checked)}
+                  />
+                </Table.Th>
+              )}
               {columns.map((column) => (
                 <HeaderCell
                   key={column.key}
@@ -79,6 +98,15 @@ export function DataTable<T>(props: DataTableProps<T>) {
           <Table.Tbody>
             {rows?.map((row) => (
               <Table.Tr key={props.rowKey(row)}>
+                {selection && (
+                  <Table.Td>
+                    <Checkbox
+                      aria-label={t("crud.selectNamed", { name: selection.labelOf(row) })}
+                      checked={selection.has(row)}
+                      onChange={(event) => selection.toggle([row], event.currentTarget.checked)}
+                    />
+                  </Table.Td>
+                )}
                 {columns.map((column) => (
                   <Table.Td key={column.key}>{column.render(row)}</Table.Td>
                 ))}

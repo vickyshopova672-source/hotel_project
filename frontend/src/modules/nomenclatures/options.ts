@@ -3,9 +3,11 @@ import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
+  amenities,
   amenityCategories,
   countries,
   currencies,
+  fetchAmenities,
   fetchAmenityCategories,
   fetchCountries,
   fetchCurrencies,
@@ -45,6 +47,26 @@ function useOptions<T extends NomenclatureRecord>(
       .sort((a, b) => Number(b.active) - Number(a.active) || a.label.localeCompare(b.label, i18n.language))
       .map(({ value, label }) => ({ value, label }));
   }, [data, valueOf, prefixWithValue, localName, t, i18n.language]);
+}
+
+/** Amenities for <MultiSelect>, grouped by category. */
+export function useAmenityOptions() {
+  const localName = useLocalName();
+  const categories = useAmenityCategoryOptions();
+  const { data } = useQuery({ queryKey: [amenities.key, "options"], queryFn: fetchAmenities });
+  const groups = categories
+    .map(({ value, label }) => ({
+      group: label,
+      items: (data ?? [])
+        .filter((amenity) => amenity.category === value && amenity.is_active !== false)
+        .map((amenity) => ({ value: amenity.id, label: localName(amenity) })),
+    }))
+    .filter(({ items }) => items.length > 0);
+  // Chosen earlier and deactivated since: kept, so that saving the form does not show an id.
+  const inactive = (data ?? [])
+    .filter((amenity) => amenity.is_active === false)
+    .map((amenity) => ({ value: amenity.id, label: localName(amenity) }));
+  return { groups, inactive };
 }
 
 const byCode = (record: { code: string }) => record.code;

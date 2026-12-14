@@ -1,9 +1,13 @@
 import { useTranslation } from "react-i18next";
 
+import { usePermissions } from "../../auth/permissions";
 import { ActiveBadge } from "../../crud/ActiveBadge";
 import { RecordPage } from "../../crud/RecordPage";
 import { useLabels } from "../../i18n/useLabels";
-import { hotels } from "../organizations/api";
+import { type Hotel, hotels } from "../organizations/api";
+import { OutagesTab } from "../rooms/OutagesTab";
+import { RoomsTab } from "../rooms/RoomsTab";
+import { RoomTypesTab } from "../rooms/RoomTypesTab";
 import { BuildingsTab } from "./BuildingsTab";
 import { OperatorsTab } from "./OperatorsTab";
 import { OutletsTab } from "./OutletsTab";
@@ -11,6 +15,7 @@ import { OutletsTab } from "./OutletsTab";
 export function HotelPage() {
   const { t } = useTranslation();
   const { formatValue } = useLabels();
+  const canSeeRooms = usePermissions()("rooms.view");
   return (
     <RecordPage
       resource={hotels}
@@ -31,6 +36,25 @@ export function HotelPage() {
         },
       ]}
       tabs={[
+        ...(canSeeRooms
+          ? [
+              {
+                key: "rooms",
+                label: t("rooms.rooms"),
+                render: (hotel: Hotel) => <RoomsTab hotelId={hotel.id} />,
+              },
+              {
+                key: "types",
+                label: t("rooms.types"),
+                render: (hotel: Hotel) => <RoomTypesTab hotelId={hotel.id} />,
+              },
+              {
+                key: "outages",
+                label: t("rooms.outages"),
+                render: (hotel: Hotel) => <OutagesTab hotelId={hotel.id} />,
+              },
+            ]
+          : []),
         {
           key: "operators",
           label: t("hotels.operators"),

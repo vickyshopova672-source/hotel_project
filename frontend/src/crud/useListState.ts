@@ -12,6 +12,7 @@ export function useListState() {
   const [ordering, setOrdering] = useState<string>();
   const [deleted, setDeleted] = useState(false);
   const [page, setPage] = useState(1);
+  const [filters, setFilters] = useState<Record<string, string>>({});
 
   const fromFirstPage =
     <V>(setter: (value: V) => void) =>
@@ -23,6 +24,7 @@ export function useListState() {
   const params: ListParams = {
     page,
     page_size: PAGE_SIZE,
+    ...filters,
     ...(debouncedSearch && { search: debouncedSearch }),
     ...(ordering && { ordering }),
     ...(deleted && { deleted }),
@@ -36,5 +38,14 @@ export function useListState() {
     deleted,
     setDeleted: fromFirstPage(setDeleted),
     setPage,
+    filters,
+    setFilter: fromFirstPage(({ name, value }: { name: string; value: string | null }) =>
+      setFilters((previous) => {
+        const next = { ...previous };
+        if (value) next[name] = value;
+        else delete next[name];
+        return next;
+      }),
+    ),
   };
 }

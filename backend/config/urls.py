@@ -29,6 +29,7 @@ from apps.organizations.api.views import (
     PropertyViewSet,
     UserAccessView,
 )
+from apps.rooms.api.views import RoomOutageViewSet, RoomTypeViewSet, RoomViewSet
 
 router = SimpleRouter()
 router.register("users", UserViewSet, basename="user")
@@ -51,6 +52,9 @@ router.register("meal-plans", MealPlanViewSet, basename="meal-plan")
 router.register("age-groups", AgeGroupViewSet, basename="age-group")
 router.register("amenity-categories", AmenityCategoryViewSet, basename="amenity-category")
 router.register("amenities", AmenityViewSet, basename="amenity")
+router.register("room-types", RoomTypeViewSet, basename="room-type")
+router.register("rooms", RoomViewSet, basename="room")
+router.register("room-outages", RoomOutageViewSet, basename="room-outage")
 
 api_v1 = [
     path("health/", HealthView.as_view(), name="health"),

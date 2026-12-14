@@ -12,6 +12,9 @@ import { useLocalName } from "./options";
 interface NomenclatureListProps<T extends NomenclatureRecord> {
   resource: Omit<Resource<T>, "create" | "update">;
   title: string;
+  /** Inside the page of another record (room types of a hotel). */
+  filter?: Record<string, string>;
+  createLabel?: string;
   /** Shown between the name and the status. */
   columns?: Column<T>[];
   /** For nomenclatures whose records have their own page. */
@@ -45,7 +48,8 @@ export function NomenclatureList<T extends NomenclatureRecord>(props: Nomenclatu
     <ResourcePage
       resource={props.resource}
       title={props.title}
-      createLabel={t("crud.add")}
+      filter={props.filter}
+      createLabel={props.createLabel ?? t("crud.add")}
       columns={columns}
       nameOf={localName}
       canDelete={props.canDelete}

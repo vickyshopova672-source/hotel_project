@@ -48,7 +48,7 @@ def _active_dependents(instance: SoftDeleteModel) -> list[dict]:
     """
     blockers = []
     for rel in instance._meta.related_objects:
-        if rel.hidden or rel.many_to_many:
+        if rel.hidden:
             continue
         if rel.get_accessor_name() in instance.soft_delete_ignored_relations:
             continue

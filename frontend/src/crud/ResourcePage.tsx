@@ -1,4 +1,16 @@
-import { ActionIcon, Button, Group, Menu, Stack, Switch, TextInput, Title } from "@mantine/core";
+import {
+  ActionIcon,
+  Button,
+  Group,
+  Menu,
+  Paper,
+  Select,
+  Stack,
+  Switch,
+  Text,
+  TextInput,
+  Title,
+} from "@mantine/core";
 import {
   IconDots,
   IconHistory,
@@ -31,7 +43,14 @@ interface ResourcePageProps<T extends RecordBase> {
   title: string;
   /** Inside the page of another record: smaller title, only the records matching `filter`. */
   filter?: Record<string, string>;
-  createLabel: string;
+  /** Without it the records are created elsewhere. */
+  createLabel?: string;
+  /** More buttons next to "create"; shown only with the right to manage. */
+  headerActions?: ReactNode;
+  /** Drop-down filters; `name` is the query parameter. */
+  selects?: { name: string; label: string; data: { value: string; label: string }[] }[];
+  /** Enables selecting rows; renders the buttons for what can be done with them. */
+  bulkActions?: (selected: T[], clear: () => void) => ReactNode;
   columns: Column<T>[];
   nameOf: (record: T) => string;
   /** The create/edit dialog; `record` is null when creating. */
@@ -51,6 +70,17 @@ export function ResourcePage<T extends RecordBase>(props: ResourcePageProps<T>) 
   const list = useListState();
   const [dialog, setDialog] = useState<Dialog<T>>(null);
   const closeDialog = () => setDialog(null);
+  const [selected, setSelected] = useState<Map<string, T>>(new Map());
+  const selectable = props.bulkActions && canManage && !list.deleted;
+  const toggle = (rows: T[], on: boolean) =>
+    setSelected((previous) => {
+      const next = new Map(previous);
+      for (const row of rows) {
+        if (on) next.set(row.id, row);
+        else next.delete(row.id);
+      }
+      return next;
+    });
 
   const query = useQuery({
     queryKey: [resource.key, "list", props.filter, list.params],
@@ -64,6 +94,7 @@ export function ResourcePage<T extends RecordBase>(props: ResourcePageProps<T>) 
   const remove = useAction((record: T) => resource.remove(record.id), {
     successMessage: t("crud.deleted"),
     onSuccess: () => {
+      if (dialog?.type === "delete") toggle([dialog.record], false);
       closeDialog();
       leaveEmptyPage();
     },
@@ -134,12 +165,17 @@ export function ResourcePage<T extends RecordBase>(props: ResourcePageProps<T>) 
       <Group justify="space-between">
         <Title order={props.filter ? 3 : 2}>{props.title}</Title>
         {canManage && (
-          <Button
-            leftSection={<IconPlus size={18} />}
-            onClick={() => setDialog({ type: "form", record: null })}
-          >
-            {props.createLabel}
-          </Button>
+          <Group>
+            {props.headerActions}
+            {props.createLabel && (
+              <Button
+                leftSection={<IconPlus size={18} />}
+                onClick={() => setDialog({ type: "form", record: null })}
+              >
+                {props.createLabel}
+              </Button>
+            )}
+          </Group>
         )}
       </Group>
 
@@ -150,8 +186,21 @@ export function ResourcePage<T extends RecordBase>(props: ResourcePageProps<T>) 
           leftSection={<IconSearch size={16} />}
           value={list.search}
           onChange={(event) => list.setSearch(event.currentTarget.value)}
-          w={320}
+          w={props.selects ? 220 : 320}
         />
+        {props.selects?.map(({ name, label, data }) => (
+          <Select
+            key={name}
+            aria-label={label}
+            placeholder={label}
+            clearable
+            searchable
+            w={190}
+            data={data}
+            value={list.filters[name] ?? null}
+            onChange={(value) => list.setFilter({ name, value })}
+          />
+        ))}
         {canManage && (
           <Switch
             label={t("crud.showDeleted")}
@@ -161,7 +210,20 @@ export function ResourcePage<T extends RecordBase>(props: ResourcePageProps<T>) 
         )}
       </Group>
 
+      {selectable && selected.size > 0 && (
+        <Paper withBorder p="xs">
+          <Group>
+            <Text size="sm">{t("crud.selected", { total: selected.size })}</Text>
+            {props.bulkActions?.([...selected.values()], () => setSelected(new Map()))}
+            <Button variant="subtle" size="xs" color="gray" onClick={() => setSelected(new Map())}>
+              {t("crud.clearSelection")}
+            </Button>
+          </Group>
+        </Paper>
+      )}
+
       <DataTable
+        selection={selectable ? { has: (row) => selected.has(row.id), toggle, labelOf: nameOf } : undefined}
         columns={props.columns}
         rows={query.data?.results}
         rowKey={(record) => record.id}

@@ -142,3 +142,28 @@ msgstr "Крайната възраст е преди началната."
 #, python-format
 msgid "Unknown languages: %(codes)s"
 msgstr "Непознати езици: %(codes)s"
+
+msgid "Must not exceed the most guests."
+msgstr "Не може да е повече от максималния брой гости."
+
+msgid "Must not exceed the adults and children together."
+msgstr "Не може да е повече от възрастните и децата общо."
+
+msgid "The room type belongs to another hotel."
+msgstr "Видът стая е от друг хотел."
+
+msgid "The building belongs to another hotel."
+msgstr "Сградата е от друг хотел."
+
+msgid "There is already a room with this number."
+msgstr "Вече има стая с този номер."
+
+msgid "The number is repeated in the list."
+msgstr "Номерът се повтаря в списъка."
+
+msgid "The room is already out of order in this period."
+msgstr "Стаята вече е извън употреба през този период."
+
+#, python-format
+msgid "Select at most %(count)s rooms."
+msgstr "Изберете най-много %(count)s стаи."

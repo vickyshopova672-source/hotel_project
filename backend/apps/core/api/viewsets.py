@@ -65,9 +65,22 @@ class BaseModelViewSet(
         """Validate and save ``instance``, which already has the new values."""
         save_record(instance)
 
+    def _split_many_to_many(self, serializer) -> tuple[dict, dict]:
+        """Many-to-many values can be stored only after the record itself."""
+        names = {field.name for field in serializer.Meta.model._meta.many_to_many}
+        values = serializer.validated_data
+        return (
+            {name: value for name, value in values.items() if name not in names},
+            {name: value for name, value in values.items() if name in names},
+        )
+
+    @transaction.atomic
     def perform_create(self, serializer) -> None:
-        instance = serializer.Meta.model(**serializer.validated_data)
+        values, many_to_many = self._split_many_to_many(serializer)
+        instance = serializer.Meta.model(**values)
         self.save_record(instance)
+        for name, related in many_to_many.items():
+            getattr(instance, name).set(related)
         serializer.instance = instance
 
     @transaction.atomic
@@ -75,9 +88,12 @@ class BaseModelViewSet(
         # Locked and re-read, so that simultaneous changes of other fields are not lost.
         model = type(serializer.instance)
         instance = model.objects.select_for_update().get(pk=serializer.instance.pk)
-        for name, value in serializer.validated_data.items():
+        values, many_to_many = self._split_many_to_many(serializer)
+        for name, value in values.items():
             setattr(instance, name, value)
         self.save_record(instance)
+        for name, related in many_to_many.items():
+            getattr(instance, name).set(related)
         serializer.instance = instance
 
     def perform_soft_delete(self, instance) -> None:
