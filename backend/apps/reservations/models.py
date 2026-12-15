@@ -6,6 +6,7 @@
     ReservedRoom --< Guest                    who stays there: the register of guests
     ReservedRoom --< RoomStay                 in which room, when the guests are moved
     Reservation --< Payment                   what has been paid and returned
+    Reservation --< Charge                    services and penalties, besides the nights
 
 The status belongs to the reserved room, because the rooms of one reservation may have different
 dates. The agreed prices are stored: later changes of the price list do not affect them.
@@ -22,6 +23,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _now
 from django.utils.translation import gettext_lazy as _
 
+from apps.catalog.models import HotelService, Unit
 from apps.core.encryption import EncryptedTextField, mask
 from apps.core.exceptions import ConflictError
 from apps.core.models import (
@@ -32,8 +34,8 @@ from apps.core.models import (
     SoftDeleteQuerySet,
     unique_alive,
 )
-from apps.nomenclatures.models import PaymentMethod, country_code
-from apps.organizations.models import Property
+from apps.nomenclatures.models import AgeGroup, PaymentMethod, VatCategory, country_code
+from apps.organizations.models import Company, Property
 from apps.parties.models import Client
 from apps.pricing.models import CENT, PriceField, RatePlan
 from apps.rooms.models import Room, RoomType
@@ -64,8 +66,8 @@ class Source(models.TextChoices):
 
 
 class Reservation(BaseModel):
-    # The rooms are part of it. Payments are not: a reservation with payments is not deleted.
-    soft_delete_ignored_relations = ("rooms",)
+    # The rooms and the charges are part of it. Payments are not: a reservation with payments is not deleted.
+    soft_delete_ignored_relations = ("rooms", "charges")
 
     property = models.ForeignKey(Property, models.PROTECT, related_name="reservations")
     number = models.PositiveIntegerField(_("number"), editable=False)
@@ -136,7 +138,12 @@ class Reservation(BaseModel):
 
     @computed
     def total(self) -> Decimal:
-        return sum((room.price for room in self._expected), Decimal(0))
+        return sum((room.price for room in self._expected), Decimal(0)) + self.charged
+
+    @computed
+    def charged(self) -> Decimal:
+        """Services and penalties."""
+        return sum((charge.amount for charge in self.charges.all() if not charge.is_cancelled), Decimal(0))
 
     @computed
     def paid(self) -> Decimal:
@@ -170,7 +177,7 @@ class AllReservedRooms(AllObjectsManager.from_queryset(ReservedRoomQuerySet)):
 
 
 class ReservedRoom(BaseModel):
-    soft_delete_ignored_relations = ("nights", "guests", "room_stays")
+    soft_delete_ignored_relations = ("nights", "guests", "room_stays", "charges")
     part_of = "reservation"
 
     reservation = models.ForeignKey(
@@ -280,6 +287,70 @@ class Payment(BaseModel):
     @property
     def signed_amount(self) -> Decimal:
         return -self.amount if self.is_refund else self.amount
+
+
+class ChargeKind(models.TextChoices):
+    SERVICE = "service", _("Service")
+    PENALTY = "penalty", _("Penalty")
+
+
+class Charge(BaseModel):
+    """Paid besides the nights: a service, or a penalty for a cancellation or a no-show.
+
+    Never deleted: cancelled with a reason, and only while it is in no invoice.
+    """
+
+    part_of = "reservation"
+
+    reservation = models.ForeignKey(
+        Reservation, models.PROTECT, verbose_name=_("reservation"), related_name="charges"
+    )
+    reserved_room = models.ForeignKey(
+        ReservedRoom, models.PROTECT, verbose_name=_("room"), related_name="charges", null=True, blank=True
+    )
+    kind = models.CharField(_("kind"), max_length=20, choices=ChargeKind.choices, default=ChargeKind.SERVICE)
+    hotel_service = models.ForeignKey(
+        HotelService, models.PROTECT, verbose_name=_("service"), related_name="charges", null=True, blank=True
+    )
+    age_group = models.ForeignKey(
+        AgeGroup, models.PROTECT, verbose_name=_("age group"), related_name="charges", null=True, blank=True
+    )
+    # Who sells it: the company of the outlet. None: the one that runs the accommodation.
+    company = models.ForeignKey(
+        Company, models.PROTECT, verbose_name=_("company"), related_name="charges", null=True, blank=True
+    )
+    day = models.DateField(_("date"))
+    description = models.CharField(_("description"), max_length=300)
+    translations = models.JSONField(_("description in other languages"), default=dict, blank=True)
+    unit = models.CharField(_("unit"), max_length=20, choices=Unit.choices, default=Unit.PIECE)
+    quantity = models.DecimalField(
+        _("quantity"), max_digits=10, decimal_places=2, default=1, validators=[MinValueValidator(CENT)]
+    )
+    unit_price = PriceField(_("unit price with VAT"), validators=[MinValueValidator(0)])
+    # By the price list, or the proposed penalty; None if there is no price.
+    list_price = PriceField(_("by the price list"), null=True, editable=False)
+    price_reason = models.CharField(_("reason for the price"), max_length=200, blank=True)
+    amount = PriceField(_("amount"), editable=False)
+    vat_category = models.ForeignKey(
+        VatCategory, models.PROTECT, verbose_name=_("VAT category"), related_name="charges"
+    )
+    is_cancelled = models.BooleanField(_("cancelled"), default=False, editable=False)
+    cancellation_reason = models.CharField(_("reason for the cancellation"), max_length=200, blank=True)
+
+    class Meta:
+        verbose_name = _("charge")
+        verbose_name_plural = _("charges")
+        ordering = ["day", "id"]
+        constraints = [
+            models.CheckConstraint(condition=Q(quantity__gt=0), name="reservations_charge_quantity"),
+            models.CheckConstraint(condition=Q(unit_price__gte=0), name="reservations_charge_price"),
+        ]
+
+    def __str__(self) -> str:
+        return self.description
+
+    def description_in(self, language: str) -> str:
+        return self.translations.get(language) or self.description
 
 
 # --------------------------------------------------------------------------

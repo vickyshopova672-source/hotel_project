@@ -18,7 +18,8 @@ import {
   type ReservedRoom,
   reservations,
 } from "./api";
-import { CancelForm } from "./CancelForm";
+import { CancelForm, penaltyRoom } from "./CancelForm";
+import { ChargesTab } from "./ChargesTab";
 import { CheckInModal } from "./CheckInModal";
 import { GuestList } from "./GuestList";
 import { PaymentsTab } from "./PaymentsTab";
@@ -61,7 +62,10 @@ export function ReservationPage() {
         { label: t("reservations.total"), value: formatMoney(row.total) },
         { label: t("fields.deposit_amount"), value: deposit(row) },
         { label: t("reservations.paid"), value: formatMoney(row.paid) },
-        { label: t("reservations.balance"), value: formatMoney(row.balance) },
+        ...(Number(row.charged) ? [{ label: t("charges.title"), value: formatMoney(row.charged) }] : []),
+        Number(row.balance) < 0
+          ? { label: t("reservations.overpaid"), value: formatMoney(String(-Number(row.balance))) }
+          : { label: t("reservations.balance"), value: formatMoney(row.balance) },
         { label: t("fields.notes"), value: row.notes },
       ]}
       tabs={[
@@ -73,6 +77,11 @@ export function ReservationPage() {
         ...(can("guests.view")
           ? [{ key: "guests", label: t("fields.guests"), render: (row: Reservation) => <Guests row={row} /> }]
           : []),
+        {
+          key: "charges",
+          label: t("charges.title"),
+          render: (row) => <ChargesTab reservation={row} />,
+        },
         {
           key: "payments",
           label: t("reservations.payments"),
@@ -171,7 +180,10 @@ function Actions({ reservation }: { reservation: Reservation }) {
       {dialog === "cancel" && (
         <CancelForm
           message={t("reservations.cancelMessage", { number: reservation.number })}
-          onSubmit={(reason) => cancelReservation(reservation.id, reason)}
+          rooms={reservation.rooms
+            .filter(({ status }) => isOpen(status))
+            .map((room) => penaltyRoom(room, room.cancellation_penalty))}
+          onSubmit={(values) => cancelReservation(reservation.id, values)}
           onClose={close}
         />
       )}

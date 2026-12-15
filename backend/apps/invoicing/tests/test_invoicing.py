@@ -7,13 +7,13 @@ import pytest
 from django.utils import timezone
 
 from apps.audit.models import AuditEvent
-from apps.catalog.models import Unit
+from apps.catalog.models import HotelService, Service, ServiceCategory, ServicePrice, Unit
 from apps.conftest import client_for
 from apps.core.exceptions import ConflictError
 from apps.invoicing.calculation import calculate
 from apps.invoicing.models import Invoice, InvoiceLine, LineKind, TouristTaxRate
 from apps.nomenclatures.models import PaymentMethod, VatCategory
-from apps.organizations.models import BankAccount, InvoiceBook, PropertyOperator
+from apps.organizations.models import BankAccount, InvoiceBook, Outlet, PropertyOperator
 from apps.parties.services import anonymize_client
 from apps.reservations.models import Payment, ReservedRoom
 from apps.reservations.tests.conftest import book, double, maria, plan, rooms  # noqa: F401
@@ -466,3 +466,58 @@ def test_tourist_tax_rate_once_per_day(boss, hotel, tourist_tax):
     data = {"property": str(hotel.public_id), "amount": "1", "valid_from": str(tourist_tax.valid_from)}
     assert "valid_from" in errors(post(boss, "tourist-tax-rates", data))
     assert post(boss, "tourist-tax-rates", {**data, "valid_from": day(1)}).status_code == 201
+
+
+# --------------------------------------------------------------------------
+# Services and penalties
+# --------------------------------------------------------------------------
+def sell(hotel, company, name):
+    service = Service.objects.create(
+        name=name,
+        category=ServiceCategory.objects.first(),
+        vat_category=VatCategory.objects.get(name="Стандартна ставка"),
+    )
+    outlet = Outlet.objects.create(property=hotel, company=company, name=name, outlet_type="other")
+    offer = HotelService.objects.create(service=service, outlet=outlet)
+    ServicePrice.objects.create(
+        hotel_service=offer, price=10, valid_from=timezone.localdate() - timedelta(days=9)
+    )
+    return offer
+
+
+def charge(client, reservation, offer):
+    data = {"reservation": reservation["id"], "hotel_service": str(offer.public_id), "day": day(-1)}
+    response = post(client, "charges", data)
+    assert response.status_code == 201, response.json()
+    return response.json()
+
+
+def test_services_go_to_the_company_that_sells_them(boss, stay, seller, beta, hotel):
+    parking = charge(boss, stay, sell(hotel, seller, "Паркинг"))
+    charge(boss, stay, sell(hotel, beta, "Масаж"))
+
+    hotel_invoice = from_stay(boss, stay)
+    assert [item["description"][:7] for item in hotel_invoice["lines"]] == ["Нощувки", "Паркинг"]
+    assert (hotel_invoice["lines"][1]["charge"], hotel_invoice["total"]) == (parking["id"], "210.00")
+    spa_invoice = from_stay(boss, stay, company=str(beta.public_id))
+    assert [item["description"] for item in spa_invoice["lines"]] == ["Масаж"]
+    assert code(post(boss, "invoices/from-reservation", {"reservation": stay["id"]})) == "all_invoiced"
+    # It is in a draft: cancelled only after the draft is changed.
+    response = post(boss, f"charges/{parking['id']}/cancel", {"reason": "Грешка"})
+    assert code(response) == "charge_invoiced"
+    assert boss.get(f"{API}charges/{parking['id']}/").json()["is_invoiced"] is True
+
+
+def test_penalty_is_invoiced_without_vat(boss, stay, invoice_book):
+    assert post(boss, f"reservations/{stay['id']}/cancel", {"reason": "Не дойде"}).status_code == 200
+    invoice = issue(boss, from_stay(boss, stay), invoice_book)
+    (penalty,) = invoice["lines"]
+    assert (penalty["vat_rate"], penalty["vat_ground"], invoice["total"]) == (
+        "0.00",
+        "чл. 26, ал. 2 от ЗДДС",
+        "100.00",
+    )
+    # Returned with a credit note, it can be invoiced again.
+    credit = note(boss, invoice)
+    issue(boss, credit, invoice_book)
+    assert from_stay(boss, stay)["total"] == "100.00"

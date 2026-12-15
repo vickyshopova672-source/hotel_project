@@ -441,8 +441,6 @@ msgstr "Приспаднат аванс по фактура № %(number)s от 
 msgid "Advance payment for accommodation, reservation %(number)s"
 msgstr "Авансово плащане за нощувки, резервация № %(number)s"
 
-msgid "All rooms of the reservation are already in an invoice."
-msgstr "Всички стаи от резервацията вече са във фактура."
 
 msgid "Proforma invoice"
 msgstr "Проформа фактура"
@@ -671,3 +669,58 @@ msgstr "В този кочан вече има документ от %(day)s."
 
 msgid "tourist tax rates"
 msgstr "ставки на туристическия данък"
+
+msgid "charges"
+msgstr "услуги и неустойки"
+
+msgid "A charge is not deleted. Cancel it instead."
+msgstr "Услуга или неустойка не се изтрива. Анулирайте я."
+
+msgid "Everything in the reservation is already invoiced."
+msgstr "Всичко от резервацията вече е фактурирано."
+
+msgid "Choose the service."
+msgstr "Изберете услугата."
+
+msgid "Choose which VAT category is for penalties: Nomenclatures, VAT."
+msgstr "Изберете коя категория ДДС е за неустойките: Номенклатури, ДДС."
+
+msgid "Enter the reason for the penalty."
+msgstr "Въведете причината за тази неустойка."
+
+msgid "Enter the reason for the price."
+msgstr "Въведете причината за тази цена."
+
+msgid "Enter the reason."
+msgstr "Въведете причината."
+
+msgid "Penalty for a cancellation"
+msgstr "Неустойка за анулиране"
+
+msgid "Penalty for a no-show"
+msgstr "Неустойка за неявяване"
+
+msgid "The cancellation was taken back."
+msgstr "Анулирането е отменено."
+
+msgid "The charge is already in an invoice. Correct it with a credit note."
+msgstr "Вече е във фактура. Поправя се с кредитно известие."
+
+msgid "The charge is cancelled."
+msgstr "Анулирана е."
+
+msgid "The reservation is deleted."
+msgstr "Резервацията е изтрита."
+
+#, python-format
+msgid "The service has no price on %(day)s."
+msgstr "Услугата няма цена за %(day)s."
+
+msgid "The service is from another reservation or is cancelled."
+msgstr "Услугата е от друга резервация или е анулирана."
+
+msgid "The service is sold in another hotel."
+msgstr "Услугата се продава в друг хотел."
+
+msgid "You are not allowed to change the proposed penalty."
+msgstr "Нямате право да променяте предложената неустойка."

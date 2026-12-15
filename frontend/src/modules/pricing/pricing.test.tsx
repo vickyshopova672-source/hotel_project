@@ -66,7 +66,9 @@ describe("rate plans", () => {
     open(`/hotels/${HOTEL}?tab=prices`);
     expect(await screen.findByRole("link", { name: "Стандартна" })).toHaveAttribute("href", PLAN_PAGE);
     expect(await screen.findByText("Нощувка със закуска")).toBeInTheDocument();
-    expect(screen.getByText("безплатна до 3 дни преди пристигане")).toBeInTheDocument();
+    expect(
+      screen.getByText("безплатна до 3 дни преди пристигане, после първата нощувка"),
+    ).toBeInTheDocument();
   });
 
   it("shows the prices by month", async () => {

@@ -44,6 +44,7 @@ export function VatCategoriesList() {
           extra={{
             legal_ground: category?.legal_ground ?? "",
             is_accommodation: category?.is_accommodation ?? false,
+            is_penalty: category?.is_penalty ?? false,
           }}
           toInput={(values) => values}
           onClose={onClose}
@@ -60,6 +61,11 @@ export function VatCategoriesList() {
                 label={t("fields.is_accommodation")}
                 description={t("invoices.accommodationHint")}
                 {...form.getInputProps("is_accommodation", { type: "checkbox" })}
+              />
+              <Switch
+                label={t("fields.is_penalty")}
+                description={t("charges.penaltyVatHint")}
+                {...form.getInputProps("is_penalty", { type: "checkbox" })}
               />
             </>
           )}
@@ -88,6 +94,10 @@ export function VatCategoryPage() {
         {
           label: t("fields.is_accommodation"),
           value: category.is_accommodation ? t("common.yes") : t("common.no"),
+        },
+        {
+          label: t("fields.is_penalty"),
+          value: category.is_penalty ? t("common.yes") : t("common.no"),
         },
       ]}
       tabs={[

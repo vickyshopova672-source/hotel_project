@@ -1387,6 +1387,257 @@ paths:
               schema:
                 $ref: '#/components/schemas/Building'
           description: ''
+  /api/v1/charges/:
+    get:
+      operationId: charges_list
+      description: 'Never deleted: cancelled with a reason.'
+      parameters:
+      - in: query
+        name: deleted
+        schema:
+          type: boolean
+        description: List only deleted records.
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: reservation
+        schema:
+          type: string
+          format: uuid
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - charges
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedChargeList'
+          description: ''
+    post:
+      operationId: charges_create
+      description: 'Never deleted: cancelled with a reason.'
+      tags:
+      - charges
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChargeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChargeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChargeRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Charge'
+          description: ''
+  /api/v1/charges/{public_id}/:
+    get:
+      operationId: charges_retrieve
+      description: 'Never deleted: cancelled with a reason.'
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - charges
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Charge'
+          description: ''
+    patch:
+      operationId: charges_partial_update
+      description: 'Never deleted: cancelled with a reason.'
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - charges
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedChargeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedChargeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedChargeRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Charge'
+          description: ''
+    delete:
+      operationId: charges_destroy
+      description: 'Never deleted: cancelled with a reason.'
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - charges
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/charges/{public_id}/cancel/:
+    post:
+      operationId: charges_cancel_create
+      description: 'Never deleted: cancelled with a reason.'
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - charges
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Charge'
+          description: ''
+  /api/v1/charges/{public_id}/history/:
+    get:
+      operationId: charges_history_list
+      description: 'Never deleted: cancelled with a reason.'
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - charges
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/v1/charges/{public_id}/restore/:
+    post:
+      operationId: charges_restore_create
+      description: 'Never deleted: cancelled with a reason.'
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - charges
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Charge'
+          description: ''
+  /api/v1/charges/services/:
+    get:
+      operationId: charges_services_list
+      description: 'What can be added in a hotel: the active services, with the price
+        today.'
+      parameters:
+      - in: query
+        name: property
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - charges
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ServiceOffer'
+          description: ''
   /api/v1/clients/:
     get:
       operationId: clients_list
@@ -6591,13 +6842,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ReasonRequest'
+              $ref: '#/components/schemas/ReservationCancelRequest'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/ReasonRequest'
+              $ref: '#/components/schemas/ReservationCancelRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/ReasonRequest'
+              $ref: '#/components/schemas/ReservationCancelRequest'
       security:
       - cookieAuth: []
       responses:
@@ -6920,13 +7171,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ReasonRequest'
+              $ref: '#/components/schemas/RoomCancelRequest'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/ReasonRequest'
+              $ref: '#/components/schemas/RoomCancelRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/ReasonRequest'
+              $ref: '#/components/schemas/RoomCancelRequest'
       security:
       - cookieAuth: []
       responses:
@@ -7123,6 +7374,17 @@ paths:
         required: true
       tags:
       - reserved-rooms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PenaltyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PenaltyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PenaltyRequest'
       security:
       - cookieAuth: []
       responses:
@@ -11677,6 +11939,157 @@ components:
       required:
       - current_password
       - new_password
+    Charge:
+      type: object
+      description: The kind, the text, the unit and the VAT come from the service.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        reservation:
+          type: string
+          format: uuid
+        reserved_room:
+          type: string
+          format: uuid
+          nullable: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/ChargeKindEnum'
+          readOnly: true
+        hotel_service:
+          type: string
+          format: uuid
+          nullable: true
+        age_group:
+          type: string
+          format: uuid
+          nullable: true
+        company_name:
+          type: string
+          readOnly: true
+          nullable: true
+        day:
+          type: string
+          format: date
+          title: Дата
+        description:
+          type: string
+          readOnly: true
+        translations:
+          readOnly: true
+          title: Description in other languages
+        unit:
+          allOf:
+          - $ref: '#/components/schemas/UnitEnum'
+          readOnly: true
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: 'Empty: the price from the price list.'
+        list_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+        price_reason:
+          type: string
+          title: Reason for the price
+          maxLength: 200
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        vat_category_name:
+          type: string
+          readOnly: true
+        is_cancelled:
+          type: boolean
+          readOnly: true
+          title: Cancelled
+        cancellation_reason:
+          type: string
+          readOnly: true
+          title: Reason for the cancellation
+        is_invoiced:
+          type: boolean
+          readOnly: true
+        is_deleted:
+          type: boolean
+          readOnly: true
+      required:
+      - amount
+      - cancellation_reason
+      - company_name
+      - day
+      - description
+      - id
+      - is_cancelled
+      - is_deleted
+      - is_invoiced
+      - kind
+      - list_price
+      - reservation
+      - translations
+      - unit
+      - vat_category_name
+    ChargeKindEnum:
+      enum:
+      - service
+      - penalty
+      type: string
+      description: |-
+        * `service` - Service
+        * `penalty` - Penalty
+    ChargeRequest:
+      type: object
+      description: The kind, the text, the unit and the VAT come from the service.
+      properties:
+        reservation:
+          type: string
+          format: uuid
+        reserved_room:
+          type: string
+          format: uuid
+          nullable: true
+        hotel_service:
+          type: string
+          format: uuid
+          nullable: true
+        age_group:
+          type: string
+          format: uuid
+          nullable: true
+        day:
+          type: string
+          format: date
+          title: Дата
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: 'Empty: the price from the price list.'
+        price_reason:
+          type: string
+          title: Reason for the price
+          maxLength: 200
+      required:
+      - day
+      - reservation
     ChartEarlierRoom:
       type: object
       properties:
@@ -13249,6 +13662,10 @@ components:
           type: string
           format: uuid
           nullable: true
+        charge:
+          type: string
+          format: uuid
+          nullable: true
         vat_rate:
           type: string
           format: decimal
@@ -13333,6 +13750,10 @@ components:
           format: uuid
           nullable: true
         advance_invoice:
+          type: string
+          format: uuid
+          nullable: true
+        charge:
           type: string
           format: uuid
           nullable: true
@@ -13471,6 +13892,14 @@ components:
       description: |-
         * `bg` - български език
         * `en` - английски
+    LatePenaltyEnum:
+      enum:
+      - first_night
+      - whole_stay
+      type: string
+      description: |-
+        * `first_night` - The first night
+        * `whole_stay` - The whole stay
     LinkedInvoice:
       type: object
       properties:
@@ -13706,6 +14135,21 @@ components:
           items:
             $ref: '#/components/schemas/RoomStay'
           readOnly: true
+        cancellation_penalty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          readOnly: true
+          description: Proposed by the rate plan for a cancellation today; null if
+            it cannot be cancelled.
+        no_show_penalty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          readOnly: true
+          description: The same for a no-show.
         checked_in_at:
           type: string
           format: date-time
@@ -13723,6 +14167,7 @@ components:
       - adults
       - arrival
       - calculated_price
+      - cancellation_penalty
       - cancellation_reason
       - checked_in_at
       - checked_out_at
@@ -13731,6 +14176,7 @@ components:
       - id
       - is_deleted
       - nights
+      - no_show_penalty
       - price
       - rate_plan
       - rate_plan_name
@@ -14190,6 +14636,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Building'
+    PaginatedChargeList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Charge'
     PaginatedClientList:
       type: object
       required:
@@ -15128,6 +15597,43 @@ components:
         description:
           type: string
           maxLength: 500
+    PatchedChargeRequest:
+      type: object
+      description: The kind, the text, the unit and the VAT come from the service.
+      properties:
+        reservation:
+          type: string
+          format: uuid
+        reserved_room:
+          type: string
+          format: uuid
+          nullable: true
+        hotel_service:
+          type: string
+          format: uuid
+          nullable: true
+        age_group:
+          type: string
+          format: uuid
+          nullable: true
+        day:
+          type: string
+          format: date
+          title: Дата
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: 'Empty: the price from the price list.'
+        price_reason:
+          type: string
+          title: Reason for the price
+          maxLength: 200
     PatchedClientRequest:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -15800,6 +16306,10 @@ components:
           maximum: 65535
           minimum: 0
           title: Free cancellation, days before arrival
+        late_penalty:
+          allOf:
+          - $ref: '#/components/schemas/LatePenaltyEnum'
+          title: Penalty for a late cancellation
         description:
           type: string
     PatchedReservationRequest:
@@ -16295,6 +16805,9 @@ components:
         is_accommodation:
           type: boolean
           title: For the nights
+        is_penalty:
+          type: boolean
+          title: For penalties
     PatchedVatRateRequest:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -16455,6 +16968,20 @@ components:
       - method
       - paid_on
       - reservation
+    PenaltyRequest:
+      type: object
+      description: Without ``penalty`` the proposed one is charged; another amount
+        needs a reason.
+      properties:
+        penalty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        penalty_reason:
+          type: string
+          default: ''
+          maxLength: 200
     PermissionModule:
       type: object
       properties:
@@ -16830,6 +17357,10 @@ components:
           maximum: 65535
           minimum: 0
           title: Free cancellation, days before arrival
+        late_penalty:
+          allOf:
+          - $ref: '#/components/schemas/LatePenaltyEnum'
+          title: Penalty for a late cancellation
         description:
           type: string
       required:
@@ -16875,6 +17406,10 @@ components:
           maximum: 65535
           minimum: 0
           title: Free cancellation, days before arrival
+        late_penalty:
+          allOf:
+          - $ref: '#/components/schemas/LatePenaltyEnum'
+          title: Penalty for a late cancellation
         description:
           type: string
       required:
@@ -16967,6 +17502,12 @@ components:
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
           readOnly: true
+        charged:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          description: Services and penalties; already in the total.
         paid:
           type: string
           format: decimal
@@ -16983,6 +17524,7 @@ components:
       required:
       - arrival
       - balance
+      - charged
       - client
       - client_name
       - departure
@@ -16997,6 +17539,22 @@ components:
       - rooms
       - status
       - total
+    ReservationCancelRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          default: ''
+          maxLength: 200
+        penalties:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoomPenaltyRequest'
+          description: Rooms that are not here get the proposed penalty.
+        penalty_reason:
+          type: string
+          default: ''
+          maxLength: 200
     ReservationRequest:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -17177,6 +17735,21 @@ components:
           items:
             $ref: '#/components/schemas/RoomStay'
           readOnly: true
+        cancellation_penalty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          readOnly: true
+          description: Proposed by the rate plan for a cancellation today; null if
+            it cannot be cancelled.
+        no_show_penalty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          readOnly: true
+          description: The same for a no-show.
         checked_in_at:
           type: string
           format: date-time
@@ -17197,6 +17770,7 @@ components:
       - adults
       - arrival
       - calculated_price
+      - cancellation_penalty
       - cancellation_reason
       - checked_in_at
       - checked_out_at
@@ -17205,6 +17779,7 @@ components:
       - id
       - is_deleted
       - nights
+      - no_show_penalty
       - price
       - rate_plan
       - rate_plan_name
@@ -17466,6 +18041,24 @@ components:
           type: integer
       required:
       - updated
+    RoomCancelRequest:
+      type: object
+      description: Without ``penalty`` the proposed one is charged; another amount
+        needs a reason.
+      properties:
+        reason:
+          type: string
+          default: ''
+          maxLength: 200
+        penalty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        penalty_reason:
+          type: string
+          default: ''
+          maxLength: 200
     RoomChart:
       type: object
       properties:
@@ -17592,6 +18185,19 @@ components:
       - reason
       - room
       - valid_from
+    RoomPenaltyRequest:
+      type: object
+      properties:
+        reserved_room:
+          type: string
+          format: uuid
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - amount
+      - reserved_room
     RoomRequest:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -17927,6 +18533,34 @@ components:
           title: Активен
       required:
       - name
+    ServiceOffer:
+      type: object
+      description: A service that can be added to a reservation in this hotel.
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          readOnly: true
+        unit:
+          type: string
+        outlet_name:
+          type: string
+        company_name:
+          type: string
+        current_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+      required:
+      - company_name
+      - current_price
+      - id
+      - name
+      - outlet_name
+      - unit
     ServicePrice:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -18814,6 +19448,9 @@ components:
         is_accommodation:
           type: boolean
           title: For the nights
+        is_penalty:
+          type: boolean
+          title: For penalties
         current_rate:
           type: string
           format: decimal
@@ -18850,6 +19487,9 @@ components:
         is_accommodation:
           type: boolean
           title: For the nights
+        is_penalty:
+          type: boolean
+          title: For penalties
       required:
       - name
     VatRate:

@@ -102,6 +102,9 @@ def _check_line(invoice: Invoice, line: InvoiceLine) -> None:
             raise ValidationError({"lines": _("This advance cannot be deducted here.")})
     if line.reserved_room and line.reserved_room.reservation_id != invoice.reservation_id:
         raise ValidationError({"lines": _("The room is from another reservation.")})
+    charge = line.charge
+    if charge and (charge.reservation_id != invoice.reservation_id or charge.is_cancelled):
+        raise ValidationError({"lines": _("The service is from another reservation or is cancelled.")})
 
 
 @transaction.atomic
@@ -366,8 +369,9 @@ def copy_lines(invoice: Invoice) -> list[InvoiceLine]:
         "vat_category",
         "reserved_room",
         "advance_invoice",
+        "charge",
     )
-    lines = invoice.lines.select_related("vat_category", "reserved_room", "advance_invoice")
+    lines = invoice.lines.select_related("vat_category", "reserved_room", "advance_invoice", "charge")
     return [InvoiceLine(**{name: getattr(line, name) for name in copied}) for line in lines]
 
 

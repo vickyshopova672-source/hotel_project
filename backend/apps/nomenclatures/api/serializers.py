@@ -62,7 +62,13 @@ class VatCategorySerializer(NomenclatureSerializer):
 
     class Meta(NomenclatureSerializer.Meta):
         model = VatCategory
-        fields = [*NomenclatureSerializer.Meta.fields, "legal_ground", "is_accommodation", "current_rate"]
+        fields = [
+            *NomenclatureSerializer.Meta.fields,
+            "legal_ground",
+            "is_accommodation",
+            "is_penalty",
+            "current_rate",
+        ]
 
 
 class VatRateSerializer(CreateOnlyFieldsMixin, serializers.ModelSerializer):

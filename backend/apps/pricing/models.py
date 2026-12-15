@@ -33,6 +33,13 @@ class PriceField(models.DecimalField):
         super().__init__(*args, **{"max_digits": 10, "decimal_places": 2, **kwargs})
 
 
+class LatePenalty(models.TextChoices):
+    """What a guest pays who cancels after the free term."""
+
+    FIRST_NIGHT = "first_night", _("The first night")
+    WHOLE_STAY = "whole_stay", _("The whole stay")
+
+
 class RatePlan(Nomenclature):
     """Conditions under which rooms are sold. Each plan has prices of its own."""
 
@@ -52,6 +59,13 @@ class RatePlan(Nomenclature):
     is_refundable = models.BooleanField(_("refundable"), default=True)
     free_cancellation_days = models.PositiveSmallIntegerField(
         _("free cancellation, days before arrival"), default=0
+    )
+    # Also for a no-show. A plan that is not refundable always takes the whole stay.
+    late_penalty = models.CharField(
+        _("penalty for a late cancellation"),
+        max_length=20,
+        choices=LatePenalty.choices,
+        default=LatePenalty.FIRST_NIGHT,
     )
     description = models.TextField(_("description"), blank=True)
 

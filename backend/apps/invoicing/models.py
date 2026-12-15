@@ -27,7 +27,7 @@ from apps.nomenclatures.models import PaymentMethod, VatCategory
 from apps.organizations.models import Company, InvoiceBook, Property
 from apps.parties.models import Client
 from apps.pricing.models import PriceField
-from apps.reservations.models import Reservation, ReservedRoom
+from apps.reservations.models import Charge, Reservation, ReservedRoom
 
 
 class Kind(models.TextChoices):
@@ -206,13 +206,14 @@ class InvoiceLine(models.Model):
     vat_category = models.ForeignKey(
         VatCategory, models.PROTECT, verbose_name=_("VAT category"), related_name="invoice_lines"
     )
-    # Which stay or advance it is for, so that nothing is invoiced twice.
+    # Which stay, service, penalty or advance it is for, so that nothing is invoiced twice.
     reserved_room = models.ForeignKey(
         ReservedRoom, models.PROTECT, related_name="invoice_lines", null=True, blank=True
     )
     advance_invoice = models.ForeignKey(
         Invoice, models.PROTECT, related_name="deductions", null=True, blank=True
     )
+    charge = models.ForeignKey(Charge, models.PROTECT, related_name="invoice_lines", null=True, blank=True)
 
     vat_rate = models.DecimalField(_("VAT, %"), max_digits=5, decimal_places=2, editable=False)
     vat_ground = models.CharField(_("legal ground for no VAT"), max_length=200, blank=True, editable=False)

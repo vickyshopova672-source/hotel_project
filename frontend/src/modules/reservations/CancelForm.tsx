@@ -1,28 +1,115 @@
-import { Text, TextInput } from "@mantine/core";
+import { NumberInput, Stack, Text, TextInput } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useTranslation } from "react-i18next";
 
+import { usePermissions } from "../../auth/permissions";
 import { FormModal } from "../../crud/FormModal";
 
+/** A room that is dropped, with the penalty that the rate plan proposes for it. */
+export interface PenaltyRoom {
+  id: string;
+  name: string;
+  proposed: string;
+}
+
+export const penaltyRoom = (
+  room: { id: string; room_number?: string | null; room_type_name: string },
+  proposed: string | null,
+): PenaltyRoom => ({
+  id: room.id,
+  name: [room.room_number, room.room_type_name].filter(Boolean).join(" · "),
+  proposed: proposed ?? "0",
+});
+
+export interface CancelValues {
+  reason: string;
+  /** Only the changed ones; the others get the proposed penalty. */
+  penalties: Record<string, string>;
+  penaltyReason: string;
+}
+
 interface CancelFormProps {
+  title?: string;
   message: string;
-  onSubmit: (reason: string) => Promise<unknown>;
+  /** A no-show has no reason of its own. */
+  withReason?: boolean;
+  rooms: PenaltyRoom[];
+  onSubmit: (values: CancelValues) => Promise<unknown>;
   onClose: () => void;
 }
 
-export function CancelForm({ message, onSubmit, onClose }: CancelFormProps) {
+type Amounts = Record<string, number | string>;
+
+const changedRooms = (rooms: PenaltyRoom[], amounts: Amounts) =>
+  rooms.filter(({ id, proposed }) => Number(amounts[id] || 0) !== Number(proposed));
+
+export function CancelForm({ title, message, withReason = true, rooms, onSubmit, onClose }: CancelFormProps) {
   const { t } = useTranslation();
-  const form = useForm({ initialValues: { reason: "" } });
+  const mayChange = usePermissions()("reservations.price");
+  const form = useForm({
+    initialValues: {
+      reason: "",
+      amounts: Object.fromEntries(rooms.map(({ id, proposed }) => [id, Number(proposed)])) as Amounts,
+      penalty_reason: "",
+    },
+    validate: {
+      penalty_reason: (value, { amounts }) =>
+        changedRooms(rooms, amounts).length > 0 && !value.trim() ? t("validation.required") : null,
+    },
+  });
+  const changed = changedRooms(rooms, form.values.amounts);
+  // Nothing to show when there is no penalty and it cannot be set.
+  const shown = rooms.filter(({ proposed }) => mayChange || Number(proposed) > 0);
   return (
     <FormModal
-      title={t("reservations.cancelTitle")}
+      title={title ?? t("reservations.cancelTitle")}
       form={form}
-      successMessage={t("reservations.cancelled")}
+      successMessage={title ? t("crud.saved") : t("reservations.cancelled")}
       onClose={onClose}
-      onSubmit={({ reason }) => onSubmit(reason.trim())}
+      onSubmit={({ reason, amounts, penalty_reason }) =>
+        onSubmit({
+          reason: reason.trim(),
+          penalties: Object.fromEntries(
+            changedRooms(rooms, amounts).map(({ id }) => [id, String(amounts[id] || 0)]),
+          ),
+          penaltyReason: penalty_reason.trim(),
+        })
+      }
     >
       <Text>{message}</Text>
-      <TextInput label={t("fields.reason")} maxLength={200} {...form.getInputProps("reason")} />
+      {withReason && (
+        <TextInput label={t("fields.reason")} maxLength={200} {...form.getInputProps("reason")} />
+      )}
+      {shown.length > 0 && (
+        <Stack gap="xs">
+          <div>
+            <Text fw={600}>{t("charges.penalty")}</Text>
+            <Text size="xs" c="dimmed">
+              {t("charges.penaltyHint")}
+            </Text>
+          </div>
+          {shown.map((room) => (
+            <NumberInput
+              key={room.id}
+              label={shown.length > 1 ? room.name : t("fields.amount")}
+              min={0}
+              decimalScale={2}
+              allowNegative={false}
+              suffix=" €"
+              disabled={!mayChange}
+              {...form.getInputProps(`amounts.${room.id}`)}
+            />
+          ))}
+          {changed.length > 0 && (
+            <TextInput
+              label={t("charges.penaltyReason")}
+              required
+              maxLength={200}
+              {...form.getInputProps("penalty_reason")}
+            />
+          )}
+        </Stack>
+      )}
     </FormModal>
   );
 }

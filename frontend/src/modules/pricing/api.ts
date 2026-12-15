@@ -2,6 +2,7 @@ import { api, type Schemas, unwrap } from "../../api/client";
 import { makeResource } from "../../crud/resource";
 
 export type RatePlan = Schemas["RatePlan"];
+export type LatePenalty = Schemas["LatePenaltyEnum"];
 export type OccupancyDiscount = Schemas["OccupancyDiscount"];
 export type ExtraPersonCharge = Schemas["ExtraPersonCharge"];
 export type Offer = Schemas["Offer"];

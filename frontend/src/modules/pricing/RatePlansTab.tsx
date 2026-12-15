@@ -1,16 +1,19 @@
 import { NumberInput, Select, SimpleGrid, Switch, Text, Textarea, TextInput } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 
+import { useChoices } from "../../i18n/useChoices";
+
 import { NomenclatureForm } from "../nomenclatures/NomenclatureForm";
 import { NomenclatureList } from "../nomenclatures/NomenclatureList";
 import { useMealPlanOptions } from "../nomenclatures/options";
-import { ratePlans } from "./api";
+import { type LatePenalty, ratePlans } from "./api";
 import { useCancellationText } from "./useCancellationText";
 
 export function RatePlansTab({ hotelId }: { hotelId: string }) {
   const { t } = useTranslation();
   const mealPlans = useMealPlanOptions();
   const cancellation = useCancellationText();
+  const penalties = useChoices("late_penalty");
   return (
     <NomenclatureList
       resource={ratePlans}
@@ -42,6 +45,7 @@ export function RatePlansTab({ hotelId }: { hotelId: string }) {
             meal_plan: plan?.meal_plan ?? (null as string | null),
             is_refundable: plan?.is_refundable ?? true,
             free_cancellation_days: (plan?.free_cancellation_days ?? 1) as number | string,
+            late_penalty: plan?.late_penalty ?? "first_night",
             description: plan?.description ?? "",
           }}
           required={["code", "meal_plan", "free_cancellation_days"]}
@@ -51,6 +55,7 @@ export function RatePlansTab({ hotelId }: { hotelId: string }) {
             code: values.code.trim().toUpperCase(),
             meal_plan: values.meal_plan ?? "",
             free_cancellation_days: Number(values.free_cancellation_days),
+            late_penalty: values.late_penalty as LatePenalty,
           })}
           onClose={onClose}
         >
@@ -76,15 +81,24 @@ export function RatePlansTab({ hotelId }: { hotelId: string }) {
                 {...form.getInputProps("is_refundable", { type: "checkbox" })}
               />
               {form.values.is_refundable ? (
-                <NumberInput
-                  label={t("fields.free_cancellation_days")}
-                  required
-                  min={0}
-                  max={365}
-                  allowDecimal={false}
-                  allowNegative={false}
-                  {...form.getInputProps("free_cancellation_days")}
-                />
+                <SimpleGrid cols={2}>
+                  <NumberInput
+                    label={t("fields.free_cancellation_days")}
+                    required
+                    min={0}
+                    max={365}
+                    allowDecimal={false}
+                    allowNegative={false}
+                    {...form.getInputProps("free_cancellation_days")}
+                  />
+                  <Select
+                    label={t("fields.late_penalty")}
+                    description={t("prices.latePenaltyHint")}
+                    allowDeselect={false}
+                    data={penalties}
+                    {...form.getInputProps("late_penalty")}
+                  />
+                </SimpleGrid>
               ) : (
                 <Text size="sm" c="dimmed">
                   {t("prices.nonRefundableHint")}

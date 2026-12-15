@@ -16,7 +16,7 @@ export interface LineValues {
   quantity: NumberValue;
   unit_price: NumberValue;
   vat_category: string | null;
-  link: Pick<LineInput, "kind" | "reserved_room" | "advance_invoice">;
+  link: Pick<LineInput, "kind" | "reserved_room" | "advance_invoice" | "charge">;
 }
 
 const emptyTranslations = () => Object.fromEntries(OTHER_LANGUAGES.map((language) => [language, ""]));
@@ -41,7 +41,12 @@ export const toValues = (line: InvoiceLine): LineValues =>
     quantity: Number(line.quantity ?? 1),
     unit_price: Number(line.unit_price),
     vat_category: line.vat_category,
-    link: { kind: line.kind, reserved_room: line.reserved_room, advance_invoice: line.advance_invoice },
+    link: {
+      kind: line.kind,
+      reserved_room: line.reserved_room,
+      advance_invoice: line.advance_invoice,
+      charge: line.charge,
+    },
   });
 
 export const toInput = (line: LineValues): LineInput => ({

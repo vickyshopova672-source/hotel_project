@@ -27,6 +27,7 @@ class RatePlanSerializer(NomenclatureSerializer):
             "meal_plan",
             "is_refundable",
             "free_cancellation_days",
+            "late_penalty",
             "description",
         ]
         create_only_fields = ["property"]

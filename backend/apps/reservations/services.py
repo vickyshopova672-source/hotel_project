@@ -21,6 +21,7 @@ from apps.pricing.calculator import calculate_nights, check_stay
 from apps.pricing.models import CENT
 
 from .availability import free_by_night, free_rooms_for, nights, remaining_period
+from .charges import charge_penalty, drop_penalties
 from .guests import forget_guests
 from .models import OPEN, Payment, Reservation, ReservedNight, ReservedRoom, Status
 
@@ -270,9 +271,20 @@ def confirm(reservation: Reservation) -> None:
     check_rooms_free(reservation)
 
 
-def _drop(reserved: ReservedRoom, status: str, reason: str) -> None:
+Penalties = dict[int, Decimal]  # by reserved room; a room that is not in it gets the proposed one
+
+
+def _drop(
+    reserved: ReservedRoom,
+    status: str,
+    reason: str,
+    penalties: Penalties | None = None,
+    penalty_reason: str = "",
+) -> None:
     if reserved.status not in OPEN:
         raise ConflictError(_("This reserved room cannot be changed any more."), code="room_not_open")
+    amount = (penalties or {}).get(reserved.pk)
+    charge_penalty(reserved, no_show=status == Status.NO_SHOW, amount=amount, reason=penalty_reason)
     reserved.status = status
     reserved.cancellation_reason = reason
     save_record(reserved)
@@ -280,28 +292,38 @@ def _drop(reserved: ReservedRoom, status: str, reason: str) -> None:
 
 
 @transaction.atomic
-def cancel_room(reserved: ReservedRoom, *, reason: str = "") -> None:
-    _drop(ReservedRoom.objects.select_for_update().get(pk=reserved.pk), Status.CANCELLED, reason)
+def cancel_room(
+    reserved: ReservedRoom, *, reason: str = "", penalty: Decimal | None = None, penalty_reason: str = ""
+) -> None:
+    reserved = ReservedRoom.objects.select_for_update().get(pk=reserved.pk)
+    penalties = {} if penalty is None else {reserved.pk: penalty}
+    _drop(reserved, Status.CANCELLED, reason, penalties, penalty_reason)
 
 
 @transaction.atomic
-def cancel(reservation: Reservation, *, reason: str = "") -> None:
+def cancel(
+    reservation: Reservation,
+    *,
+    reason: str = "",
+    penalties: Penalties | None = None,
+    penalty_reason: str = "",
+) -> None:
     """Cancels every room that has not been used yet."""
     rooms = list(reservation.rooms.select_for_update().filter(status__in=OPEN))
     if not rooms:
         raise ConflictError(_("There is nothing to cancel."), code="nothing_to_cancel")
     for reserved in rooms:
-        _drop(reserved, Status.CANCELLED, reason)
+        _drop(reserved, Status.CANCELLED, reason, penalties, penalty_reason)
 
 
 @transaction.atomic
-def mark_no_show(reserved: ReservedRoom) -> None:
+def mark_no_show(reserved: ReservedRoom, *, penalty: Decimal | None = None, penalty_reason: str = "") -> None:
     reserved = ReservedRoom.objects.select_for_update().get(pk=reserved.pk)
     if reserved.status != Status.CONFIRMED or reserved.arrival > timezone.localdate():
         raise ConflictError(
             _("Only a confirmed guest whose arrival date has come can be a no-show."), code="not_due_yet"
         )
-    _drop(reserved, Status.NO_SHOW, "")
+    _drop(reserved, Status.NO_SHOW, "", {} if penalty is None else {reserved.pk: penalty}, penalty_reason)
 
 
 @transaction.atomic
@@ -311,6 +333,7 @@ def reopen_room(reserved: ReservedRoom) -> None:
     reserved = ReservedRoom.objects.select_for_update().get(pk=reserved.pk)
     if reserved.status not in (Status.CANCELLED, Status.NO_SHOW):
         raise ConflictError(_("The reserved room is not cancelled."), code="room_not_cancelled")
+    drop_penalties(reserved)
     reserved.status = Status.CONFIRMED
     reserved.cancellation_reason = ""
     check_free(reserved)

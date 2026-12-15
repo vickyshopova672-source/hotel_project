@@ -21,11 +21,12 @@ def save_nomenclature(record: Nomenclature) -> None:
 # --------------------------------------------------------------------------
 @transaction.atomic
 def save_vat_category(category: VatCategory) -> None:
-    if category.is_accommodation:
-        for other in VatCategory.objects.select_for_update().filter(is_accommodation=True):
-            if other.pk != category.pk:
-                other.is_accommodation = False
-                save_record(other)
+    for flag in ("is_accommodation", "is_penalty"):
+        if not getattr(category, flag):
+            continue
+        for other in VatCategory.objects.select_for_update().filter(**{flag: True}).exclude(pk=category.pk):
+            setattr(other, flag, False)
+            save_record(other)
     save_nomenclature(category)
 
 

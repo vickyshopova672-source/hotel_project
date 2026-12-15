@@ -109,6 +109,10 @@ const en: Messages = {
     new: "New",
   },
   fields: {
+    date: "Date",
+    price_reason: "Reason for the price",
+    late_penalty: "Penalty after that",
+    is_penalty: "For penalties",
     book: "Invoice book",
     issued_on: "Issued on",
     tax_event_on: "Date of the tax event",
@@ -529,6 +533,9 @@ const en: Messages = {
     cancellation: "Cancellation",
     nonRefundable: "non-refundable",
     nonRefundableHint: "The amount is not returned when the booking is cancelled.",
+    freeCancellationThen: "free until {{total}} days before arrival, then {{penalty}}",
+    latePenaltyHint:
+      "For a later cancellation and for a no-show. A rate that is not refundable always takes the whole stay.",
     freeCancellation: "free up to {{total}} days before arrival",
     calendar: "Calendar",
     previousMonth: "Previous month",
@@ -714,6 +721,21 @@ const en: Messages = {
       "The nights and the tourist tax are invoiced with this category. Only one can be such.",
     bookLocked: "Documents have been issued from this book, so only the system moves the numbers.",
   },
+  charges: {
+    title: "Services",
+    add: "Add a service",
+    cancel: "Cancel",
+    cancelled: "cancelled",
+    cancelledMessage: "Cancelled.",
+    invoiced: "invoiced",
+    byPriceList: "by the price list",
+    proposed: "Proposed: {{price}}",
+    ageGroupHint: "If there is a separate price for the age.",
+    penalty: "Penalty",
+    penaltyHint: "Proposed by the conditions of the rate plan.",
+    penaltyReason: "Reason for another penalty",
+    penaltyVatHint: "Penalties are invoiced with this category. Only one can be such.",
+  },
   reservations: {
     create: "New reservation",
     editTitle: "Edit reservation no. {{number}}",
@@ -728,6 +750,8 @@ const en: Messages = {
     total: "Total",
     paid: "Paid",
     balance: "Balance",
+    overpaid: "Overpaid",
+    noShowMessage: "“{{name}}” will be released as a no-show.",
     findRooms: "Find rooms",
     free: "free: {{total}}",
     noneFree: "none free",
@@ -766,6 +790,10 @@ const en: Messages = {
     editPayment: "Edit payment",
   },
   choices: {
+    late_penalty: {
+      first_night: "the first night",
+      whole_stay: "the whole stay",
+    },
     state: {
       draft: "Draft",
       issued: "Issued",
@@ -879,6 +907,7 @@ const en: Messages = {
       guest: "Guests",
       reservedroom: "Reserved rooms",
       payment: "Payments",
+      charge: "Services and penalties",
     },
     pricing: {
       rateplan: "Rate plans",

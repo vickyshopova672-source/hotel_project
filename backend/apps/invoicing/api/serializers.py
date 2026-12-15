@@ -15,7 +15,7 @@ from apps.organizations.models import InvoiceBook
 from apps.parties.models import Client
 from apps.pricing.api.serializers import LocalNameField, price_field
 from apps.pricing.models import CENT
-from apps.reservations.models import Reservation, ReservedRoom
+from apps.reservations.models import Charge, Reservation, ReservedRoom
 
 
 def invoices_of(user: User) -> SoftDeleteQuerySet:
@@ -38,6 +38,12 @@ class InvoiceLineSerializer(serializers.ModelSerializer):
     advance_invoice = PublicIdRelatedField(
         queryset=Invoice.objects.all(), scope=invoices_of, allow_null=True, required=False
     )
+    charge = PublicIdRelatedField(
+        queryset=Charge.objects.all(),
+        scope=in_scope(Charge, "reservation__property"),
+        allow_null=True,
+        required=False,
+    )
     translations = serializers.DictField(
         child=serializers.CharField(max_length=300, allow_blank=True),
         required=False,
@@ -57,6 +63,7 @@ class InvoiceLineSerializer(serializers.ModelSerializer):
             "vat_category_name",
             "reserved_room",
             "advance_invoice",
+            "charge",
             "vat_rate",
             "vat_ground",
             "net",

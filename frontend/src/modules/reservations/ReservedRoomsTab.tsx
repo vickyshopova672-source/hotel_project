@@ -28,14 +28,17 @@ import {
   undoCheckOut,
 } from "./api";
 import { AssignRoomForm } from "./AssignRoomForm";
-import { CancelForm } from "./CancelForm";
+import { CancelForm, penaltyRoom } from "./CancelForm";
 import { CheckInModal } from "./CheckInModal";
 import { ReservedRoomForm } from "./ReservedRoomForm";
 import { StatusBadge } from "./StatusBadge";
 import { CheckOutForm, MoveForm } from "./StayForms";
 import { useGuestsText } from "./useGuestsText";
 
-type Dialog = { type: "assign" | "cancel" | "checkIn" | "move" | "checkOut"; room: ReservedRoom } | null;
+type Dialog = {
+  type: "assign" | "cancel" | "noShow" | "checkIn" | "move" | "checkOut";
+  room: ReservedRoom;
+} | null;
 
 const isToday = (moment: string | null | undefined) =>
   Boolean(moment) && toIso(new Date(moment ?? "")) === toIso(new Date());
@@ -47,9 +50,6 @@ export function ReservedRoomsTab({ reservation }: { reservation: Reservation }) 
   const guestsText = useGuestsText();
   const [dialog, setDialog] = useState<Dialog>(null);
   const close = () => setDialog(null);
-  const noShow = useAction((room: ReservedRoom) => markNoShow(room.id), {
-    successMessage: t("crud.saved"),
-  });
   const reopen = useAction((room: ReservedRoom) => reopenRoom(room.id), {
     successMessage: t("reservations.reopened"),
   });
@@ -113,7 +113,7 @@ export function ReservedRoomsTab({ reservation }: { reservation: Reservation }) 
             {
               label: t("reservations.markNoShow"),
               icon: <IconUserX size={16} />,
-              onClick: () => noShow.mutate(room),
+              onClick: () => setDialog({ type: "noShow", room }),
             },
           ]
         : []),
@@ -235,7 +235,18 @@ export function ReservedRoomsTab({ reservation }: { reservation: Reservation }) 
       {dialog?.type === "cancel" && (
         <CancelForm
           message={t("reservations.cancelRoomMessage", { name: dialog.room.room_type_name })}
-          onSubmit={(reason) => cancelRoom(dialog.room.id, reason)}
+          rooms={[penaltyRoom(dialog.room, dialog.room.cancellation_penalty)]}
+          onSubmit={(values) => cancelRoom(dialog.room.id, values)}
+          onClose={close}
+        />
+      )}
+      {dialog?.type === "noShow" && (
+        <CancelForm
+          title={t("reservations.markNoShow")}
+          message={t("reservations.noShowMessage", { name: dialog.room.room_type_name })}
+          withReason={false}
+          rooms={[penaltyRoom(dialog.room, dialog.room.no_show_penalty)]}
+          onSubmit={(values) => markNoShow(dialog.room.id, values)}
           onClose={close}
         />
       )}

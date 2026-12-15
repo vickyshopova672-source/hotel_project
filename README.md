@@ -63,6 +63,12 @@ Rules:
   keyed hash next to them for exact search; the API returns them masked, except `guests/{id}/reveal/`, which needs
   `guests.documents` and writes an audit event. The fields follow the ministry's ESTI interface description
   (February 2023) and art. 116 of the Tourism Act; nothing is sent to ESTI yet.
+  `Charge` (`charges.py`) is a service or a penalty on a reservation. A service takes its price from the hotel's
+  price list; another price needs `reservations.price` and a reason. A charge is never deleted: it is cancelled with
+  a reason, and once invoiced only a credit note corrects it. Cancelling or a no-show proposes a penalty from the
+  rate plan (`late_penalty`); it is invoiced with the VAT category marked `is_penalty` (0 %, art. 26(2) VAT Act).
+  "Invoice from the reservation" takes the nights only for the company that runs the accommodation, and each
+  company's own services.
 * `apps.invoicing`: an `Invoice` (proforma, invoice, debit or credit note) is a draft until `services.issue()` takes the
   number from the `InvoiceBook` (locked) and stores snapshots of both sides. Issued documents never change: they are
   corrected by a note or cancelled, and the number stays. Line prices include VAT; net and VAT come only from

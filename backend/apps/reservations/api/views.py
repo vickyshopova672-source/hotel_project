@@ -2,6 +2,7 @@
 
 from datetime import datetime, time, timedelta
 
+from django.core.exceptions import ValidationError
 from django.db import models, transaction
 from django.db.models import Exists, Max, Min, OuterRef, Q
 from django.utils import timezone
@@ -15,32 +16,49 @@ from rest_framework.response import Response
 from rest_framework.settings import api_settings
 from rest_framework.viewsets import GenericViewSet
 
+from apps.catalog.models import HotelService
 from apps.core.api.permissions import ModulePermission
 from apps.core.api.viewsets import BaseModelViewSet
-from apps.core.exceptions import ForbiddenError
+from apps.core.exceptions import ConflictError, ForbiddenError
 from apps.core.models import ALIVE
 from apps.organizations.access import accessible_properties
 from apps.pricing.calculator import calculate_offers
-from apps.reservations import guests, services, stays
+from apps.reservations import charges, guests, services, stays
 from apps.reservations.availability import free_by_night, free_rooms_for
-from apps.reservations.models import DROPPED, Guest, Payment, Reservation, ReservedRoom, Status
+from apps.reservations.charges import proposed_penalty
+from apps.reservations.models import (
+    DROPPED,
+    Charge,
+    ChargeKind,
+    Guest,
+    Payment,
+    Reservation,
+    ReservedRoom,
+    Status,
+)
 from apps.reservations.selectors import room_chart
 
 from .serializers import (
+    ChargeSerializer,
     ChartPeriodSerializer,
     CheckOutSerializer,
     FreeRoomSerializer,
     GuestNumbersSerializer,
     GuestQuerySerializer,
     GuestSerializer,
+    HotelQuerySerializer,
     MoveSerializer,
     PaymentSerializer,
+    PenaltySerializer,
     ReasonSerializer,
+    ReservationCancelSerializer,
     ReservationSerializer,
     ReservedRoomSerializer,
+    RoomCancelSerializer,
     RoomChartSerializer,
     RoomOfferSerializer,
     RoomSearchSerializer,
+    ServiceOfferSerializer,
 )
 
 
@@ -49,6 +67,18 @@ def check_may_set_price(user, values: dict, instance: ReservedRoom | None = None
     agreed = instance.manual_price if instance else None
     if values.get("manual_price", agreed) != agreed and not user.has_permission("reservations.price"):
         raise ForbiddenError(_("You are not allowed to change the calculated price."))
+
+
+def _penalty_right(user, reserved: ReservedRoom, amount, *, no_show: bool = False) -> None:
+    if amount is not None and amount != proposed_penalty(reserved, no_show=no_show):
+        if not user.has_permission("reservations.price"):
+            raise ForbiddenError(_("You are not allowed to change the proposed penalty."))
+
+
+def _validated(serializer_class, request) -> dict:
+    serializer = serializer_class(data=request.data, context={"request": request})
+    serializer.is_valid(raise_exception=True)
+    return serializer.validated_data
 
 
 def _reason(request) -> str:
@@ -104,6 +134,7 @@ class ReservationViewSet(BaseModelViewSet):
         "rooms__guests",
         "rooms__room_stays__room",
         "payments",
+        "charges",
     )
     serializer_class = ReservationSerializer
     permission_module = "reservations"
@@ -148,10 +179,21 @@ class ReservationViewSet(BaseModelViewSet):
         services.confirm(self.get_object())
         return self._changed()
 
-    @extend_schema(request=ReasonSerializer, responses={200: ReservationSerializer})
+    @extend_schema(request=ReservationCancelSerializer, responses={200: ReservationSerializer})
     @action(detail=True, methods=["post"])
     def cancel(self, request, *args, **kwargs):
-        services.cancel(self.get_object(), reason=_reason(request))
+        reservation = self.get_object()
+        data = _validated(ReservationCancelSerializer, request)
+        penalties = {}
+        for item in data.get("penalties", []):
+            reserved = item["reserved_room"]
+            if reserved.reservation_id != reservation.pk:
+                raise ValidationError({"penalties": _("The room is from another reservation.")})
+            _penalty_right(request.user, reserved, item["amount"])
+            penalties[reserved.pk] = item["amount"]
+        services.cancel(
+            reservation, reason=data["reason"], penalties=penalties, penalty_reason=data["penalty_reason"]
+        )
         return self._changed()
 
 
@@ -210,16 +252,25 @@ class ReservedRoomViewSet(ReservationPartViewSet):
         rooms = rooms.order_by("floor", "number_key")
         return Response(FreeRoomSerializer(rooms, many=True).data)
 
-    @extend_schema(request=ReasonSerializer, responses={200: ReservedRoomSerializer})
+    @extend_schema(request=RoomCancelSerializer, responses={200: ReservedRoomSerializer})
     @action(detail=True, methods=["post"])
     def cancel(self, request, *args, **kwargs):
-        services.cancel_room(self.get_object(), reason=_reason(request))
+        reserved, data = self.get_object(), _validated(RoomCancelSerializer, request)
+        _penalty_right(request.user, reserved, data.get("penalty"))
+        services.cancel_room(
+            reserved,
+            reason=data["reason"],
+            penalty=data.get("penalty"),
+            penalty_reason=data["penalty_reason"],
+        )
         return self._changed()
 
-    @extend_schema(request=None, responses={200: ReservedRoomSerializer})
+    @extend_schema(request=PenaltySerializer, responses={200: ReservedRoomSerializer})
     @action(detail=True, methods=["post"], url_path="no-show")
     def no_show(self, request, *args, **kwargs):
-        services.mark_no_show(self.get_object())
+        reserved, data = self.get_object(), _validated(PenaltySerializer, request)
+        _penalty_right(request.user, reserved, data.get("penalty"), no_show=True)
+        services.mark_no_show(reserved, penalty=data.get("penalty"), penalty_reason=data["penalty_reason"])
         return self._changed()
 
     @extend_schema(request=None, responses={200: ReservedRoomSerializer})
@@ -379,6 +430,58 @@ class PaymentViewSet(ReservationPartViewSet):
 
     def perform_restore(self, instance) -> None:
         services.restore_payment(instance)
+
+
+# --------------------------------------------------------------------------
+# Services and penalties
+# --------------------------------------------------------------------------
+class ChargeViewSet(ReservationPartViewSet):
+    """Never deleted: cancelled with a reason."""
+
+    queryset = Charge.all_objects.select_related(
+        "reservation", "reserved_room", "hotel_service__outlet__company", "hotel_service__service", "company"
+    ).select_related("vat_category", "age_group")
+    serializer_class = ChargeSerializer
+    search_fields = ["description"]
+    ordering_fields = ["day", "amount", "description"]
+    ordering = ["day", "id"]
+
+    def save_record(self, instance) -> None:
+        may = self.request.user.has_permission("reservations.price")
+        if instance.kind == ChargeKind.PENALTY:
+            charges.save_penalty(instance, may_change_price=may)
+        else:
+            charges.save_service(instance, may_change_price=may)
+
+    def perform_soft_delete(self, instance) -> None:
+        raise ConflictError(_("A charge is not deleted. Cancel it instead."), code="cancel_instead")
+
+    def perform_restore(self, instance) -> None:
+        raise ConflictError(_("A charge is not deleted. Cancel it instead."), code="cancel_instead")
+
+    @extend_schema(
+        parameters=[HotelQuerySerializer], responses={200: ServiceOfferSerializer(many=True)}, filters=False
+    )
+    @action(detail=False, methods=["get"], pagination_class=None, filter_backends=[])
+    def services(self, request, *args, **kwargs):
+        """What can be added in a hotel: the active services, with the price today."""
+        query = HotelQuerySerializer(data=request.query_params, context={"request": request})
+        query.is_valid(raise_exception=True)
+        offers = (
+            HotelService.objects.filter(
+                outlet__property=query.validated_data["property"], is_active=True, service__is_active=True
+            )
+            .select_related("service", "outlet__company")
+            .prefetch_related("prices")
+            .order_by("service__name")
+        )
+        return Response(ServiceOfferSerializer(offers, many=True).data)
+
+    @extend_schema(request=ReasonSerializer, responses={200: ChargeSerializer})
+    @action(detail=True, methods=["post"])
+    def cancel(self, request, *args, **kwargs):
+        charges.cancel_charge(self.get_object(), reason=_reason(request))
+        return Response(self.get_serializer(self.get_object()).data)
 
 
 # --------------------------------------------------------------------------

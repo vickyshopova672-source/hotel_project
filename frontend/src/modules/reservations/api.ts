@@ -4,6 +4,7 @@ import { makeResource } from "../../crud/resource";
 export type Reservation = Schemas["Reservation"];
 export type ReservedRoom = Schemas["ReservedRoom"];
 export type Payment = Schemas["Payment"];
+export type Charge = Schemas["Charge"];
 export type Guest = Schemas["Guest"];
 export type GuestInput = Schemas["GuestRequest"];
 export type RoomOffer = Schemas["RoomOffer"];
@@ -14,6 +15,7 @@ const MODULE = "reservations";
 export const reservations = makeResource<"Reservation">("/api/v1/reservations/", MODULE);
 export const reservedRooms = makeResource<"ReservedRoom">("/api/v1/reserved-rooms/", MODULE);
 export const payments = makeResource<"Payment">("/api/v1/payments/", MODULE);
+export const charges = makeResource<"Charge">("/api/v1/charges/", MODULE);
 export const guests = makeResource<"Guest">("/api/v1/guests/", "guests");
 
 const byId = (id: string) => ({ params: { path: { public_id: id } } });
@@ -24,15 +26,49 @@ export const findRooms = (body: Schemas["RoomSearchRequest"]) => unwrap(api.POST
 
 export const confirmReservation = (id: string) =>
   unwrap(api.POST("/api/v1/reservations/{public_id}/confirm/", byId(id)));
-export const cancelReservation = (id: string, reason: string) =>
-  unwrap(api.POST("/api/v1/reservations/{public_id}/cancel/", { ...byId(id), body: { reason } }));
+/** ``penalties``: only those that differ from the proposed ones, by reserved room. */
+interface Dropping {
+  reason?: string;
+  penalties: Record<string, string>;
+  penaltyReason: string;
+}
+
+export const cancelReservation = (id: string, { reason = "", penalties, penaltyReason }: Dropping) =>
+  unwrap(
+    api.POST("/api/v1/reservations/{public_id}/cancel/", {
+      ...byId(id),
+      body: {
+        reason,
+        penalties: Object.entries(penalties).map(([reserved_room, amount]) => ({ reserved_room, amount })),
+        penalty_reason: penaltyReason,
+      },
+    }),
+  );
+
+const penaltyOf = (id: string, { penalties, penaltyReason }: Dropping) => ({
+  ...(id in penalties && { penalty: penalties[id] }),
+  penalty_reason: penaltyReason,
+});
 
 export const fetchFreeRooms = (id: string) =>
   unwrap(api.GET("/api/v1/reserved-rooms/{public_id}/free-rooms/", byId(id)));
-export const cancelRoom = (id: string, reason: string) =>
-  unwrap(api.POST("/api/v1/reserved-rooms/{public_id}/cancel/", { ...byId(id), body: { reason } }));
-export const markNoShow = (id: string) =>
-  unwrap(api.POST("/api/v1/reserved-rooms/{public_id}/no-show/", byId(id)));
+export const cancelRoom = (id: string, values: Dropping) =>
+  unwrap(
+    api.POST("/api/v1/reserved-rooms/{public_id}/cancel/", {
+      ...byId(id),
+      body: { reason: values.reason ?? "", ...penaltyOf(id, values) },
+    }),
+  );
+export const markNoShow = (id: string, values: Dropping) =>
+  unwrap(
+    api.POST("/api/v1/reserved-rooms/{public_id}/no-show/", { ...byId(id), body: penaltyOf(id, values) }),
+  );
+
+/** The services that can be added in a hotel, with the price today. */
+export const fetchServiceOffers = (property: string) =>
+  unwrap(api.GET("/api/v1/charges/services/", { params: { query: { property } } }));
+export const cancelCharge = (id: string, reason: string) =>
+  unwrap(api.POST("/api/v1/charges/{public_id}/cancel/", { ...byId(id), body: { reason } }));
 export const reopenRoom = (id: string) =>
   unwrap(api.POST("/api/v1/reserved-rooms/{public_id}/reopen/", byId(id)));
 

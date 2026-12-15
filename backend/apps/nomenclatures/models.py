@@ -106,6 +106,8 @@ class VatCategory(Nomenclature):
     legal_ground = models.CharField(_("legal ground for no VAT"), max_length=200, blank=True)
     # The nights in invoices. One category at most; see ``services.save_vat_category``.
     is_accommodation = models.BooleanField(_("for the nights"), default=False)
+    # Penalties for cancellations and no-shows. One category at most, as above.
+    is_penalty = models.BooleanField(_("for penalties"), default=False)
 
     class Meta:
         verbose_name = _("VAT category")

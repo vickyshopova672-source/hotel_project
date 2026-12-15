@@ -230,7 +230,11 @@ describe("reservation", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Анулирай" }));
     await userEvent.type(await screen.findByLabelText("Причина"), "Болест");
     await save();
-    await waitFor(() => expect(bodies(requests, "POST", `${ONE}cancel/`)).toEqual([{ reason: "Болест" }]));
+    await waitFor(() =>
+      expect(bodies(requests, "POST", `${ONE}cancel/`)).toEqual([
+        { reason: "Болест", penalties: [], penalty_reason: "" },
+      ]),
+    );
   });
 
   it("cannot be changed without the right", async () => {

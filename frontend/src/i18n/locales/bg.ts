@@ -107,6 +107,10 @@ const bg = {
     new: "Ново",
   },
   fields: {
+    date: "Дата",
+    price_reason: "Причина за цената",
+    late_penalty: "Неустойка след това",
+    is_penalty: "За неустойките",
     book: "Кочан",
     issued_on: "Дата на издаване",
     tax_event_on: "Дата на данъчното събитие",
@@ -527,6 +531,9 @@ const bg = {
     cancellation: "Анулация",
     nonRefundable: "не се възстановява",
     nonRefundableHint: "При анулация сумата не се връща.",
+    freeCancellationThen: "безплатна до {{total}} дни преди пристигане, после {{penalty}}",
+    latePenaltyHint:
+      "При по-късно анулиране и при неявяване. Ако тарифата не се възстановява, винаги е целият престой.",
     freeCancellation: "безплатна до {{total}} дни преди пристигане",
     calendar: "Календар",
     previousMonth: "Предишен месец",
@@ -712,6 +719,21 @@ const bg = {
       "С тази категория се фактурират нощувките и туристическият данък. Само една може да е такава.",
     bookLocked: "От кочана вече има издадени документи, затова номерата се движат само от системата.",
   },
+  charges: {
+    title: "Услуги",
+    add: "Добави услуга",
+    cancel: "Анулирай",
+    cancelled: "анулирана",
+    cancelledMessage: "Анулирано.",
+    invoiced: "фактурирана",
+    byPriceList: "по ценовата листа",
+    proposed: "Предложена: {{price}}",
+    ageGroupHint: "Ако има отделна цена за възрастта.",
+    penalty: "Неустойка",
+    penaltyHint: "Предложена по условията на ценовия план.",
+    penaltyReason: "Причина за друга неустойка",
+    penaltyVatHint: "С тази категория се фактурират неустойките. Само една може да е такава.",
+  },
   reservations: {
     create: "Нова резервация",
     editTitle: "Промяна на резервация № {{number}}",
@@ -726,6 +748,8 @@ const bg = {
     total: "Общо",
     paid: "Платено",
     balance: "Остава",
+    overpaid: "Надплатено",
+    noShowMessage: "„{{name}}“ ще се освободи като неявил се гост.",
     findRooms: "Търси стаи",
     free: "свободни: {{total}}",
     noneFree: "няма свободни",
@@ -764,6 +788,10 @@ const bg = {
     editPayment: "Промяна на плащане",
   },
   choices: {
+    late_penalty: {
+      first_night: "първата нощувка",
+      whole_stay: "целият престой",
+    },
     state: {
       draft: "Чернова",
       issued: "Издадена",
@@ -877,6 +905,7 @@ const bg = {
       guest: "Гости",
       reservedroom: "Резервирани стаи",
       payment: "Плащания",
+      charge: "Услуги и неустойки",
     },
     pricing: {
       rateplan: "Ценови планове",

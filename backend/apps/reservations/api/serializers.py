@@ -1,12 +1,17 @@
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from apps.catalog.models import HotelService
 from apps.core.api.fields import CreateOnlyFieldsMixin, PublicIdRelatedField
-from apps.nomenclatures.models import PaymentMethod
+from apps.nomenclatures.models import AgeGroup, PaymentMethod
 from apps.organizations.api.serializers import in_scope, property_field
 from apps.parties.models import Client
 from apps.pricing.api.serializers import LocalNameField, OfferSerializer, StaySerializer, price_field
 from apps.pricing.models import RatePlan
+from apps.reservations.charges import invoiced_ids, proposed_penalty
 from apps.reservations.models import (
+    OPEN,
+    Charge,
     Guest,
     Payment,
     Reservation,
@@ -58,6 +63,10 @@ class NewReservedRoomSerializer(serializers.ModelSerializer):
     nights = ReservedNightSerializer(many=True, read_only=True)
     guest_count = serializers.IntegerField(read_only=True, help_text="Entered in the register.")
     room_stays = RoomStaySerializer(many=True, read_only=True)
+    cancellation_penalty = serializers.SerializerMethodField(
+        help_text="Proposed by the rate plan for a cancellation today; null if it cannot be cancelled."
+    )
+    no_show_penalty = serializers.SerializerMethodField(help_text="The same for a no-show.")
 
     class Meta:
         model = ReservedRoom
@@ -82,6 +91,8 @@ class NewReservedRoomSerializer(serializers.ModelSerializer):
             "nights",
             "guest_count",
             "room_stays",
+            "cancellation_penalty",
+            "no_show_penalty",
             "checked_in_at",
             "checked_out_at",
             "is_deleted",
@@ -94,6 +105,18 @@ class NewReservedRoomSerializer(serializers.ModelSerializer):
             "checked_out_at",
             "is_deleted",
         ]
+
+    @extend_schema_field(price_field(allow_null=True))
+    def get_cancellation_penalty(self, reserved: ReservedRoom):
+        if reserved.status not in OPEN:
+            return None
+        return f"{proposed_penalty(reserved):.2f}"
+
+    @extend_schema_field(price_field(allow_null=True))
+    def get_no_show_penalty(self, reserved: ReservedRoom):
+        if reserved.status != Status.CONFIRMED:
+            return None
+        return f"{proposed_penalty(reserved, no_show=True):.2f}"
 
 
 class ReservedRoomSerializer(CreateOnlyFieldsMixin, NewReservedRoomSerializer):
@@ -127,6 +150,35 @@ class ReasonSerializer(serializers.Serializer):
     reason = serializers.CharField(max_length=200, allow_blank=True, default="")
 
 
+def penalty_field(**kwargs):
+    return price_field(min_value=0, required=False, allow_null=True, **kwargs)
+
+
+class PenaltySerializer(serializers.Serializer):
+    """Without ``penalty`` the proposed one is charged; another amount needs a reason."""
+
+    penalty = penalty_field()
+    penalty_reason = serializers.CharField(max_length=200, allow_blank=True, default="")
+
+
+class RoomCancelSerializer(ReasonSerializer, PenaltySerializer):
+    pass
+
+
+class RoomPenaltySerializer(serializers.Serializer):
+    reserved_room = PublicIdRelatedField(
+        queryset=ReservedRoom.objects.all(), scope=in_scope(ReservedRoom, "reservation__property")
+    )
+    amount = price_field(min_value=0)
+
+
+class ReservationCancelSerializer(ReasonSerializer):
+    penalties = RoomPenaltySerializer(
+        many=True, required=False, help_text="Rooms that are not here get the proposed penalty."
+    )
+    penalty_reason = serializers.CharField(max_length=200, allow_blank=True, default="")
+
+
 # --------------------------------------------------------------------------
 # Reservations
 # --------------------------------------------------------------------------
@@ -150,6 +202,7 @@ class ReservationSerializer(CreateOnlyFieldsMixin, serializers.ModelSerializer):
     arrival = serializers.DateField(read_only=True)
     departure = serializers.DateField(read_only=True)
     total = price_field(read_only=True)
+    charged = price_field(read_only=True, help_text="Services and penalties; already in the total.")
     paid = price_field(read_only=True)
     balance = price_field(read_only=True)
 
@@ -177,6 +230,7 @@ class ReservationSerializer(CreateOnlyFieldsMixin, serializers.ModelSerializer):
             "arrival",
             "departure",
             "total",
+            "charged",
             "paid",
             "balance",
             "is_deleted",
@@ -226,6 +280,99 @@ class PaymentSerializer(CreateOnlyFieldsMixin, serializers.ModelSerializer):
         ]
         read_only_fields = ["is_deleted"]
         create_only_fields = ["reservation"]
+
+
+# --------------------------------------------------------------------------
+# Services and penalties
+# --------------------------------------------------------------------------
+class ChargeSerializer(CreateOnlyFieldsMixin, serializers.ModelSerializer):
+    """The kind, the text, the unit and the VAT come from the service."""
+
+    id = serializers.UUIDField(source="public_id", read_only=True)
+    reservation = PublicIdRelatedField(queryset=Reservation.objects.all(), scope=in_scope(Reservation))
+    reserved_room = PublicIdRelatedField(
+        queryset=ReservedRoom.objects.all(),
+        scope=in_scope(ReservedRoom, "reservation__property"),
+        allow_null=True,
+        required=False,
+    )
+    hotel_service = PublicIdRelatedField(
+        queryset=HotelService.objects.all(),
+        scope=in_scope(HotelService, "outlet__property"),
+        allow_null=True,
+        required=False,
+    )
+    age_group = PublicIdRelatedField(queryset=AgeGroup.objects.all(), allow_null=True, required=False)
+    company_name = serializers.CharField(source="company.name", read_only=True, default=None, allow_null=True)
+    unit_price = price_field(
+        min_value=0, required=False, allow_null=True, help_text="Empty: the price from the price list."
+    )
+    list_price = price_field(read_only=True, allow_null=True)
+    amount = price_field(read_only=True)
+    vat_category_name = LocalNameField(source="vat_category")
+    is_invoiced = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Charge
+        fields = [
+            "id",
+            "reservation",
+            "reserved_room",
+            "kind",
+            "hotel_service",
+            "age_group",
+            "company_name",
+            "day",
+            "description",
+            "translations",
+            "unit",
+            "quantity",
+            "unit_price",
+            "list_price",
+            "price_reason",
+            "amount",
+            "vat_category_name",
+            "is_cancelled",
+            "cancellation_reason",
+            "is_invoiced",
+            "is_deleted",
+        ]
+        read_only_fields = [
+            "kind",
+            "description",
+            "translations",
+            "unit",
+            "is_cancelled",
+            "cancellation_reason",
+            "is_deleted",
+        ]
+        create_only_fields = ["reservation"]
+
+    def get_is_invoiced(self, charge: Charge) -> bool:
+        cache = self.context.setdefault("invoiced", {})
+        if charge.reservation_id not in cache:
+            cache[charge.reservation_id] = invoiced_ids(charge.reservation)
+        return charge.pk in cache[charge.reservation_id]
+
+
+class ServiceOfferSerializer(serializers.ModelSerializer):
+    """A service that can be added to a reservation in this hotel."""
+
+    id = serializers.UUIDField(source="public_id")
+    name = LocalNameField(source="service")
+    unit = serializers.CharField(source="service.unit")
+    outlet_name = serializers.CharField(source="outlet.name")
+    company_name = serializers.CharField(source="outlet.company.name")
+    current_price = price_field(allow_null=True)
+
+    class Meta:
+        model = HotelService
+        fields = ["id", "name", "unit", "outlet_name", "company_name", "current_price"]
+        read_only_fields = fields
+
+
+class HotelQuerySerializer(serializers.Serializer):
+    property = property_field()
 
 
 # --------------------------------------------------------------------------

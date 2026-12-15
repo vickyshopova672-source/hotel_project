@@ -147,7 +147,7 @@ def test_vat_rate_validation(manager):
 
 def test_vat_category_list_does_not_query_per_row(manager, django_assert_max_num_queries):
     with django_assert_max_num_queries(9):
-        assert manager.get(f"{API}vat-categories/").json()["count"] == 4
+        assert manager.get(f"{API}vat-categories/").json()["count"] == 5
 
 
 # --------------------------------------------------------------------------

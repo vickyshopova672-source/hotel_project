@@ -679,6 +679,111 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/charges/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Never deleted: cancelled with a reason. */
+        get: operations["charges_list"];
+        put?: never;
+        /** @description Never deleted: cancelled with a reason. */
+        post: operations["charges_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/charges/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Never deleted: cancelled with a reason. */
+        get: operations["charges_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description Never deleted: cancelled with a reason. */
+        delete: operations["charges_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Never deleted: cancelled with a reason. */
+        patch: operations["charges_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/charges/{public_id}/cancel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Never deleted: cancelled with a reason. */
+        post: operations["charges_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/charges/{public_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Never deleted: cancelled with a reason. */
+        get: operations["charges_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/charges/{public_id}/restore/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Never deleted: cancelled with a reason. */
+        post: operations["charges_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/charges/services/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description What can be added in a hotel: the active services, with the price today. */
+        get: operations["charges_services_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/clients/": {
         parameters: {
             query?: never;
@@ -5924,6 +6029,81 @@ export interface components {
             current_password: string;
             new_password: string;
         };
+        /** @description The kind, the text, the unit and the VAT come from the service. */
+        Charge: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            reservation: string;
+            /** Format: uuid */
+            reserved_room?: string | null;
+            readonly kind: components["schemas"]["ChargeKindEnum"];
+            /** Format: uuid */
+            hotel_service?: string | null;
+            /** Format: uuid */
+            age_group?: string | null;
+            readonly company_name: string | null;
+            /**
+             * Дата
+             * Format: date
+             */
+            day: string;
+            readonly description: string;
+            /** Description in other languages */
+            readonly translations: unknown;
+            readonly unit: components["schemas"]["UnitEnum"];
+            /** Format: decimal */
+            quantity?: string;
+            /**
+             * Format: decimal
+             * @description Empty: the price from the price list.
+             */
+            unit_price?: string | null;
+            /** Format: decimal */
+            readonly list_price: string | null;
+            /** Reason for the price */
+            price_reason?: string;
+            /** Format: decimal */
+            readonly amount: string;
+            readonly vat_category_name: string;
+            /** Cancelled */
+            readonly is_cancelled: boolean;
+            /** Reason for the cancellation */
+            readonly cancellation_reason: string;
+            readonly is_invoiced: boolean;
+            readonly is_deleted: boolean;
+        };
+        /**
+         * @description * `service` - Service
+         *     * `penalty` - Penalty
+         * @enum {string}
+         */
+        ChargeKindEnum: "service" | "penalty";
+        /** @description The kind, the text, the unit and the VAT come from the service. */
+        ChargeRequest: {
+            /** Format: uuid */
+            reservation: string;
+            /** Format: uuid */
+            reserved_room?: string | null;
+            /** Format: uuid */
+            hotel_service?: string | null;
+            /** Format: uuid */
+            age_group?: string | null;
+            /**
+             * Дата
+             * Format: date
+             */
+            day: string;
+            /** Format: decimal */
+            quantity?: string;
+            /**
+             * Format: decimal
+             * @description Empty: the price from the price list.
+             */
+            unit_price?: string | null;
+            /** Reason for the price */
+            price_reason?: string;
+        };
         ChartEarlierRoom: {
             /** Format: uuid */
             room: string;
@@ -6620,6 +6800,8 @@ export interface components {
             reserved_room?: string | null;
             /** Format: uuid */
             advance_invoice?: string | null;
+            /** Format: uuid */
+            charge?: string | null;
             /**
              * VAT, %
              * Format: decimal
@@ -6672,6 +6854,8 @@ export interface components {
             reserved_room?: string | null;
             /** Format: uuid */
             advance_invoice?: string | null;
+            /** Format: uuid */
+            charge?: string | null;
         };
         InvoiceList: {
             /** Format: uuid */
@@ -6741,6 +6925,12 @@ export interface components {
          * @enum {string}
          */
         LanguageEnum: "bg" | "en";
+        /**
+         * @description * `first_night` - The first night
+         *     * `whole_stay` - The whole stay
+         * @enum {string}
+         */
+        LatePenaltyEnum: "first_night" | "whole_stay";
         LinkedInvoice: {
             /** Format: uuid */
             id: string;
@@ -6844,6 +7034,16 @@ export interface components {
             /** @description Entered in the register. */
             readonly guest_count: number;
             readonly room_stays: components["schemas"]["RoomStay"][];
+            /**
+             * Format: decimal
+             * @description Proposed by the rate plan for a cancellation today; null if it cannot be cancelled.
+             */
+            readonly cancellation_penalty: string | null;
+            /**
+             * Format: decimal
+             * @description The same for a no-show.
+             */
+            readonly no_show_penalty: string | null;
             /** Format: date-time */
             readonly checked_in_at: string | null;
             /** Format: date-time */
@@ -7087,6 +7287,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Building"][];
+        };
+        PaginatedChargeList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Charge"][];
         };
         PaginatedClientList: {
             /** @example 123 */
@@ -7682,6 +7897,31 @@ export interface components {
             name?: string;
             description?: string;
         };
+        /** @description The kind, the text, the unit and the VAT come from the service. */
+        PatchedChargeRequest: {
+            /** Format: uuid */
+            reservation?: string;
+            /** Format: uuid */
+            reserved_room?: string | null;
+            /** Format: uuid */
+            hotel_service?: string | null;
+            /** Format: uuid */
+            age_group?: string | null;
+            /**
+             * Дата
+             * Format: date
+             */
+            day?: string;
+            /** Format: decimal */
+            quantity?: string;
+            /**
+             * Format: decimal
+             * @description Empty: the price from the price list.
+             */
+            unit_price?: string | null;
+            /** Reason for the price */
+            price_reason?: string;
+        };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         PatchedClientRequest: {
             kind?: components["schemas"]["ClientKindEnum"];
@@ -8030,6 +8270,8 @@ export interface components {
             is_refundable?: boolean;
             /** Free cancellation, days before arrival */
             free_cancellation_days?: number;
+            /** Penalty for a late cancellation */
+            late_penalty?: components["schemas"]["LatePenaltyEnum"];
             description?: string;
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
@@ -8282,6 +8524,8 @@ export interface components {
             legal_ground?: string;
             /** For the nights */
             is_accommodation?: boolean;
+            /** For penalties */
+            is_penalty?: boolean;
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         PatchedVatRateRequest: {
@@ -8370,6 +8614,13 @@ export interface components {
             /** Format: uuid */
             method: string;
             notes?: string;
+        };
+        /** @description Without ``penalty`` the proposed one is charged; another amount needs a reason. */
+        PenaltyRequest: {
+            /** Format: decimal */
+            penalty?: string | null;
+            /** @default  */
+            penalty_reason: string;
         };
         PermissionModule: {
             module: string;
@@ -8553,6 +8804,8 @@ export interface components {
             is_refundable?: boolean;
             /** Free cancellation, days before arrival */
             free_cancellation_days?: number;
+            /** Penalty for a late cancellation */
+            late_penalty?: components["schemas"]["LatePenaltyEnum"];
             description?: string;
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
@@ -8573,6 +8826,8 @@ export interface components {
             is_refundable?: boolean;
             /** Free cancellation, days before arrival */
             free_cancellation_days?: number;
+            /** Penalty for a late cancellation */
+            late_penalty?: components["schemas"]["LatePenaltyEnum"];
             description?: string;
         };
         ReasonRequest: {
@@ -8618,11 +8873,24 @@ export interface components {
             readonly departure: string;
             /** Format: decimal */
             readonly total: string;
+            /**
+             * Format: decimal
+             * @description Services and penalties; already in the total.
+             */
+            readonly charged: string;
             /** Format: decimal */
             readonly paid: string;
             /** Format: decimal */
             readonly balance: string;
             readonly is_deleted: boolean;
+        };
+        ReservationCancelRequest: {
+            /** @default  */
+            reason: string;
+            /** @description Rooms that are not here get the proposed penalty. */
+            penalties?: components["schemas"]["RoomPenaltyRequest"][];
+            /** @default  */
+            penalty_reason: string;
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         ReservationRequest: {
@@ -8723,6 +8991,16 @@ export interface components {
             /** @description Entered in the register. */
             readonly guest_count: number;
             readonly room_stays: components["schemas"]["RoomStay"][];
+            /**
+             * Format: decimal
+             * @description Proposed by the rate plan for a cancellation today; null if it cannot be cancelled.
+             */
+            readonly cancellation_penalty: string | null;
+            /**
+             * Format: decimal
+             * @description The same for a no-show.
+             */
+            readonly no_show_penalty: string | null;
             /** Format: date-time */
             readonly checked_in_at: string | null;
             /** Format: date-time */
@@ -8830,6 +9108,15 @@ export interface components {
         RoomBulkUpdateResult: {
             updated: number;
         };
+        /** @description Without ``penalty`` the proposed one is charged; another amount needs a reason. */
+        RoomCancelRequest: {
+            /** @default  */
+            reason: string;
+            /** Format: decimal */
+            penalty?: string | null;
+            /** @default  */
+            penalty_reason: string;
+        };
         RoomChart: {
             types: components["schemas"]["ChartType"][];
             rooms: components["schemas"]["ChartRoom"][];
@@ -8885,6 +9172,12 @@ export interface components {
              */
             valid_to?: string | null;
             reason: string;
+        };
+        RoomPenaltyRequest: {
+            /** Format: uuid */
+            reserved_room: string;
+            /** Format: decimal */
+            amount: string;
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         RoomRequest: {
@@ -9031,6 +9324,17 @@ export interface components {
             };
             /** Активен */
             is_active?: boolean;
+        };
+        /** @description A service that can be added to a reservation in this hotel. */
+        ServiceOffer: {
+            /** Format: uuid */
+            id: string;
+            readonly name: string;
+            unit: string;
+            outlet_name: string;
+            company_name: string;
+            /** Format: decimal */
+            current_price: string | null;
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         ServicePrice: {
@@ -9415,6 +9719,8 @@ export interface components {
             legal_ground?: string;
             /** For the nights */
             is_accommodation?: boolean;
+            /** For penalties */
+            is_penalty?: boolean;
             /** Format: decimal */
             readonly current_rate: string | null;
         };
@@ -9431,6 +9737,8 @@ export interface components {
             legal_ground?: string;
             /** For the nights */
             is_accommodation?: boolean;
+            /** For penalties */
+            is_penalty?: boolean;
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         VatRate: {
@@ -10568,6 +10876,220 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Building"];
+                };
+            };
+        };
+    };
+    charges_list: {
+        parameters: {
+            query?: {
+                /** @description List only deleted records. */
+                deleted?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                reservation?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedChargeList"];
+                };
+            };
+        };
+    };
+    charges_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChargeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ChargeRequest"];
+                "multipart/form-data": components["schemas"]["ChargeRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Charge"];
+                };
+            };
+        };
+    };
+    charges_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Charge"];
+                };
+            };
+        };
+    };
+    charges_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    charges_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedChargeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedChargeRequest"];
+                "multipart/form-data": components["schemas"]["PatchedChargeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Charge"];
+                };
+            };
+        };
+    };
+    charges_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReasonRequest"];
+                "multipart/form-data": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Charge"];
+                };
+            };
+        };
+    };
+    charges_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    charges_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Charge"];
+                };
+            };
+        };
+    };
+    charges_services_list: {
+        parameters: {
+            query: {
+                property: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceOffer"][];
                 };
             };
         };
@@ -14315,9 +14837,9 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["ReasonRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["ReasonRequest"];
-                "multipart/form-data": components["schemas"]["ReasonRequest"];
+                "application/json": components["schemas"]["ReservationCancelRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReservationCancelRequest"];
+                "multipart/form-data": components["schemas"]["ReservationCancelRequest"];
             };
         };
         responses: {
@@ -14529,9 +15051,9 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["ReasonRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["ReasonRequest"];
-                "multipart/form-data": components["schemas"]["ReasonRequest"];
+                "application/json": components["schemas"]["RoomCancelRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RoomCancelRequest"];
+                "multipart/form-data": components["schemas"]["RoomCancelRequest"];
             };
         };
         responses: {
@@ -14671,7 +15193,13 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PenaltyRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PenaltyRequest"];
+                "multipart/form-data": components["schemas"]["PenaltyRequest"];
+            };
+        };
         responses: {
             200: {
                 headers: {

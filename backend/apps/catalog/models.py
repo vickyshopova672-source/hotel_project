@@ -60,8 +60,8 @@ class Service(Nomenclature):
 class HotelService(BaseModel):
     """A service offered in an outlet of a hotel."""
 
-    # The prices are part of it.
-    soft_delete_ignored_relations = ("prices",)
+    # The prices are part of it. What was sold stays as it was.
+    soft_delete_ignored_relations = ("prices", "charges")
 
     service = models.ForeignKey(
         Service, models.PROTECT, verbose_name=_("service"), related_name="hotel_services"
