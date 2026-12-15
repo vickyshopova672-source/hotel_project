@@ -669,6 +669,8 @@ paths:
           - clients.anonymized
           - clients.data_exported
           - guests.documents_viewed
+          - invoices.cancelled
+          - invoices.issued
           - roles.permissions_changed
           - superadmin.created
           - superadmin.recovered
@@ -691,6 +693,8 @@ paths:
           * `clients.anonymized` - Client anonymized
           * `clients.data_exported` - Client data exported
           * `guests.documents_viewed` - Personal number and document of a guest viewed
+          * `invoices.issued` - Invoice or note issued
+          * `invoices.cancelled` - Invoice or note cancelled
           * `superadmin.created` - Superadmin created
           * `superadmin.recovered` - Superadmin recovered
           * `superadmin.recovery_failed` - Superadmin recovery failed
@@ -1414,7 +1418,7 @@ paths:
           - company
           - person
         description: |-
-          * `person` - Person
+          * `person` - човек
           * `company` - Company
       - in: query
         name: marketing_consent
@@ -2943,6 +2947,11 @@ paths:
           type: string
           format: uuid
       - in: query
+        name: company
+        schema:
+          type: string
+          format: uuid
+      - in: query
         name: deleted
         schema:
           type: boolean
@@ -3660,6 +3669,546 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/InvoiceBook'
+          description: ''
+  /api/v1/invoices/:
+    get:
+      operationId: invoices_list
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: query
+        name: client
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: company
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: deleted
+        schema:
+          type: boolean
+        description: List only deleted records.
+      - in: query
+        name: issued_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: issued_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: kind
+        schema:
+          type: string
+          title: Document
+          enum:
+          - credit_note
+          - debit_note
+          - invoice
+          - proforma
+        description: |-
+          * `proforma` - Проформа фактура
+          * `invoice` - Фактура
+          * `debit_note` - Дебитно известие
+          * `credit_note` - Кредитно известие
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: reservation
+        schema:
+          type: string
+          format: uuid
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: state
+        schema:
+          type: string
+          enum:
+          - cancelled
+          - draft
+          - issued
+        description: |-
+          * `draft` - Draft
+          * `issued` - Issued
+          * `cancelled` - Cancelled (document)
+      tags:
+      - invoices
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedInvoiceListList'
+          description: ''
+    post:
+      operationId: invoices_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      tags:
+      - invoices
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvoiceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InvoiceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InvoiceRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+          description: ''
+  /api/v1/invoices/{public_id}/:
+    get:
+      operationId: invoices_retrieve
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - invoices
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+          description: ''
+    patch:
+      operationId: invoices_partial_update
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - invoices
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedInvoiceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedInvoiceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedInvoiceRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+          description: ''
+    delete:
+      operationId: invoices_destroy
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - invoices
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/invoices/{public_id}/books/:
+    get:
+      operationId: invoices_books_list
+      description: The invoice books from which this document can be issued.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - invoices
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BookOption'
+          description: ''
+  /api/v1/invoices/{public_id}/cancel/:
+    post:
+      operationId: invoices_cancel_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - invoices
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CancelRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CancelRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+          description: ''
+  /api/v1/invoices/{public_id}/history/:
+    get:
+      operationId: invoices_history_list
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - invoices
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/v1/invoices/{public_id}/issue/:
+    post:
+      operationId: invoices_issue_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - invoices
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/IssueRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/IssueRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+          description: ''
+  /api/v1/invoices/{public_id}/note/:
+    post:
+      operationId: invoices_note_create
+      description: A draft of a credit or debit note to this invoice.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - invoices
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NoteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NoteRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+          description: ''
+  /api/v1/invoices/{public_id}/pdf/:
+    get:
+      operationId: invoices_pdf_retrieve
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: query
+        name: language
+        schema:
+          enum:
+          - bg
+          - en
+          type: string
+          default: bg
+          minLength: 1
+        description: |-
+          * `bg` - български език
+          * `en` - английски
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - invoices
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/invoices/{public_id}/restore/:
+    post:
+      operationId: invoices_restore_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - invoices
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+          description: ''
+  /api/v1/invoices/{public_id}/to-invoice/:
+    post:
+      operationId: invoices_to_invoice_create
+      description: A draft invoice with the contents of this proforma.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - invoices
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+          description: ''
+  /api/v1/invoices/from-reservation/:
+    post:
+      operationId: invoices_from_reservation_create
+      description: A draft with the stays that are not invoiced yet, or for an advance
+        payment.
+      tags:
+      - invoices
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FromReservationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FromReservationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FromReservationRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
           description: ''
   /api/v1/meal-plans/:
     get:
@@ -9599,6 +10148,262 @@ paths:
               schema:
                 $ref: '#/components/schemas/Supplier'
           description: ''
+  /api/v1/tourist-tax-rates/:
+    get:
+      operationId: tourist_tax_rates_list
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: query
+        name: deleted
+        schema:
+          type: boolean
+        description: List only deleted records.
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: property
+        schema:
+          type: string
+          format: uuid
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - tourist-tax-rates
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTouristTaxRateList'
+          description: ''
+    post:
+      operationId: tourist_tax_rates_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      tags:
+      - tourist-tax-rates
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TouristTaxRateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TouristTaxRateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TouristTaxRateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TouristTaxRate'
+          description: ''
+  /api/v1/tourist-tax-rates/{public_id}/:
+    get:
+      operationId: tourist_tax_rates_retrieve
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - tourist-tax-rates
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TouristTaxRate'
+          description: ''
+    patch:
+      operationId: tourist_tax_rates_partial_update
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - tourist-tax-rates
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTouristTaxRateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTouristTaxRateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTouristTaxRateRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TouristTaxRate'
+          description: ''
+    delete:
+      operationId: tourist_tax_rates_destroy
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - tourist-tax-rates
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/tourist-tax-rates/{public_id}/history/:
+    get:
+      operationId: tourist_tax_rates_history_list
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - tourist-tax-rates
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/v1/tourist-tax-rates/{public_id}/restore/:
+    post:
+      operationId: tourist_tax_rates_restore_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - tourist-tax-rates
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TouristTaxRate'
+          description: ''
   /api/v1/user-access/{public_id}/:
     get:
       operationId: user_access_retrieve
@@ -10478,7 +11283,7 @@ components:
       - other
       type: string
       description: |-
-        * `accommodation` - Accommodation
+        * `accommodation` - Нощувки
         * `food` - Food and beverage
         * `spa` - Spa and wellness
         * `events` - Events and conferences
@@ -10777,6 +11582,32 @@ components:
     BlankEnum:
       enum:
       - ''
+    BookOption:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          title: Име
+          maxLength: 100
+        next_number:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        last_issued_on:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+          title: Last document on
+      required:
+      - id
+      - last_issued_on
+      - name
+      - next_number
     Building:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -10823,6 +11654,15 @@ components:
       required:
       - name
       - property
+    CancelRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 200
+      required:
+      - reason
     ChangePasswordRequest:
       type: object
       properties:
@@ -11132,7 +11972,7 @@ components:
       - company
       type: string
       description: |-
-        * `person` - Person
+        * `person` - човек
         * `company` - Company
     ClientRequest:
       type: object
@@ -11584,6 +12424,8 @@ components:
       - clients.anonymized
       - clients.data_exported
       - guests.documents_viewed
+      - invoices.issued
+      - invoices.cancelled
       - superadmin.created
       - superadmin.recovered
       - superadmin.recovery_failed
@@ -11602,6 +12444,8 @@ components:
         * `clients.anonymized` - Client anonymized
         * `clients.data_exported` - Client data exported
         * `guests.documents_viewed` - Personal number and document of a guest viewed
+        * `invoices.issued` - Invoice or note issued
+        * `invoices.cancelled` - Invoice or note cancelled
         * `superadmin.created` - Superadmin created
         * `superadmin.recovered` - Superadmin recovered
         * `superadmin.recovery_failed` - Superadmin recovery failed
@@ -11711,6 +12555,35 @@ components:
       - id
       - number
       - room_type_name
+    FromReservationKindEnum:
+      enum:
+      - proforma
+      - invoice
+      type: string
+      description: |-
+        * `proforma` - proforma
+        * `invoice` - invoice
+    FromReservationRequest:
+      type: object
+      properties:
+        reservation:
+          type: string
+          format: uuid
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/FromReservationKindEnum'
+          default: invoice
+        company:
+          type: string
+          format: uuid
+          description: By default the one that runs the accommodation in the hotel.
+        advance_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          description: For an advance payment instead of for the stays.
+      required:
+      - reservation
     Guest:
       type: object
       description: Whole numbers are only accepted, never returned; see the action
@@ -12066,6 +12939,167 @@ components:
           title: Активен
       required:
       - name
+    Invoice:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/InvoiceKindEnum'
+          title: Document
+        state:
+          allOf:
+          - $ref: '#/components/schemas/StateEnum'
+          readOnly: true
+        is_advance:
+          type: boolean
+          title: For an advance payment
+        full_number:
+          type: string
+          description: Ten digits, as required by art. 114.
+          readOnly: true
+        issued_on:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        company_name:
+          type: string
+          readOnly: true
+        recipient_name:
+          type: string
+          description: As it was when the document was issued.
+          readOnly: true
+        reservation_number:
+          type: integer
+          readOnly: true
+          nullable: true
+        signed_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        is_deleted:
+          type: boolean
+          readOnly: true
+        company:
+          type: string
+          format: uuid
+        client:
+          type: string
+          format: uuid
+        reservation:
+          type: string
+          format: uuid
+          nullable: true
+        corrects:
+          allOf:
+          - $ref: '#/components/schemas/LinkedInvoice'
+          readOnly: true
+          nullable: true
+        correction_reason:
+          type: string
+          title: Reason for the note
+          maxLength: 200
+        notes:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinkedInvoice'
+          readOnly: true
+        tax_event_on:
+          type: string
+          format: date
+          title: Date of the tax event
+        payment_method:
+          type: string
+          format: uuid
+          nullable: true
+        payment_method_name:
+          type: string
+          readOnly: true
+          nullable: true
+        due_on:
+          type: string
+          format: date
+          nullable: true
+          title: Pay until
+        remarks:
+          type: string
+          title: Text in the document
+          maxLength: 500
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvoiceLine'
+        net:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          title: Taxable amount
+        vat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          title: ДДС
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        vat_totals:
+          type: array
+          items:
+            $ref: '#/components/schemas/VatTotal'
+          readOnly: true
+        corrected_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          description: With the issued notes.
+        issued_by:
+          type: string
+          readOnly: true
+        cancelled_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        cancellation_reason:
+          type: string
+          readOnly: true
+          title: Reason for the cancellation
+      required:
+      - cancellation_reason
+      - cancelled_at
+      - client
+      - company
+      - company_name
+      - corrected_total
+      - corrects
+      - full_number
+      - id
+      - is_deleted
+      - issued_by
+      - issued_on
+      - net
+      - notes
+      - payment_method_name
+      - recipient_name
+      - reservation_number
+      - signed_total
+      - state
+      - tax_event_on
+      - total
+      - vat
+      - vat_totals
     InvoiceBook:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -12104,6 +13138,12 @@ components:
           title: Last number
         next_number:
           type: integer
+        last_issued_on:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+          title: Last document on
         is_active:
           type: boolean
           title: Активен
@@ -12115,6 +13155,7 @@ components:
       - end_number
       - id
       - is_deleted
+      - last_issued_on
       - name
       - property_name
       - start_number
@@ -12157,6 +13198,271 @@ components:
       - end_number
       - name
       - start_number
+    InvoiceKindEnum:
+      enum:
+      - proforma
+      - invoice
+      - debit_note
+      - credit_note
+      type: string
+      description: |-
+        * `proforma` - Проформа фактура
+        * `invoice` - Фактура
+        * `debit_note` - Дебитно известие
+        * `credit_note` - Кредитно известие
+    InvoiceLine:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/InvoiceLineKindEnum'
+        description:
+          type: string
+          maxLength: 300
+        translations:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 300
+          description: 'The description in other languages: {"en": "..."}.'
+        unit:
+          $ref: '#/components/schemas/UnitEnum'
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,4})?$
+          title: Unit price with VAT
+        vat_category:
+          type: string
+          format: uuid
+        vat_category_name:
+          type: string
+          readOnly: true
+        reserved_room:
+          type: string
+          format: uuid
+          nullable: true
+        advance_invoice:
+          type: string
+          format: uuid
+          nullable: true
+        vat_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          readOnly: true
+          title: VAT, %
+        vat_ground:
+          type: string
+          readOnly: true
+          title: Legal ground for no VAT
+        net:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          title: Taxable amount
+        vat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          title: ДДС
+        gross:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          title: Amount with VAT
+      required:
+      - description
+      - gross
+      - net
+      - unit_price
+      - vat
+      - vat_category
+      - vat_category_name
+      - vat_ground
+      - vat_rate
+    InvoiceLineKindEnum:
+      enum:
+      - accommodation
+      - tourist_tax
+      - advance
+      - other
+      type: string
+      description: |-
+        * `accommodation` - Нощувки
+        * `tourist_tax` - Туристически данък
+        * `advance` - Deducted advance
+        * `other` - Other
+    InvoiceLineRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/InvoiceLineKindEnum'
+        description:
+          type: string
+          minLength: 1
+          maxLength: 300
+        translations:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 300
+          description: 'The description in other languages: {"en": "..."}.'
+        unit:
+          $ref: '#/components/schemas/UnitEnum'
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,4})?$
+          title: Unit price with VAT
+        vat_category:
+          type: string
+          format: uuid
+        reserved_room:
+          type: string
+          format: uuid
+          nullable: true
+        advance_invoice:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - description
+      - unit_price
+      - vat_category
+    InvoiceList:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/InvoiceKindEnum'
+          readOnly: true
+          title: Document
+        state:
+          allOf:
+          - $ref: '#/components/schemas/StateEnum'
+          readOnly: true
+        is_advance:
+          type: boolean
+          readOnly: true
+          title: For an advance payment
+        full_number:
+          type: string
+          description: Ten digits, as required by art. 114.
+          readOnly: true
+        issued_on:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        company_name:
+          type: string
+          readOnly: true
+        recipient_name:
+          type: string
+          description: As it was when the document was issued.
+          readOnly: true
+        reservation_number:
+          type: integer
+          readOnly: true
+          nullable: true
+        signed_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        is_deleted:
+          type: boolean
+          readOnly: true
+      required:
+      - company_name
+      - full_number
+      - id
+      - is_advance
+      - is_deleted
+      - issued_on
+      - kind
+      - recipient_name
+      - reservation_number
+      - signed_total
+      - state
+    InvoiceRequest:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/InvoiceKindEnum'
+          title: Document
+        is_advance:
+          type: boolean
+          title: For an advance payment
+        company:
+          type: string
+          format: uuid
+        client:
+          type: string
+          format: uuid
+        reservation:
+          type: string
+          format: uuid
+          nullable: true
+        correction_reason:
+          type: string
+          title: Reason for the note
+          maxLength: 200
+        tax_event_on:
+          type: string
+          format: date
+          title: Date of the tax event
+        payment_method:
+          type: string
+          format: uuid
+          nullable: true
+        due_on:
+          type: string
+          format: date
+          nullable: true
+          title: Pay until
+        remarks:
+          type: string
+          title: Text in the document
+          maxLength: 500
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvoiceLineRequest'
+      required:
+      - client
+      - company
+      - tax_event_on
+    IssueRequest:
+      type: object
+      properties:
+        book:
+          type: string
+          format: uuid
+          nullable: true
+          description: Not for a proforma.
+        issued_on:
+          type: string
+          format: date
+          description: Today by default.
     LanguageEnum:
       enum:
       - bg
@@ -12165,6 +13471,53 @@ components:
       description: |-
         * `bg` - български език
         * `en` - английски
+    LinkedInvoice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/InvoiceKindEnum'
+          title: Document
+        state:
+          $ref: '#/components/schemas/StateEnum'
+        full_number:
+          type: string
+          description: Ten digits, as required by art. 114.
+          readOnly: true
+        issued_on:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+      required:
+      - full_number
+      - id
+      - issued_on
+      - state
+      - total
+    LinkedInvoiceRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/InvoiceKindEnum'
+          title: Document
+        state:
+          $ref: '#/components/schemas/StateEnum'
+      required:
+      - id
+      - state
     LoginRequest:
       type: object
       properties:
@@ -12455,6 +13808,26 @@ components:
       - floor
       - number
       - room_type
+    NoteKindEnum:
+      enum:
+      - credit_note
+      - debit_note
+      type: string
+      description: |-
+        * `credit_note` - credit_note
+        * `debit_note` - debit_note
+    NoteRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/NoteKindEnum'
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 200
+      required:
+      - kind
+      - reason
     OccupancyDiscount:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -13024,6 +14397,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/InvoiceBook'
+    PaginatedInvoiceListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvoiceList'
     PaginatedMealPlanList:
       type: object
       required:
@@ -13530,6 +14926,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Supplier'
+    PaginatedTouristTaxRateList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TouristTaxRate'
     PaginatedUserList:
       type: object
       required:
@@ -14077,6 +15496,53 @@ components:
         is_active:
           type: boolean
           title: Активен
+    PatchedInvoiceRequest:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/InvoiceKindEnum'
+          title: Document
+        is_advance:
+          type: boolean
+          title: For an advance payment
+        company:
+          type: string
+          format: uuid
+        client:
+          type: string
+          format: uuid
+        reservation:
+          type: string
+          format: uuid
+          nullable: true
+        correction_reason:
+          type: string
+          title: Reason for the note
+          maxLength: 200
+        tax_event_on:
+          type: string
+          format: date
+          title: Date of the tax event
+        payment_method:
+          type: string
+          format: uuid
+          nullable: true
+        due_on:
+          type: string
+          format: date
+          nullable: true
+          title: Pay until
+        remarks:
+          type: string
+          title: Text in the document
+          maxLength: 500
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvoiceLineRequest'
     PatchedMealPlanRequest:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -14182,7 +15648,7 @@ components:
           type: boolean
           title: Активен
         kind:
-          $ref: '#/components/schemas/PaymentMethodKindEnum'
+          $ref: '#/components/schemas/PaymentKindEnum'
     PatchedPaymentRequest:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -14754,6 +16220,23 @@ components:
           title: Активен
         notes:
           type: string
+    PatchedTouristTaxRateRequest:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        property:
+          type: string
+          format: uuid
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          title: Per person and night
+        valid_from:
+          type: string
+          format: date
+          title: From
     PatchedUserRequest:
       type: object
       properties:
@@ -14809,6 +16292,9 @@ components:
           type: string
           title: Legal ground for no VAT
           maxLength: 200
+        is_accommodation:
+          type: boolean
+          title: For the nights
     PatchedVatRateRequest:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -14869,6 +16355,22 @@ components:
       - method_name
       - paid_on
       - reservation
+    PaymentKindEnum:
+      enum:
+      - cash
+      - card
+      - bank_transfer
+      - online
+      - voucher
+      - other
+      type: string
+      description: |-
+        * `cash` - Cash
+        * `card` - Card
+        * `bank_transfer` - Bank transfer
+        * `online` - Online
+        * `voucher` - Voucher
+        * `other` - Other
     PaymentMethod:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -14894,28 +16396,12 @@ components:
           type: boolean
           readOnly: true
         kind:
-          $ref: '#/components/schemas/PaymentMethodKindEnum'
+          $ref: '#/components/schemas/PaymentKindEnum'
       required:
       - id
       - is_deleted
       - kind
       - name
-    PaymentMethodKindEnum:
-      enum:
-      - cash
-      - card
-      - bank_transfer
-      - online
-      - voucher
-      - other
-      type: string
-      description: |-
-        * `cash` - Cash
-        * `card` - Card
-        * `bank_transfer` - Bank transfer
-        * `online` - Online
-        * `voucher` - Voucher
-        * `other` - Other
     PaymentMethodRequest:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -14935,7 +16421,7 @@ components:
           type: boolean
           title: Активен
         kind:
-          $ref: '#/components/schemas/PaymentMethodKindEnum'
+          $ref: '#/components/schemas/PaymentKindEnum'
       required:
       - kind
       - name
@@ -16598,6 +18084,16 @@ components:
         * `agency` - Agency
         * `booking` - Booking.com
         * `other` - Other
+    StateEnum:
+      enum:
+      - draft
+      - issued
+      - cancelled
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `issued` - Issued
+        * `cancelled` - Cancelled (document)
     StatusEnum:
       enum:
       - inquiry
@@ -16977,6 +18473,57 @@ components:
           type: string
       required:
       - name
+    TouristTaxRate:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        property:
+          type: string
+          format: uuid
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          title: Per person and night
+        valid_from:
+          type: string
+          format: date
+          title: From
+        is_deleted:
+          type: boolean
+          readOnly: true
+      required:
+      - amount
+      - id
+      - is_deleted
+      - property
+      - valid_from
+    TouristTaxRateRequest:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        property:
+          type: string
+          format: uuid
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          title: Per person and night
+        valid_from:
+          type: string
+          format: date
+          title: From
+      required:
+      - amount
+      - property
+      - valid_from
     TypeEnum:
       enum:
       - created
@@ -16999,12 +18546,12 @@ components:
       - person_night
       type: string
       description: |-
-        * `piece` - Piece
-        * `person` - Person
-        * `hour` - Hour
-        * `day` - Day
-        * `night` - Night
-        * `person_night` - Person per night
+        * `piece` - бр.
+        * `person` - човек
+        * `hour` - час
+        * `day` - ден
+        * `night` - нощувка
+        * `person_night` - човек на нощувка
     User:
       type: object
       properties:
@@ -17264,6 +18811,9 @@ components:
           type: string
           title: Legal ground for no VAT
           maxLength: 200
+        is_accommodation:
+          type: boolean
+          title: For the nights
         current_rate:
           type: string
           format: decimal
@@ -17297,6 +18847,9 @@ components:
           type: string
           title: Legal ground for no VAT
           maxLength: 200
+        is_accommodation:
+          type: boolean
+          title: For the nights
       required:
       - name
     VatRate:
@@ -17350,6 +18903,28 @@ components:
       - category
       - rate
       - valid_from
+    VatTotal:
+      type: object
+      properties:
+        rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        ground:
+          type: string
+        net:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        vat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - ground
+      - net
+      - rate
+      - vat
   securitySchemes:
     cookieAuth:
       type: apiKey

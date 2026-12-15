@@ -8,6 +8,7 @@ import { RecordLink } from "../../crud/RecordLink";
 import { RecordPage } from "../../crud/RecordPage";
 import { useAction } from "../../crud/useAction";
 import { useLabels } from "../../i18n/useLabels";
+import { InvoicesTab } from "../invoicing/InvoicesTab";
 import { toIso } from "../pricing/dates";
 import {
   cancelReservation,
@@ -77,6 +78,15 @@ export function ReservationPage() {
           label: t("reservations.payments"),
           render: (row) => <PaymentsTab reservation={row} />,
         },
+        ...(can("invoices.view")
+          ? [
+              {
+                key: "invoices",
+                label: t("nav.invoices"),
+                render: (row: Reservation) => <InvoicesTab reservation={row} />,
+              },
+            ]
+          : []),
       ]}
     />
   );

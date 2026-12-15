@@ -414,3 +414,260 @@ msgstr "гости"
 
 msgid "stays in rooms"
 msgstr "престои в стаи"
+
+msgid "invoices"
+msgstr "фактури и известия"
+
+msgid "Choose which VAT category is for the nights: Nomenclatures, VAT."
+msgstr "Изберете коя категория ДДС е за нощувките: Номенклатури, ДДС."
+
+msgid "Choose the company: no company of yours runs the accommodation in the hotel."
+msgstr "Изберете фирмата: никоя от вашите фирми не извършва настаняването в хотела."
+
+msgid "room"
+msgstr "стая"
+
+msgid "Accommodation"
+msgstr "Нощувки"
+
+msgid "Tourist tax"
+msgstr "Туристически данък"
+
+#, python-format
+msgid "Deducted advance, invoice %(number)s of %(day)s"
+msgstr "Приспаднат аванс по фактура № %(number)s от %(day)s"
+
+#, python-format
+msgid "Advance payment for accommodation, reservation %(number)s"
+msgstr "Авансово плащане за нощувки, резервация № %(number)s"
+
+msgid "All rooms of the reservation are already in an invoice."
+msgstr "Всички стаи от резервацията вече са във фактура."
+
+msgid "Proforma invoice"
+msgstr "Проформа фактура"
+
+msgid "Invoice"
+msgstr "Фактура"
+
+msgid "Debit note"
+msgstr "Дебитно известие"
+
+msgid "Credit note"
+msgstr "Кредитно известие"
+
+msgid "An issued document is never deleted. Cancel it or issue a note."
+msgstr "Издаден документ не се изтрива. Анулирайте го или издайте известие."
+
+msgid "Piece"
+msgstr "бр."
+
+msgid "Person"
+msgstr "човек"
+
+msgid "Hour"
+msgstr "час"
+
+msgid "Day"
+msgstr "ден"
+
+msgid "Night"
+msgstr "нощувка"
+
+msgid "Person per night"
+msgstr "човек на нощувка"
+
+msgid "Company number"
+msgstr "ЕИК"
+
+msgid "VAT No."
+msgstr "ДДС №"
+
+msgid "Address"
+msgstr "Адрес"
+
+msgid "Manager"
+msgstr "МОЛ"
+
+msgid "Issued on"
+msgstr "Дата на издаване"
+
+msgid "Date of the tax event"
+msgstr "Дата на данъчното събитие"
+
+msgid "Pay until"
+msgstr "Срок за плащане"
+
+#, python-format
+msgid "to invoice No. %(number)s of %(day)s"
+msgstr "към фактура № %(number)s от %(day)s"
+
+msgid "Reason"
+msgstr "Основание"
+
+msgid "DRAFT, NOT A DOCUMENT"
+msgstr "ЧЕРНОВА, НЕ Е ДОКУМЕНТ"
+
+msgid "CANCELLED"
+msgstr "АНУЛИРАНА"
+
+msgid "Description"
+msgstr "Описание"
+
+msgid "Unit"
+msgstr "Мярка"
+
+msgid "Quantity"
+msgstr "Кол."
+
+msgid "VAT"
+msgstr "ДДС"
+
+msgid "Unit price without VAT"
+msgstr "Ед. цена без ДДС"
+
+msgid "Amount without VAT"
+msgstr "Стойност без ДДС"
+
+#, python-format
+msgid "Taxable amount, %(rate)s"
+msgstr "Данъчна основа, %(rate)s"
+
+#, python-format
+msgid "VAT %(rate)s"
+msgstr "ДДС %(rate)s"
+
+msgid "Amount to pay"
+msgstr "Сума за плащане"
+
+msgid "Ground for not charging VAT"
+msgstr "Основание за неначисляване на ДДС"
+
+msgid "Payment method"
+msgstr "Начин на плащане"
+
+msgid "Bank account"
+msgstr "Банкова сметка"
+
+msgid "Reason for the cancellation"
+msgstr "Причина за анулирането"
+
+msgid "Issued by"
+msgstr "Съставил"
+
+msgid "Recipient"
+msgstr "Получател"
+
+msgid "Supplier"
+msgstr "Доставчик"
+
+msgid "The client has an invoice that is not issued yet. Issue or delete it first."
+msgstr "Клиентът има неиздадена фактура. Първо я издайте или изтрийте."
+
+msgid "The document has been issued and cannot be changed."
+msgstr "Документът е издаден и не може да се променя."
+
+msgid "The company is not active."
+msgstr "Фирмата не е активна."
+
+#, python-format
+msgid "“%(category)s” has no VAT rate on %(day)s."
+msgstr "„%(category)s“ няма ставка на ДДС към %(day)s."
+
+msgid "A deducted advance needs the invoice of the advance."
+msgstr "За приспаднат аванс трябва да е посочена авансовата фактура."
+
+msgid "This advance cannot be deducted here."
+msgstr "Този аванс не може да се приспадне тук."
+
+msgid "The room is from another reservation."
+msgstr "Стаята е от друга резервация."
+
+msgid "A note is made from the invoice it corrects."
+msgstr "Известие се прави от фактурата, която поправя."
+
+msgid "Enter the reason for the note."
+msgstr "Въведете основанието за известието."
+
+msgid "The date is before the date of the tax event."
+msgstr "Датата е преди датата на данъчното събитие."
+
+msgid "Enter the address of the company first."
+msgstr "Първо въведете града и адреса на фирмата."
+
+msgid "The invoice needs the address and the city of the client. Enter them first."
+msgstr "За фактурата са нужни градът и адресът на клиента. Първо ги въведете."
+
+msgid "Enter the company number of the client first."
+msgstr "Първо въведете ЕИК на клиента."
+
+msgid "Add at least one line."
+msgstr "Добавете поне един ред."
+
+msgid "The amount must be positive. To return money, issue a credit note."
+msgstr "Сумата трябва да е положителна. За връщане на пари издайте кредитно известие."
+
+msgid "A line without VAT needs a legal ground. Enter it in the VAT category."
+msgstr "За ред без ДДС е нужно законово основание. Въведете го в категорията ДДС."
+
+#, python-format
+msgid "From the advance in invoice %(number)s less is left than is deducted here."
+msgstr "От аванса по фактура № %(number)s е останало по-малко, отколкото се приспада тук."
+
+msgid "The invoice has been cancelled."
+msgstr "Фактурата е анулирана."
+
+msgid "The credit note is for more than is left of the invoice."
+msgstr "Кредитното известие е за повече, отколкото остава по фактурата."
+
+msgid "The tax event is later. For money received in advance issue an advance invoice."
+msgstr "Данъчното събитие е на по-късна дата. За получени предварително пари издайте авансова фактура."
+
+msgid "Choose an invoice book."
+msgstr "Изберете кочан."
+
+msgid "The invoice book belongs to another company."
+msgstr "Кочанът е на друга фирма."
+
+msgid "The invoice book is for another hotel."
+msgstr "Кочанът е за друг хотел."
+
+msgid "Only an issued document can be cancelled."
+msgstr "Може да се анулира само издаден документ."
+
+msgid "Enter the reason for the cancellation."
+msgstr "Въведете причината за анулирането."
+
+msgid "There are notes to this invoice. Cancel them first."
+msgstr "Към тази фактура има известия. Първо ги анулирайте или изтрийте."
+
+msgid "The advance has been deducted from another invoice. Cancel that one first."
+msgstr "Авансът е приспаднат в друга фактура. Първо анулирайте или изтрийте нея."
+
+msgid "The amount of this note has already been credited."
+msgstr "За сумата по това известие вече има кредитно известие."
+
+msgid "Only an issued invoice can be corrected with a note."
+msgstr "С известие се поправя само издадена фактура."
+
+msgid "Notes are made only to invoices."
+msgstr "Известия се правят само към фактури."
+
+msgid "Only an issued proforma can become an invoice."
+msgstr "Само издадена проформа може да стане фактура."
+
+msgid "Documents have been issued from this book."
+msgstr "От този кочан вече има издадени документи."
+
+msgid "The invoice book is not active."
+msgstr "Кочанът не е активен."
+
+msgid "The invoice book is used up. Choose another one."
+msgstr "Кочанът е свършил. Изберете друг."
+
+#, python-format
+msgid "There already is a document of %(day)s in this book."
+msgstr "В този кочан вече има документ от %(day)s."
+
+msgid "tourist tax rates"
+msgstr "ставки на туристическия данък"

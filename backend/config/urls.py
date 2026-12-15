@@ -13,6 +13,7 @@ from apps.catalog.api.views import (
     ServiceViewSet,
 )
 from apps.core.api.views import HealthView
+from apps.invoicing.api.views import InvoiceViewSet, TouristTaxRateViewSet
 from apps.nomenclatures.api.views import (
     AgeGroupViewSet,
     AmenityCategoryViewSet,
@@ -98,6 +99,8 @@ router.register("room-chart", RoomChartViewSet, basename="room-chart")
 router.register("payments", PaymentViewSet, basename="payment")
 router.register("guests", GuestViewSet, basename="guest")
 router.register("room-offers", RoomOfferViewSet, basename="room-offer")
+router.register("invoices", InvoiceViewSet, basename="invoice")
+router.register("tourist-tax-rates", TouristTaxRateViewSet, basename="tourist-tax-rate")
 router.register("clients", ClientViewSet, basename="client")
 router.register("supplier-categories", SupplierCategoryViewSet, basename="supplier-category")
 router.register("suppliers", SupplierViewSet, basename="supplier")

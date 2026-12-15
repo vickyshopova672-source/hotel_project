@@ -1772,6 +1772,296 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/invoices/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["invoices_list"];
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["invoices_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoices/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["invoices_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        delete: operations["invoices_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        patch: operations["invoices_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/invoices/{public_id}/books/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The invoice books from which this document can be issued. */
+        get: operations["invoices_books_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoices/{public_id}/cancel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["invoices_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoices/{public_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["invoices_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoices/{public_id}/issue/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["invoices_issue_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoices/{public_id}/note/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description A draft of a credit or debit note to this invoice. */
+        post: operations["invoices_note_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoices/{public_id}/pdf/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["invoices_pdf_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoices/{public_id}/restore/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["invoices_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoices/{public_id}/to-invoice/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description A draft invoice with the contents of this proforma. */
+        post: operations["invoices_to_invoice_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoices/from-reservation/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description A draft with the stays that are not invoiced yet, or for an advance payment. */
+        post: operations["invoices_from_reservation_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/meal-plans/": {
         parameters: {
             query?: never;
@@ -4862,6 +5152,147 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tourist-tax-rates/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["tourist_tax_rates_list"];
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["tourist_tax_rates_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tourist-tax-rates/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["tourist_tax_rates_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        delete: operations["tourist_tax_rates_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        patch: operations["tourist_tax_rates_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/tourist-tax-rates/{public_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["tourist_tax_rates_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tourist-tax-rates/{public_id}/restore/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["tourist_tax_rates_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/user-access/{public_id}/": {
         parameters: {
             query?: never;
@@ -5324,7 +5755,7 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
-         * @description * `accommodation` - Accommodation
+         * @description * `accommodation` - Нощувки
          *     * `food` - Food and beverage
          *     * `spa` - Spa and wellness
          *     * `events` - Events and conferences
@@ -5454,6 +5885,19 @@ export interface components {
         };
         /** @enum {unknown} */
         BlankEnum: "";
+        BookOption: {
+            /** Format: uuid */
+            id: string;
+            /** Име */
+            name: string;
+            /** Format: int64 */
+            next_number: number;
+            /**
+             * Last document on
+             * Format: date
+             */
+            readonly last_issued_on: string | null;
+        };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         Building: {
             /** Format: uuid */
@@ -5472,6 +5916,9 @@ export interface components {
             /** Име */
             name: string;
             description?: string;
+        };
+        CancelRequest: {
+            reason: string;
         };
         ChangePasswordRequest: {
             current_password: string;
@@ -5603,7 +6050,7 @@ export interface components {
             };
         };
         /**
-         * @description * `person` - Person
+         * @description * `person` - човек
          *     * `company` - Company
          * @enum {string}
          */
@@ -5789,12 +6236,14 @@ export interface components {
          *     * `clients.anonymized` - Client anonymized
          *     * `clients.data_exported` - Client data exported
          *     * `guests.documents_viewed` - Personal number and document of a guest viewed
+         *     * `invoices.issued` - Invoice or note issued
+         *     * `invoices.cancelled` - Invoice or note cancelled
          *     * `superadmin.created` - Superadmin created
          *     * `superadmin.recovered` - Superadmin recovered
          *     * `superadmin.recovery_failed` - Superadmin recovery failed
          * @enum {string}
          */
-        EventTypeEnum: "auth.login_succeeded" | "auth.login_failed" | "auth.logout" | "auth.account_locked" | "auth.password_changed" | "users.password_reset" | "users.unlocked" | "users.roles_changed" | "users.access_changed" | "roles.permissions_changed" | "clients.anonymized" | "clients.data_exported" | "guests.documents_viewed" | "superadmin.created" | "superadmin.recovered" | "superadmin.recovery_failed";
+        EventTypeEnum: "auth.login_succeeded" | "auth.login_failed" | "auth.logout" | "auth.account_locked" | "auth.password_changed" | "users.password_reset" | "users.unlocked" | "users.roles_changed" | "users.access_changed" | "roles.permissions_changed" | "clients.anonymized" | "clients.data_exported" | "guests.documents_viewed" | "invoices.issued" | "invoices.cancelled" | "superadmin.created" | "superadmin.recovered" | "superadmin.recovery_failed";
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         ExtraPersonCharge: {
             /** Format: uuid */
@@ -5850,6 +6299,28 @@ export interface components {
             number: string;
             floor: number;
             readonly room_type_name: string;
+        };
+        /**
+         * @description * `proforma` - proforma
+         *     * `invoice` - invoice
+         * @enum {string}
+         */
+        FromReservationKindEnum: "proforma" | "invoice";
+        FromReservationRequest: {
+            /** Format: uuid */
+            reservation: string;
+            /** @default invoice */
+            kind: components["schemas"]["FromReservationKindEnum"];
+            /**
+             * Format: uuid
+             * @description By default the one that runs the accommodation in the hotel.
+             */
+            company?: string;
+            /**
+             * Format: decimal
+             * @description For an advance payment instead of for the stays.
+             */
+            advance_amount?: string;
         };
         /** @description Whole numbers are only accepted, never returned; see the action ``reveal``. */
         Guest: {
@@ -5997,6 +6468,76 @@ export interface components {
             is_active?: boolean;
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        Invoice: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Document */
+            kind?: components["schemas"]["InvoiceKindEnum"];
+            readonly state: components["schemas"]["StateEnum"];
+            /** For an advance payment */
+            is_advance?: boolean;
+            /** @description Ten digits, as required by art. 114. */
+            readonly full_number: string;
+            /** Format: date */
+            readonly issued_on: string | null;
+            readonly company_name: string;
+            /** @description As it was when the document was issued. */
+            readonly recipient_name: string;
+            readonly reservation_number: number | null;
+            /** Format: decimal */
+            readonly signed_total: string;
+            readonly is_deleted: boolean;
+            /** Format: uuid */
+            company: string;
+            /** Format: uuid */
+            client: string;
+            /** Format: uuid */
+            reservation?: string | null;
+            readonly corrects: components["schemas"]["LinkedInvoice"] | null;
+            /** Reason for the note */
+            correction_reason?: string;
+            readonly notes: components["schemas"]["LinkedInvoice"][];
+            /**
+             * Date of the tax event
+             * Format: date
+             */
+            tax_event_on: string;
+            /** Format: uuid */
+            payment_method?: string | null;
+            readonly payment_method_name: string | null;
+            /**
+             * Pay until
+             * Format: date
+             */
+            due_on?: string | null;
+            /** Text in the document */
+            remarks?: string;
+            lines?: components["schemas"]["InvoiceLine"][];
+            /**
+             * Taxable amount
+             * Format: decimal
+             */
+            readonly net: string;
+            /**
+             * ДДС
+             * Format: decimal
+             */
+            readonly vat: string;
+            /** Format: decimal */
+            readonly total: string;
+            readonly vat_totals: components["schemas"]["VatTotal"][];
+            /**
+             * Format: decimal
+             * @description With the issued notes.
+             */
+            readonly corrected_total: string;
+            readonly issued_by: string;
+            /** Format: date-time */
+            readonly cancelled_at: string | null;
+            /** Reason for the cancellation */
+            readonly cancellation_reason: string;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         InvoiceBook: {
             /** Format: uuid */
             readonly id: string;
@@ -6018,6 +6559,11 @@ export interface components {
              */
             end_number: number;
             next_number?: number;
+            /**
+             * Last document on
+             * Format: date
+             */
+            readonly last_issued_on: string | null;
             /** Активен */
             is_active?: boolean;
             readonly is_deleted: boolean;
@@ -6045,11 +6591,176 @@ export interface components {
             is_active?: boolean;
         };
         /**
+         * @description * `proforma` - Проформа фактура
+         *     * `invoice` - Фактура
+         *     * `debit_note` - Дебитно известие
+         *     * `credit_note` - Кредитно известие
+         * @enum {string}
+         */
+        InvoiceKindEnum: "proforma" | "invoice" | "debit_note" | "credit_note";
+        InvoiceLine: {
+            kind?: components["schemas"]["InvoiceLineKindEnum"];
+            description: string;
+            /** @description The description in other languages: {"en": "..."}. */
+            translations?: {
+                [key: string]: string;
+            };
+            unit?: components["schemas"]["UnitEnum"];
+            /** Format: decimal */
+            quantity?: string;
+            /**
+             * Unit price with VAT
+             * Format: decimal
+             */
+            unit_price: string;
+            /** Format: uuid */
+            vat_category: string;
+            readonly vat_category_name: string;
+            /** Format: uuid */
+            reserved_room?: string | null;
+            /** Format: uuid */
+            advance_invoice?: string | null;
+            /**
+             * VAT, %
+             * Format: decimal
+             */
+            readonly vat_rate: string;
+            /** Legal ground for no VAT */
+            readonly vat_ground: string;
+            /**
+             * Taxable amount
+             * Format: decimal
+             */
+            readonly net: string;
+            /**
+             * ДДС
+             * Format: decimal
+             */
+            readonly vat: string;
+            /**
+             * Amount with VAT
+             * Format: decimal
+             */
+            readonly gross: string;
+        };
+        /**
+         * @description * `accommodation` - Нощувки
+         *     * `tourist_tax` - Туристически данък
+         *     * `advance` - Deducted advance
+         *     * `other` - Other
+         * @enum {string}
+         */
+        InvoiceLineKindEnum: "accommodation" | "tourist_tax" | "advance" | "other";
+        InvoiceLineRequest: {
+            kind?: components["schemas"]["InvoiceLineKindEnum"];
+            description: string;
+            /** @description The description in other languages: {"en": "..."}. */
+            translations?: {
+                [key: string]: string;
+            };
+            unit?: components["schemas"]["UnitEnum"];
+            /** Format: decimal */
+            quantity?: string;
+            /**
+             * Unit price with VAT
+             * Format: decimal
+             */
+            unit_price: string;
+            /** Format: uuid */
+            vat_category: string;
+            /** Format: uuid */
+            reserved_room?: string | null;
+            /** Format: uuid */
+            advance_invoice?: string | null;
+        };
+        InvoiceList: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Document */
+            readonly kind: components["schemas"]["InvoiceKindEnum"];
+            readonly state: components["schemas"]["StateEnum"];
+            /** For an advance payment */
+            readonly is_advance: boolean;
+            /** @description Ten digits, as required by art. 114. */
+            readonly full_number: string;
+            /** Format: date */
+            readonly issued_on: string | null;
+            readonly company_name: string;
+            /** @description As it was when the document was issued. */
+            readonly recipient_name: string;
+            readonly reservation_number: number | null;
+            /** Format: decimal */
+            readonly signed_total: string;
+            readonly is_deleted: boolean;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        InvoiceRequest: {
+            /** Document */
+            kind?: components["schemas"]["InvoiceKindEnum"];
+            /** For an advance payment */
+            is_advance?: boolean;
+            /** Format: uuid */
+            company: string;
+            /** Format: uuid */
+            client: string;
+            /** Format: uuid */
+            reservation?: string | null;
+            /** Reason for the note */
+            correction_reason?: string;
+            /**
+             * Date of the tax event
+             * Format: date
+             */
+            tax_event_on: string;
+            /** Format: uuid */
+            payment_method?: string | null;
+            /**
+             * Pay until
+             * Format: date
+             */
+            due_on?: string | null;
+            /** Text in the document */
+            remarks?: string;
+            lines?: components["schemas"]["InvoiceLineRequest"][];
+        };
+        IssueRequest: {
+            /**
+             * Format: uuid
+             * @description Not for a proforma.
+             */
+            book?: string | null;
+            /**
+             * Format: date
+             * @description Today by default.
+             */
+            issued_on?: string;
+        };
+        /**
          * @description * `bg` - български език
          *     * `en` - английски
          * @enum {string}
          */
         LanguageEnum: "bg" | "en";
+        LinkedInvoice: {
+            /** Format: uuid */
+            id: string;
+            /** Document */
+            kind?: components["schemas"]["InvoiceKindEnum"];
+            state: components["schemas"]["StateEnum"];
+            /** @description Ten digits, as required by art. 114. */
+            readonly full_number: string;
+            /** Format: date */
+            readonly issued_on: string | null;
+            /** Format: decimal */
+            readonly total: string;
+        };
+        LinkedInvoiceRequest: {
+            /** Format: uuid */
+            id: string;
+            /** Document */
+            kind?: components["schemas"]["InvoiceKindEnum"];
+            state: components["schemas"]["StateEnum"];
+        };
         LoginRequest: {
             /** Format: email */
             email: string;
@@ -6168,6 +6879,16 @@ export interface components {
             building?: string | null;
             /** Format: uuid */
             room_type: string;
+        };
+        /**
+         * @description * `credit_note` - credit_note
+         *     * `debit_note` - debit_note
+         * @enum {string}
+         */
+        NoteKindEnum: "credit_note" | "debit_note";
+        NoteRequest: {
+            kind: components["schemas"]["NoteKindEnum"];
+            reason: string;
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         OccupancyDiscount: {
@@ -6502,6 +7223,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["InvoiceBook"][];
         };
+        PaginatedInvoiceListList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["InvoiceList"][];
+        };
         PaginatedMealPlanList: {
             /** @example 123 */
             count: number;
@@ -6832,6 +7568,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Supplier"][];
         };
+        PaginatedTouristTaxRateList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["TouristTaxRate"][];
+        };
         PaginatedUserList: {
             /** @example 123 */
             count: number;
@@ -7106,6 +7857,36 @@ export interface components {
             is_active?: boolean;
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PatchedInvoiceRequest: {
+            /** Document */
+            kind?: components["schemas"]["InvoiceKindEnum"];
+            /** For an advance payment */
+            is_advance?: boolean;
+            /** Format: uuid */
+            company?: string;
+            /** Format: uuid */
+            client?: string;
+            /** Format: uuid */
+            reservation?: string | null;
+            /** Reason for the note */
+            correction_reason?: string;
+            /**
+             * Date of the tax event
+             * Format: date
+             */
+            tax_event_on?: string;
+            /** Format: uuid */
+            payment_method?: string | null;
+            /**
+             * Pay until
+             * Format: date
+             */
+            due_on?: string | null;
+            /** Text in the document */
+            remarks?: string;
+            lines?: components["schemas"]["InvoiceLineRequest"][];
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         PatchedMealPlanRequest: {
             /** Име */
             name?: string;
@@ -7164,7 +7945,7 @@ export interface components {
             };
             /** Активен */
             is_active?: boolean;
-            kind?: components["schemas"]["PaymentMethodKindEnum"];
+            kind?: components["schemas"]["PaymentKindEnum"];
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         PatchedPaymentRequest: {
@@ -7460,6 +8241,21 @@ export interface components {
             is_active?: boolean;
             notes?: string;
         };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PatchedTouristTaxRateRequest: {
+            /** Format: uuid */
+            property?: string;
+            /**
+             * Per person and night
+             * Format: decimal
+             */
+            amount?: string;
+            /**
+             * From
+             * Format: date
+             */
+            valid_from?: string;
+        };
         PatchedUserRequest: {
             /** Format: email */
             email?: string;
@@ -7484,6 +8280,8 @@ export interface components {
             is_active?: boolean;
             /** Legal ground for no VAT */
             legal_ground?: string;
+            /** For the nights */
+            is_accommodation?: boolean;
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         PatchedVatRateRequest: {
@@ -7521,6 +8319,16 @@ export interface components {
             notes?: string;
             readonly is_deleted: boolean;
         };
+        /**
+         * @description * `cash` - Cash
+         *     * `card` - Card
+         *     * `bank_transfer` - Bank transfer
+         *     * `online` - Online
+         *     * `voucher` - Voucher
+         *     * `other` - Other
+         * @enum {string}
+         */
+        PaymentKindEnum: "cash" | "card" | "bank_transfer" | "online" | "voucher" | "other";
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         PaymentMethod: {
             /** Format: uuid */
@@ -7533,18 +8341,8 @@ export interface components {
             /** Активен */
             is_active?: boolean;
             readonly is_deleted: boolean;
-            kind: components["schemas"]["PaymentMethodKindEnum"];
+            kind: components["schemas"]["PaymentKindEnum"];
         };
-        /**
-         * @description * `cash` - Cash
-         *     * `card` - Card
-         *     * `bank_transfer` - Bank transfer
-         *     * `online` - Online
-         *     * `voucher` - Voucher
-         *     * `other` - Other
-         * @enum {string}
-         */
-        PaymentMethodKindEnum: "cash" | "card" | "bank_transfer" | "online" | "voucher" | "other";
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         PaymentMethodRequest: {
             /** Име */
@@ -7554,7 +8352,7 @@ export interface components {
             };
             /** Активен */
             is_active?: boolean;
-            kind: components["schemas"]["PaymentMethodKindEnum"];
+            kind: components["schemas"]["PaymentKindEnum"];
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         PaymentRequest: {
@@ -8320,6 +9118,13 @@ export interface components {
          */
         SourceEnum: "phone" | "email" | "walk_in" | "website" | "agency" | "booking" | "other";
         /**
+         * @description * `draft` - Draft
+         *     * `issued` - Issued
+         *     * `cancelled` - Cancelled (document)
+         * @enum {string}
+         */
+        StateEnum: "draft" | "issued" | "cancelled";
+        /**
          * @description * `inquiry` - Inquiry
          *     * `confirmed` - Confirmed
          *     * `checked_in` - Checked in
@@ -8461,6 +9266,39 @@ export interface components {
             is_active?: boolean;
             notes?: string;
         };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        TouristTaxRate: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            property: string;
+            /**
+             * Per person and night
+             * Format: decimal
+             */
+            amount: string;
+            /**
+             * From
+             * Format: date
+             */
+            valid_from: string;
+            readonly is_deleted: boolean;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        TouristTaxRateRequest: {
+            /** Format: uuid */
+            property: string;
+            /**
+             * Per person and night
+             * Format: decimal
+             */
+            amount: string;
+            /**
+             * From
+             * Format: date
+             */
+            valid_from: string;
+        };
         /**
          * @description * `created` - created
          *     * `changed` - changed
@@ -8470,12 +9308,12 @@ export interface components {
          */
         TypeEnum: "created" | "changed" | "deleted" | "restored";
         /**
-         * @description * `piece` - Piece
-         *     * `person` - Person
-         *     * `hour` - Hour
-         *     * `day` - Day
-         *     * `night` - Night
-         *     * `person_night` - Person per night
+         * @description * `piece` - бр.
+         *     * `person` - човек
+         *     * `hour` - час
+         *     * `day` - ден
+         *     * `night` - нощувка
+         *     * `person_night` - човек на нощувка
          * @enum {string}
          */
         UnitEnum: "piece" | "person" | "hour" | "day" | "night" | "person_night";
@@ -8575,6 +9413,8 @@ export interface components {
             readonly is_deleted: boolean;
             /** Legal ground for no VAT */
             legal_ground?: string;
+            /** For the nights */
+            is_accommodation?: boolean;
             /** Format: decimal */
             readonly current_rate: string | null;
         };
@@ -8589,6 +9429,8 @@ export interface components {
             is_active?: boolean;
             /** Legal ground for no VAT */
             legal_ground?: string;
+            /** For the nights */
+            is_accommodation?: boolean;
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         VatRate: {
@@ -8622,6 +9464,15 @@ export interface components {
              * Format: date
              */
             valid_from: string;
+        };
+        VatTotal: {
+            /** Format: decimal */
+            rate: string;
+            ground: string;
+            /** Format: decimal */
+            net: string;
+            /** Format: decimal */
+            vat: string;
         };
     };
     responses: never;
@@ -9204,11 +10055,13 @@ export interface operations {
                  *     * `clients.anonymized` - Client anonymized
                  *     * `clients.data_exported` - Client data exported
                  *     * `guests.documents_viewed` - Personal number and document of a guest viewed
+                 *     * `invoices.issued` - Invoice or note issued
+                 *     * `invoices.cancelled` - Invoice or note cancelled
                  *     * `superadmin.created` - Superadmin created
                  *     * `superadmin.recovered` - Superadmin recovered
                  *     * `superadmin.recovery_failed` - Superadmin recovery failed
                  */
-                event_type?: "auth.account_locked" | "auth.login_failed" | "auth.login_succeeded" | "auth.logout" | "auth.password_changed" | "clients.anonymized" | "clients.data_exported" | "guests.documents_viewed" | "roles.permissions_changed" | "superadmin.created" | "superadmin.recovered" | "superadmin.recovery_failed" | "users.access_changed" | "users.password_reset" | "users.roles_changed" | "users.unlocked";
+                event_type?: "auth.account_locked" | "auth.login_failed" | "auth.login_succeeded" | "auth.logout" | "auth.password_changed" | "clients.anonymized" | "clients.data_exported" | "guests.documents_viewed" | "invoices.cancelled" | "invoices.issued" | "roles.permissions_changed" | "superadmin.created" | "superadmin.recovered" | "superadmin.recovery_failed" | "users.access_changed" | "users.password_reset" | "users.roles_changed" | "users.unlocked";
                 occurred_from?: string;
                 occurred_to?: string;
                 /** @description Which field to use when ordering the results. */
@@ -9726,7 +10579,7 @@ export interface operations {
                 deleted?: boolean;
                 is_active?: boolean;
                 /**
-                 * @description * `person` - Person
+                 * @description * `person` - човек
                  *     * `company` - Company
                  */
                 kind?: "company" | "person";
@@ -10921,6 +11774,7 @@ export interface operations {
         parameters: {
             query?: {
                 category?: string;
+                company?: string;
                 /** @description List only deleted records. */
                 deleted?: boolean;
                 /** @description Which field to use when ordering the results. */
@@ -11432,6 +12286,364 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InvoiceBook"];
+                };
+            };
+        };
+    };
+    invoices_list: {
+        parameters: {
+            query?: {
+                client?: string;
+                company?: string;
+                /** @description List only deleted records. */
+                deleted?: boolean;
+                issued_from?: string;
+                issued_to?: string;
+                /**
+                 * @description * `proforma` - Проформа фактура
+                 *     * `invoice` - Фактура
+                 *     * `debit_note` - Дебитно известие
+                 *     * `credit_note` - Кредитно известие
+                 */
+                kind?: "credit_note" | "debit_note" | "invoice" | "proforma";
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                reservation?: string;
+                /** @description A search term. */
+                search?: string;
+                /**
+                 * @description * `draft` - Draft
+                 *     * `issued` - Issued
+                 *     * `cancelled` - Cancelled (document)
+                 */
+                state?: "cancelled" | "draft" | "issued";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedInvoiceListList"];
+                };
+            };
+        };
+    };
+    invoices_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["InvoiceRequest"];
+                "multipart/form-data": components["schemas"]["InvoiceRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+        };
+    };
+    invoices_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+        };
+    };
+    invoices_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    invoices_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedInvoiceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedInvoiceRequest"];
+                "multipart/form-data": components["schemas"]["PatchedInvoiceRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+        };
+    };
+    invoices_books_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookOption"][];
+                };
+            };
+        };
+    };
+    invoices_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CancelRequest"];
+                "multipart/form-data": components["schemas"]["CancelRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+        };
+    };
+    invoices_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    invoices_issue_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["IssueRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["IssueRequest"];
+                "multipart/form-data": components["schemas"]["IssueRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+        };
+    };
+    invoices_note_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["NoteRequest"];
+                "multipart/form-data": components["schemas"]["NoteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+        };
+    };
+    invoices_pdf_retrieve: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `bg` - български език
+                 *     * `en` - английски
+                 */
+                language?: "bg" | "en";
+            };
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    invoices_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+        };
+    };
+    invoices_to_invoice_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+        };
+    };
+    invoices_from_reservation_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FromReservationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["FromReservationRequest"];
+                "multipart/form-data": components["schemas"]["FromReservationRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
                 };
             };
         };
@@ -15582,6 +16794,172 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Supplier"];
+                };
+            };
+        };
+    };
+    tourist_tax_rates_list: {
+        parameters: {
+            query?: {
+                /** @description List only deleted records. */
+                deleted?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                property?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedTouristTaxRateList"];
+                };
+            };
+        };
+    };
+    tourist_tax_rates_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TouristTaxRateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TouristTaxRateRequest"];
+                "multipart/form-data": components["schemas"]["TouristTaxRateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TouristTaxRate"];
+                };
+            };
+        };
+    };
+    tourist_tax_rates_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TouristTaxRate"];
+                };
+            };
+        };
+    };
+    tourist_tax_rates_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tourist_tax_rates_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedTouristTaxRateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedTouristTaxRateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedTouristTaxRateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TouristTaxRate"];
+                };
+            };
+        };
+    };
+    tourist_tax_rates_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    tourist_tax_rates_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TouristTaxRate"];
                 };
             };
         };

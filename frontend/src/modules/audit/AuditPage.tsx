@@ -27,6 +27,8 @@ const EVENT_TYPES = Object.keys({
   "clients.anonymized": true,
   "clients.data_exported": true,
   "guests.documents_viewed": true,
+  "invoices.issued": true,
+  "invoices.cancelled": true,
   "superadmin.created": true,
   "superadmin.recovered": true,
   "superadmin.recovery_failed": true,
@@ -139,7 +141,7 @@ function Details({ data }: { data: unknown }) {
           <Text span inherit c="dimmed">
             {label("auditData", name)}:
           </Text>{" "}
-          {formatValue(value)}
+          {name === "document" ? label("choices", `invoice_kind.${String(value)}`) : formatValue(value)}
         </Text>
       ))}
     </>

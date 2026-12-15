@@ -209,6 +209,8 @@ class InvoiceBook(BaseModel):
     end_number = models.BigIntegerField(_("last number"))
     # end_number + 1 means that the book is used up.
     next_number = models.BigIntegerField(_("next number"))
+    # Set by ``take_invoice_number``. Numbers and dates of the documents must go up together.
+    last_issued_on = models.DateField(_("last document on"), null=True, blank=True, editable=False)
     is_active = models.BooleanField(_("active"), default=True)
 
     class Meta:

@@ -5,14 +5,17 @@ and validate it before saving. Rules that compare several rows first lock the
 parent row, so that two simultaneous requests cannot both pass the check.
 """
 
+from datetime import date
+
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
 from apps.accounts.models import User
-from apps.core.exceptions import ProtectedError
+from apps.core.exceptions import ConflictError, ProtectedError
 from apps.core.services import ensure_unique, restore, save_record, soft_delete
 from apps.nomenclatures.models import Country, Currency, require_listed
 
@@ -142,9 +145,45 @@ def _check_book_overlap(book: InvoiceBook) -> None:
         )
 
 
+def _check_numbers_unchanged(book: InvoiceBook) -> None:
+    """After the first document only the program moves the next number: no gaps and no repetition."""
+    previous = InvoiceBook.objects.filter(pk=book.pk).first()
+    if previous is None or previous.last_issued_on is None:
+        return
+    for field in ("start_number", "next_number"):
+        if getattr(book, field) != getattr(previous, field):
+            raise ValidationError({field: _("Documents have been issued from this book.")})
+
+
+@transaction.atomic
+def take_invoice_number(book: InvoiceBook, issued_on: date) -> int:
+    """The next number of the book. Called only together with the document that takes it."""
+    _lock(book)
+    book = InvoiceBook.objects.get(pk=book.pk)
+    if not book.is_active:
+        raise ConflictError(_("The invoice book is not active."), code="book_not_active")
+    if book.next_number > book.end_number:
+        raise ConflictError(_("The invoice book is used up. Choose another one."), code="book_used_up")
+    if book.last_issued_on and issued_on < book.last_issued_on:
+        raise ValidationError(
+            {
+                "issued_on": _("There already is a document of %(day)s in this book.")
+                % {"day": date_format(book.last_issued_on, "SHORT_DATE_FORMAT")}
+            }
+        )
+    number = book.next_number
+    book.next_number += 1
+    book.last_issued_on = issued_on
+    save_record(book)
+    return number
+
+
 @transaction.atomic
 def save_invoice_book(book: InvoiceBook) -> None:
     _lock(book.company)
+    if book.pk:
+        _lock(book)  # a number may be taken at the moment
+    _check_numbers_unchanged(book)
     if book.next_number is None:
         book.next_number = book.start_number
     if not 1 <= book.start_number <= MAX_INVOICE_NUMBER:

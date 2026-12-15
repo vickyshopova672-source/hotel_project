@@ -1,4 +1,4 @@
-import { NumberInput, Select, SimpleGrid, Switch, TextInput } from "@mantine/core";
+import { NumberInput, Select, SimpleGrid, Switch, Text, TextInput } from "@mantine/core";
 import { isNotEmpty, useForm } from "@mantine/form";
 import { useTranslation } from "react-i18next";
 
@@ -71,6 +71,7 @@ type NumberValue = number | string;
 function InvoiceBookForm({ book, companyId, onClose }: InvoiceBookFormProps) {
   const { t } = useTranslation();
   const hotelOptions = useHotelOptions();
+  const locked = Boolean(book?.last_issued_on);
   const form = useForm({
     initialValues: {
       name: book?.name ?? "",
@@ -111,6 +112,7 @@ function InvoiceBookForm({ book, companyId, onClose }: InvoiceBookFormProps) {
         <NumberInput
           label={t("fields.start_number")}
           required
+          disabled={locked}
           {...numberProps}
           {...form.getInputProps("start_number")}
         />
@@ -123,10 +125,16 @@ function InvoiceBookForm({ book, companyId, onClose }: InvoiceBookFormProps) {
         <NumberInput
           label={t("fields.next_number")}
           placeholder={t("companies.nextPlaceholder")}
+          disabled={locked}
           {...numberProps}
           {...form.getInputProps("next_number")}
         />
       </SimpleGrid>
+      {locked && (
+        <Text size="sm" c="dimmed">
+          {t("invoices.bookLocked")}
+        </Text>
+      )}
       <Select
         label={t("fields.property")}
         description={t("companies.bookHotelHint")}

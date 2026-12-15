@@ -104,6 +104,8 @@ class VatCategory(Nomenclature):
     soft_delete_ignored_relations = ("rates",)
 
     legal_ground = models.CharField(_("legal ground for no VAT"), max_length=200, blank=True)
+    # The nights in invoices. One category at most; see ``services.save_vat_category``.
+    is_accommodation = models.BooleanField(_("for the nights"), default=False)
 
     class Meta:
         verbose_name = _("VAT category")

@@ -44,6 +44,7 @@ LOCAL_APPS = [
     "apps.parties",
     "apps.pricing",
     "apps.reservations",
+    "apps.invoicing",
 ]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
@@ -187,6 +188,11 @@ SPECTACULAR_SETTINGS = {
         "apps.accounts.permissions.PasswordChangeNotPending",
     ],
     "COMPONENT_SPLIT_REQUEST": True,
+    # Fields with the same name and different values.
+    "ENUM_NAME_OVERRIDES": {
+        "InvoiceKindEnum": "apps.invoicing.models.Kind",
+        "PaymentKindEnum": "apps.nomenclatures.models.PaymentKind",
+    },
 }
 
 # --------------------------------------------------------------------------

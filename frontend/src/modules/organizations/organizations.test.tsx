@@ -87,6 +87,7 @@ describe("companies", () => {
       start_number: 1,
       end_number: 100,
       next_number: 41,
+      last_issued_on: null,
       is_active: true,
       is_deleted: false,
     };

@@ -40,6 +40,7 @@ class ServiceViewSet(NomenclatureViewSet):
 class HotelServiceFilter(filters.FilterSet):
     property = filters.UUIDFilter(field_name="outlet__property__public_id")
     outlet = filters.UUIDFilter(field_name="outlet__public_id")
+    company = filters.UUIDFilter(field_name="outlet__company__public_id")
     category = filters.UUIDFilter(field_name="service__category__public_id")
 
 

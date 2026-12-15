@@ -1,4 +1,4 @@
-import { Badge, NumberInput, SimpleGrid, TextInput } from "@mantine/core";
+import { Badge, NumberInput, SimpleGrid, Switch, TextInput } from "@mantine/core";
 import { isNotEmpty, useForm } from "@mantine/form";
 import { useTranslation } from "react-i18next";
 
@@ -41,17 +41,27 @@ export function VatCategoriesList() {
         <NomenclatureForm
           resource={vatCategories}
           record={category}
-          extra={{ legal_ground: category?.legal_ground ?? "" }}
+          extra={{
+            legal_ground: category?.legal_ground ?? "",
+            is_accommodation: category?.is_accommodation ?? false,
+          }}
           toInput={(values) => values}
           onClose={onClose}
         >
           {(form) => (
-            <TextInput
-              label={t("fields.legal_ground")}
-              description={t("nomenclatures.legalGroundHint")}
-              maxLength={200}
-              {...form.getInputProps("legal_ground")}
-            />
+            <>
+              <TextInput
+                label={t("fields.legal_ground")}
+                description={t("nomenclatures.legalGroundHint")}
+                maxLength={200}
+                {...form.getInputProps("legal_ground")}
+              />
+              <Switch
+                label={t("fields.is_accommodation")}
+                description={t("invoices.accommodationHint")}
+                {...form.getInputProps("is_accommodation", { type: "checkbox" })}
+              />
+            </>
           )}
         </NomenclatureForm>
       )}
@@ -75,6 +85,10 @@ export function VatCategoryPage() {
           value: category.current_rate === null ? "" : formatPercent(category.current_rate),
         },
         { label: t("fields.legal_ground"), value: category.legal_ground },
+        {
+          label: t("fields.is_accommodation"),
+          value: category.is_accommodation ? t("common.yes") : t("common.no"),
+        },
       ]}
       tabs={[
         {

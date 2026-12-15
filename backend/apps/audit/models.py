@@ -25,6 +25,8 @@ class AuditEventType(models.TextChoices):
     CLIENT_ANONYMIZED = "clients.anonymized", _("Client anonymized")
     CLIENT_DATA_EXPORTED = "clients.data_exported", _("Client data exported")
     GUEST_DOCUMENTS_VIEWED = "guests.documents_viewed", _("Personal number and document of a guest viewed")
+    INVOICE_ISSUED = "invoices.issued", _("Invoice or note issued")
+    INVOICE_CANCELLED = "invoices.cancelled", _("Invoice or note cancelled")
     SUPERADMIN_CREATED = "superadmin.created", _("Superadmin created")
     SUPERADMIN_RECOVERED = "superadmin.recovered", _("Superadmin recovered")
     SUPERADMIN_RECOVERY_FAILED = "superadmin.recovery_failed", _("Superadmin recovery failed")

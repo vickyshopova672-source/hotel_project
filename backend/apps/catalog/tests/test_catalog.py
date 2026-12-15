@@ -171,6 +171,13 @@ def test_prices_do_not_block_deleting_the_hotel_service(boss, offer):
     assert boss.delete(f"{API}hotel-services/{offer.public_id}/").status_code == 204
 
 
+def test_hotel_services_by_the_company_that_sells_them(boss, offer, alpha, beta):
+    # The spa belongs to Beta.
+    for company, count in ((beta, 1), (alpha, 0)):
+        url = f"{API}hotel-services/?company={company.public_id}"
+        assert boss.get(url).json()["count"] == count
+
+
 # --------------------------------------------------------------------------
 # Rights
 # --------------------------------------------------------------------------

@@ -88,10 +88,11 @@ class InvoiceBookSerializer(CreateOnlyFieldsMixin, serializers.ModelSerializer):
             "start_number",
             "end_number",
             "next_number",
+            "last_issued_on",
             "is_active",
             "is_deleted",
         ]
-        read_only_fields = ["is_deleted"]
+        read_only_fields = ["last_issued_on", "is_deleted"]
         create_only_fields = ["company"]
 
 

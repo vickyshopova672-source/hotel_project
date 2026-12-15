@@ -63,6 +63,11 @@ Rules:
   keyed hash next to them for exact search; the API returns them masked, except `guests/{id}/reveal/`, which needs
   `guests.documents` and writes an audit event. The fields follow the ministry's ESTI interface description
   (February 2023) and art. 116 of the Tourism Act; nothing is sent to ESTI yet.
+* `apps.invoicing`: an `Invoice` (proforma, invoice, debit or credit note) is a draft until `services.issue()` takes the
+  number from the `InvoiceBook` (locked) and stores snapshots of both sides. Issued documents never change: they are
+  corrected by a note or cancelled, and the number stays. Line prices include VAT; net and VAT come only from
+  `calculation.py`. The room price includes the tourist tax, which is a separate line (`TouristTaxRate`). Nights use
+  the `VatCategory` with `is_accommodation`. Issued invoices are kept when a client is anonymized.
 * A record that lives and dies with another one sets `part_of`, so that parts of a deleted record do not block others.
 * Many-to-many fields listed in `_history_m2m_fields` are kept in the history; `BaseModelViewSet` stores them.
 * Countries and currencies are stored by their ISO code and checked with `require_listed()`.

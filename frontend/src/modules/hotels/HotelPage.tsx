@@ -4,6 +4,7 @@ import { usePermissions } from "../../auth/permissions";
 import { ActiveBadge } from "../../crud/ActiveBadge";
 import { RecordPage } from "../../crud/RecordPage";
 import { useLabels } from "../../i18n/useLabels";
+import { TouristTaxTab } from "../invoicing/TouristTaxTab";
 import { type Hotel, hotels } from "../organizations/api";
 import { CalculatorTab } from "../pricing/CalculatorTab";
 import { RatePlansTab } from "../pricing/RatePlansTab";
@@ -93,6 +94,11 @@ export function HotelPage() {
           key: "buildings",
           label: t("hotels.buildings"),
           render: (hotel) => <BuildingsTab hotelId={hotel.id} />,
+        },
+        {
+          key: "tourist-tax",
+          label: t("invoices.touristTax"),
+          render: (hotel) => <TouristTaxTab hotelId={hotel.id} />,
         },
         { key: "outlets", label: t("hotels.outlets"), render: (hotel) => <OutletsTab hotelId={hotel.id} /> },
       ]}

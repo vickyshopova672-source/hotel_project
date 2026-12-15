@@ -6,7 +6,7 @@ from django.utils.translation import gettext as _
 
 from apps.core.services import ensure_unique, restore, save_record
 
-from .models import AgeGroup, Nomenclature, VatRate
+from .models import AgeGroup, Nomenclature, VatCategory, VatRate
 
 
 def save_nomenclature(record: Nomenclature) -> None:
@@ -19,6 +19,16 @@ def save_nomenclature(record: Nomenclature) -> None:
 # --------------------------------------------------------------------------
 # VAT
 # --------------------------------------------------------------------------
+@transaction.atomic
+def save_vat_category(category: VatCategory) -> None:
+    if category.is_accommodation:
+        for other in VatCategory.objects.select_for_update().filter(is_accommodation=True):
+            if other.pk != category.pk:
+                other.is_accommodation = False
+                save_record(other)
+    save_nomenclature(category)
+
+
 def save_vat_rate(rate: VatRate) -> None:
     taken = VatRate.objects.filter(category=rate.category_id, valid_from=rate.valid_from)
     if taken.exclude(pk=rate.pk).exists():

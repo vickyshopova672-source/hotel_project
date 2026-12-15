@@ -82,6 +82,9 @@ class VatCategoryViewSet(NomenclatureViewSet):
     queryset = VatCategory.all_objects.prefetch_related("rates")
     serializer_class = VatCategorySerializer
 
+    def save_record(self, instance) -> None:
+        services.save_vat_category(instance)
+
 
 class VatRateFilter(filters.FilterSet):
     category = filters.UUIDFilter(field_name="category__public_id")
