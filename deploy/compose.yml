@@ -2,6 +2,7 @@
 # Always combine with ONE database file:
 #   docker compose -f compose.yml -f compose.mysql.yml up -d --build
 #   docker compose -f compose.yml -f compose.postgres.yml up -d --build
+# and with compose.https.yml for HTTPS with an automatic certificate.
 # Configuration: deploy/.env (copy from .env.example).
 name: hotel
 
@@ -18,6 +19,47 @@ services:
         condition: service_healthy
     volumes:
       - media:/app/media
+    restart: unless-stopped
+
+  # Once a day: anonymizing of old personal data, expired sessions.
+  jobs:
+    build: ../backend
+    entrypoint: ["./daily-jobs.sh"]
+    command: []
+    env_file: .env
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+      DB_HOST: db
+    healthcheck:
+      disable: true
+    depends_on:
+      backend:
+        condition: service_healthy # the migrations are applied
+    restart: unless-stopped
+
+  # Every day an encrypted copy of the database in BACKUP_DIR. The image is in the database file.
+  backup:
+    entrypoint: ["bash", "/backup.sh"]
+    command: ["schedule"]
+    environment:
+      TZ: Europe/Sofia
+      DB_NAME: ${DB_NAME:?set DB_NAME in deploy/.env}
+      DB_USER: ${DB_USER:?set DB_USER in deploy/.env}
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in deploy/.env}
+      BACKUP_PASSWORD: ${BACKUP_PASSWORD:?set BACKUP_PASSWORD in deploy/.env}
+      BACKUP_HOUR: ${BACKUP_HOUR:-3}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
+    volumes:
+      - ./backup/backup.sh:/backup.sh:ro
+      - ${BACKUP_DIR:-./backups}:/backups
+    healthcheck:
+      test: ["CMD", "bash", "/backup.sh", "healthy"]
+      interval: 5m
+      timeout: 10s
+      start_period: 2m
+    depends_on:
+      backend:
+        condition: service_healthy
     restart: unless-stopped
 
   web:

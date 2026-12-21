@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
+from django.views.generic import RedirectView
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.routers import SimpleRouter
 
@@ -120,6 +121,8 @@ api_v1 = [
 ]
 
 urlpatterns = [
+    # The technical admin has no login of its own: that one would skip the lockout and the second step.
+    path("admin/login/", RedirectView.as_view(url="/login")),
     path("admin/", admin.site.urls),
     path("api/v1/", include(api_v1)),
 ]

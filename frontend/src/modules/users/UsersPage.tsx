@@ -1,14 +1,15 @@
 import { Badge, Group } from "@mantine/core";
-import { IconBuildingBank, IconKey, IconLockOpen } from "@tabler/icons-react";
+import { IconBuildingBank, IconDeviceMobileOff, IconKey, IconLockOpen } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useCurrentUser } from "../../auth/hooks";
+import { ConfirmModal } from "../../crud/ConfirmModal";
 import type { Column } from "../../crud/DataTable";
 import { ResourcePage, type RowAction } from "../../crud/ResourcePage";
 import { useAction } from "../../crud/useAction";
 import { useLabels } from "../../i18n/useLabels";
-import { unlockUser, type User, usersResource } from "./api";
+import { resetTwoFactor, unlockUser, type User, usersResource } from "./api";
 import { UserAccessForm } from "./UserAccessForm";
 import { ResetPasswordForm } from "./ResetPasswordForm";
 import { UserForm } from "./UserForm";
@@ -19,6 +20,11 @@ export function UsersPage() {
   const { data: currentUser } = useCurrentUser();
   const [resetFor, setResetFor] = useState<User | null>(null);
   const [accessFor, setAccessFor] = useState<User | null>(null);
+  const [twoFactorOf, setTwoFactorOf] = useState<User | null>(null);
+  const removeTwoFactor = useAction((user: User) => resetTwoFactor(user.id), {
+    successMessage: t("users.twoFactorRemoved"),
+    onSuccess: () => setTwoFactorOf(null),
+  });
   const unlock = useAction((user: User) => unlockUser(user.id), { successMessage: t("users.unlocked") });
 
   const columns: Column<User>[] = [
@@ -54,6 +60,13 @@ export function UsersPage() {
         icon: <IconKey size={16} />,
         onClick: () => setResetFor(user),
       });
+      if (user.has_two_factor) {
+        actions.push({
+          label: t("users.removeTwoFactor"),
+          icon: <IconDeviceMobileOff size={16} />,
+          onClick: () => setTwoFactorOf(user),
+        });
+      }
     }
     if (user.is_locked) {
       actions.push({
@@ -78,6 +91,16 @@ export function UsersPage() {
         extraActions={extraActions}
       />
       {accessFor && <UserAccessForm user={accessFor} onClose={() => setAccessFor(null)} />}
+      {twoFactorOf && (
+        <ConfirmModal
+          title={t("users.removeTwoFactor")}
+          message={t("users.removeTwoFactorHint", { name: twoFactorOf.full_name })}
+          confirmLabel={t("users.removeTwoFactor")}
+          loading={removeTwoFactor.isPending}
+          onConfirm={() => removeTwoFactor.mutate(twoFactorOf)}
+          onClose={() => setTwoFactorOf(null)}
+        />
+      )}
       {resetFor && <ResetPasswordForm user={resetFor} onClose={() => setResetFor(null)} />}
     </>
   );

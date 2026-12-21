@@ -28,6 +28,7 @@ function makeRecord(overrides: Partial<User> = {}): User {
     is_superadmin: false,
     is_locked: false,
     must_change_password: false,
+    has_two_factor: false,
     last_login: null,
     created_at: "2026-12-01T10:00:00Z",
     is_deleted: false,
@@ -100,6 +101,21 @@ describe("list", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: "Изтрий" }));
 
     expect(await screen.findByText("Няма записи.")).toBeInTheDocument();
+  });
+
+  it("removes the second code of a colleague after confirmation", async () => {
+    const requests = mockApi({
+      [ME]: () => admin(),
+      "GET /api/v1/users/": () => page([makeRecord({ has_two_factor: true })]),
+      [`POST ${mariaUrl}reset-two-factor/`]: noContent,
+    });
+    renderApp("/users");
+    await openMenu("Мария Иванова", "Премахни втория код");
+    const dialog = within(await screen.findByRole("dialog"));
+    expect(requests.some((r) => r.method === "POST")).toBe(false);
+    await userEvent.click(dialog.getByRole("button", { name: "Премахни втория код" }));
+
+    expect(await screen.findByText("Вторият код е премахнат.")).toBeInTheDocument();
   });
 
   it("restores a deleted record", async () => {

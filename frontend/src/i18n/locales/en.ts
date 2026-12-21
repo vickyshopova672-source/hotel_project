@@ -40,7 +40,41 @@ const en: Messages = {
     logout: "Log out",
     superadmin: "Superadmin",
   },
+  twoFactor: {
+    title: "Two-step login",
+    on: "On",
+    off: "Off",
+    forcedNotice: "The system requires a two-step login. Turn it on to continue.",
+    intro:
+      "Besides the password, the login asks for a code from an application on your phone. A stolen password alone is then not enough.",
+    turnOn: "Turn on",
+    turnedOn: "The two-step login is on.",
+    stepApp:
+      "Install an application for codes on your phone, e.g. Google Authenticator or Microsoft Authenticator.",
+    stepScan: "Scan the picture with the application.",
+    stepCode: "Enter the 6 digits that the application shows.",
+    qrCode: "QR code for the application",
+    byHand: "If you cannot scan it, type this key in the application:",
+    code: "Code",
+    confirm: "Confirm",
+    codesTitle: "Save the recovery codes",
+    codesHint:
+      "They are shown only now. If you lose the phone, each of them lets you in once. Print them or keep them outside the phone.",
+    copy: "Copy",
+    copied: "Copied",
+    codesSaved: "I saved them",
+    enabledIntro: "Every login also asks for a code from the application on your phone.",
+    codesLeft: "Recovery codes left: {{left}}",
+    required: "It is required for everybody and cannot be turned off.",
+    turnOff: "Turn off",
+    turnedOff: "The two-step login is off.",
+    newCodes: "New recovery codes",
+    newCodesHint: "The old recovery codes will stop working.",
+  },
   login: {
+    codeTitle: "Second step",
+    codeHint: "Enter the code from the application on your phone. Without the phone, enter a recovery code.",
+    startAgain: "Use another account",
     title: "Sign in",
     email: "E-mail",
     password: "Password",
@@ -274,6 +308,10 @@ const en: Messages = {
     passwordReset: "The temporary password was saved.",
     unlock: "Unlock",
     unlocked: "The user was unlocked.",
+    removeTwoFactor: "Remove the two-step login",
+    removeTwoFactorHint:
+      "{{name}} will log in with the password only, until they turn the two-step login on again. Do this only if you are sure that the person asked for it.",
+    twoFactorRemoved: "The two-step login was removed.",
     access: "Companies and hotels",
     accessTitle: "Companies and hotels: {{name}}",
     employer: "Employer",
@@ -335,6 +373,10 @@ const en: Messages = {
     },
     guests: {
       documents_viewed: "Personal number and document of a guest viewed",
+      anonymized: "Old guests anonymized",
+    },
+    system: {
+      trial_data_cleared: "Trial data cleared",
     },
     clients: {
       anonymized: "Client anonymized",
@@ -346,9 +388,12 @@ const en: Messages = {
       logout: "Logout",
       account_locked: "Account locked",
       password_changed: "Password changed",
+      two_factor_enabled: "Two-step login turned on",
+      two_factor_disabled: "Two-step login turned off",
     },
     users: {
       password_reset: "New temporary password",
+      two_factor_reset: "Two-step login of a user removed",
       unlocked: "User unlocked",
       roles_changed: "User roles changed",
       access_changed: "User companies and hotels changed",
@@ -363,6 +408,9 @@ const en: Messages = {
     },
   },
   auditData: {
+    second_step: "Second step",
+    count: "Count",
+    until: "Left before",
     document: "Document",
     number: "Number",
     company: "Company",
@@ -801,6 +849,16 @@ const en: Messages = {
     editPayment: "Edit payment",
   },
   choices: {
+    // Of the log.
+    reason: {
+      invalid_credentials: "wrong e-mail or password",
+      locked: "the account is locked",
+      wrong_code: "wrong second code",
+    },
+    second_step: {
+      app: "from the application on the phone",
+      recovery: "a recovery code",
+    },
     late_penalty: {
       first_night: "the first night",
       whole_stay: "the whole stay",
@@ -967,6 +1025,11 @@ const en: Messages = {
   },
   errors: {
     invalid_credentials: "Wrong e-mail or password, or the account is temporarily locked.",
+    two_factor_required: "Enter the code from your phone.",
+    invalid_two_factor_code: "The code is wrong, expired or already used.",
+    two_factor_already_on: "The two-step login is already on.",
+    two_factor_is_required: "The two-step login is required for everybody.",
+    two_factor_setup_required: "You must turn on the two-step login.",
     not_authenticated: "Your session has expired. Please sign in again.",
     permission_denied: "You are not allowed to do this.",
     password_change_required: "You must change your password.",

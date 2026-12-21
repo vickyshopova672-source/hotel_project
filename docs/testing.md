@@ -301,6 +301,35 @@ cd C:\Users\User\hotel_project\frontend; npm.cmd run dev
 10. Роля само със „Справки: преглед“ вижда първите три справки, а в „Заетост“ няма суми. За останалите е нужно
     „Справки: оборот, плащания и други суми“.
 
+### С4. Вход с втори код
+
+Трябва ви телефон с приложение за кодове, например Google Authenticator или Microsoft Authenticator.
+По-добре пробвайте първо с втори потребител, а не със суперадмина.
+
+1. Горе вдясно натиснете името си → **Вход с втори код**. Въведете паролата и натиснете **Включи**.
+2. Сканирайте картинката с телефона и въведете 6-те цифри. Излизат 10 резервни кода: **запазете ги**.
+3. Излезте и влезте пак. След паролата системата иска код.
+4. Въведете същия код още веднъж при следващ вход: отказва, защото всеки код важи само веднъж.
+5. Влезте с резервен код вместо с цифрите от телефона. На страницата вече пише, че остават 9.
+6. Като суперадмин: **Потребители** → „⋯“ → **Премахни втория код**. Това е за колега с изгубен телефон.
+7. В **Журнал** се вижда кога е включен, премахнат и с какъв код е влязъл потребителят.
+
+Загубен телефон на суперадмина: резервен код или възстановяването от сценарий У, което изключва и втория код.
+
+### С5. Стари лични данни и чиста база
+
+Командите се пускат в `backend`. Така само **показват** какво биха направили и не променят нищо:
+
+```powershell
+.venv\Scripts\python manage.py anonymize_old_data
+```
+
+```powershell
+.venv\Scripts\python manage.py clear_trial_data
+```
+
+Как се пускат наистина и кога пише в [deploy/README.md](../deploy/README.md).
+
 ### Т. Журнал и език
 
 1. **Журнал**: виждат се входовете, грешните пароли, заключването и промененият достъп.
@@ -316,7 +345,7 @@ cd C:\Users\User\hotel_project\frontend; npm.cmd run dev
 Не пипат вашите данни: сървърните тестове ползват отделна временна база, а екранните – измислен сървър.
 Не е нужно системата да е пусната.
 
-### Сървърът – 376 теста
+### Сървърът – 407 теста
 
 Нужно е само MySQL да работи.
 
@@ -328,7 +357,7 @@ cd C:\Users\User\hotel_project\backend
 .\.venv\Scripts\python -m pytest
 ```
 
-Накрая трябва да пише `376 passed`. Само един модул:
+Накрая трябва да пише `407 passed`. Само един модул:
 
 ```powershell
 .\.venv\Scripts\python -m pytest apps\organizations
@@ -340,7 +369,7 @@ cd C:\Users\User\hotel_project\backend
 .\.venv\Scripts\python -m pytest -v -k overlapping_books
 ```
 
-### Екраните – 128 теста
+### Екраните – 135 теста
 
 ```powershell
 cd C:\Users\User\hotel_project\frontend
@@ -378,7 +407,7 @@ powershell -ExecutionPolicy Bypass -File C:\Users\User\hotel_project\scripts\tes
 | `apps/invoicing/` | `pytest apps\invoicing` |
 | `apps/reports/` | `pytest apps\reports` |
 | `apps/catalog/` | `pytest apps\catalog` |
-| `apps/parties/` | `pytest apps\parties` и `pytest apps\reservations` |
+| `apps/parties/` | `pytest apps\parties`, `pytest apps\reservations` и `pytest apps\invoicing` |
 | `models.py` някъде | Горното + `python manage.py makemigrations --check` (има ли забравена миграция) |
 | `django.po` | `pytest apps\core\tests\test_translations.py` |
 | Нещо във `frontend/src/` | `npm.cmd test` и `npm.cmd run typecheck` |

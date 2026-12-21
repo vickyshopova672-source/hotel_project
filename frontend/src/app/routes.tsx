@@ -1,6 +1,12 @@
 import type { RouteObject } from "react-router";
 
-import { CHANGE_PASSWORD_PATH, GuestOnly, RequireAuth, RequirePermission } from "../auth/guards";
+import {
+  CHANGE_PASSWORD_PATH,
+  GuestOnly,
+  RequireAuth,
+  RequirePermission,
+  TWO_FACTOR_PATH,
+} from "../auth/guards";
 import { AppLayout } from "../layout/AppLayout";
 import { AuditPage } from "../modules/audit/AuditPage";
 import { ClientPage } from "../modules/clients/ClientPage";
@@ -30,6 +36,7 @@ import { DashboardPage } from "../pages/DashboardPage";
 import { LoginPage } from "../pages/LoginPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
 import { SuperadminRecoveryPage } from "../pages/SuperadminRecoveryPage";
+import { TwoFactorPage } from "../pages/TwoFactorPage";
 
 export const routes: RouteObject[] = [
   {
@@ -46,6 +53,7 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <DashboardPage /> },
           { path: CHANGE_PASSWORD_PATH, element: <ChangePasswordPage /> },
+          { path: TWO_FACTOR_PATH, element: <TwoFactorPage /> },
           // Every report has a right of its own; the page asks the server which ones may be opened.
           { path: "/reports/:name?", element: <ReportsPage /> },
           {

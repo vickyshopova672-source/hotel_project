@@ -1071,3 +1071,33 @@ msgstr "Издаден"
 
 msgid "Cancelled (document)"
 msgstr "Анулиран"
+
+msgid "Anonymized guest"
+msgstr "Анонимизиран гост"
+
+msgid "Two-step login turned on"
+msgstr "Включен вход с втори код"
+
+msgid "Two-step login turned off"
+msgstr "Изключен вход с втори код"
+
+msgid "Two-step login removed by an administrator"
+msgstr "Вторият код е премахнат от администратор"
+
+msgid "Old guests anonymized"
+msgstr "Анонимизирани стари гости"
+
+msgid "Trial data cleared"
+msgstr "Изчистени пробни данни"
+
+msgid "The code is wrong or has expired."
+msgstr "Кодът е грешен или е изтекъл."
+
+msgid "Enter the code from the application on your phone."
+msgstr "Въведете кода от приложението на телефона."
+
+msgid "The two-step login is already on."
+msgstr "Входът с втори код вече е включен."
+
+msgid "The two-step login is required for everybody."
+msgstr "Входът с втори код е задължителен за всички."

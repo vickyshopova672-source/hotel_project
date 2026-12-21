@@ -1,7 +1,11 @@
 """Personal data in the invoices: see ``apps.parties.privacy``."""
 
+from datetime import date
+
+from django.db.models import Q, QuerySet
 from django.utils.translation import gettext as _
 
+from apps.core.dates import start_of
 from apps.core.exceptions import ConflictError
 from apps.parties.models import Client
 
@@ -17,6 +21,10 @@ class InvoiceData:
                 _("The client has an invoice that is not issued yet. Issue or delete it first."),
                 code="client_has_drafts",
             )
+
+    def used_since(self, since: date) -> list[QuerySet]:
+        recent = Q(created_at__gte=start_of(since)) | Q(issued_on__gte=since)
+        return [Invoice.all_objects.filter(recent).values("client")]
 
     def erase(self, client: Client) -> None:
         """Nothing: the accounting and tax laws require issued documents to be kept unchanged.

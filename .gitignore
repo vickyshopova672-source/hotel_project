@@ -12,6 +12,9 @@ __pycache__/
 !.env.example
 .local/
 
+# Backups of the database
+deploy/backups/
+
 # Media / static build output
 backend/media/
 backend/staticfiles/

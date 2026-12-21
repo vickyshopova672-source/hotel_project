@@ -4,6 +4,16 @@ services:
       DB_ENGINE: mysql
       DB_PORT: "3306"
 
+  jobs:
+    environment:
+      DB_ENGINE: mysql
+      DB_PORT: "3306"
+
+  backup:
+    image: mysql:8.4
+    environment:
+      DB_ENGINE: mysql
+
   db:
     image: mysql:8.4
     environment:

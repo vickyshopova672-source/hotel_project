@@ -1,0 +1,25 @@
+# HTTPS with an automatic certificate. Add it after the database file:
+#   docker compose -f compose.yml -f compose.mysql.yml -f compose.https.yml up -d --build
+services:
+  proxy:
+    image: caddy:2-alpine
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in deploy/.env}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - ./https/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data # the certificates
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    ports: !reset [] # reachable only through Caddy
+    volumes:
+      - ./https/real_ip.conf:/etc/nginx/conf.d/real_ip.conf:ro
+
+volumes:
+  caddy-data:

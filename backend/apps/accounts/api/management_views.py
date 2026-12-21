@@ -23,7 +23,7 @@ from .management_serializers import (
 
 
 class UserViewSet(BaseModelViewSet):
-    queryset = User.all_objects.prefetch_related("roles")
+    queryset = User.all_objects.select_related("two_factor").prefetch_related("roles")
     serializer_class = UserSerializer
     permission_module = "users"
     action_permissions = {"assignable_roles": "users.manage"}
@@ -72,6 +72,12 @@ class UserViewSet(BaseModelViewSet):
     @action(detail=True, methods=["post"])
     def unlock(self, request, *args, **kwargs):
         user_services.unlock_user(self.get_object(), actor=request.user, request=request)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @extend_schema(request=None, responses={204: None})
+    @action(detail=True, methods=["post"], url_path="reset-two-factor")
+    def reset_two_factor(self, request, *args, **kwargs):
+        user_services.reset_two_factor(self.get_object(), actor=request.user, request=request)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     @extend_schema(responses={200: RoleRefSerializer(many=True)}, filters=False)

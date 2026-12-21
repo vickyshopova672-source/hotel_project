@@ -18,7 +18,7 @@ export function useCurrentUser() {
 export function useLogin() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ email, password }: { email: string; password: string }) => authApi.login(email, password),
+    mutationFn: authApi.login,
     onSuccess: (user) => {
       queryClient.clear(); // nothing cached from a previous user may survive
       queryClient.setQueryData<CurrentUser | null>(currentUserKey, user);

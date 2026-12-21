@@ -19,6 +19,9 @@ const EVENT_TYPES = Object.keys({
   "auth.logout": true,
   "auth.account_locked": true,
   "auth.password_changed": true,
+  "auth.two_factor_enabled": true,
+  "auth.two_factor_disabled": true,
+  "users.two_factor_reset": true,
   "users.password_reset": true,
   "users.unlocked": true,
   "users.roles_changed": true,
@@ -27,6 +30,8 @@ const EVENT_TYPES = Object.keys({
   "clients.anonymized": true,
   "clients.data_exported": true,
   "guests.documents_viewed": true,
+  "guests.anonymized": true,
+  "system.trial_data_cleared": true,
   "invoices.issued": true,
   "invoices.cancelled": true,
   "superadmin.created": true,
@@ -141,7 +146,7 @@ function Details({ data }: { data: unknown }) {
           <Text span inherit c="dimmed">
             {label("auditData", name)}:
           </Text>{" "}
-          {name === "document" ? label("choices", `invoice_kind.${String(value)}`) : formatValue(value)}
+          {name === "document" ? label("choices", `invoice_kind.${String(value)}`) : formatValue(value, name)}
         </Text>
       ))}
     </>

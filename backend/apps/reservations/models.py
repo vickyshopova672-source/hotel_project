@@ -433,7 +433,8 @@ class Guest(BaseModel):
 
     @property
     def full_name(self) -> str:
-        return " ".join(filter(None, [self.first_name, self.middle_name, self.last_name]))
+        names = " ".join(filter(None, [self.first_name, self.middle_name, self.last_name]))
+        return names or _now("Anonymized guest")
 
     @property
     def personal_number_masked(self) -> str:

@@ -17,6 +17,9 @@ export const resetPassword = (id: string, password: string) =>
 
 export const unlockUser = (id: string) => unwrap(api.POST("/api/v1/users/{public_id}/unlock/", byId(id)));
 
+export const resetTwoFactor = (id: string) =>
+  unwrap(api.POST("/api/v1/users/{public_id}/reset-two-factor/", byId(id)));
+
 export const fetchAssignableRoles = () => unwrap(api.GET("/api/v1/users/assignable-roles/"));
 
 export const fetchUserAccess = (id: string) => unwrap(api.GET("/api/v1/user-access/{public_id}/", byId(id)));

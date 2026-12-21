@@ -26,7 +26,7 @@ WORKDIR /app
 COPY --chown=app:app . .
 # Static files are collected at build time; settings need some values, none of them real.
 RUN DJANGO_SECRET_KEY=build-only DB_ENGINE=sqlite python manage.py collectstatic --noinput \
-    && chmod +x docker-entrypoint.sh \
+    && chmod +x docker-entrypoint.sh daily-jobs.sh \
     && chown app:app /app
 
 # Gunicorn worker processes (override per server: about 2 x CPU cores + 1).
@@ -35,6 +35,6 @@ ENV WEB_CONCURRENCY=3
 USER app
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=5 \
-    CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/', timeout=4).status == 200 else 1)"
+    CMD python healthcheck.py
 ENTRYPOINT ["./docker-entrypoint.sh"]
 CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--access-logfile", "-"]

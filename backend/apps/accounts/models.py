@@ -16,6 +16,7 @@ from django.utils.functional import cached_property
 from django.utils.translation import gettext_lazy as _
 from simple_history.models import HistoricalRecords
 
+from apps.core.encryption import EncryptedTextField
 from apps.core.exceptions import ProtectedError
 from apps.core.models import (
     AllObjectsManager,
@@ -146,6 +147,15 @@ class User(
     def is_superadmin(self) -> bool:
         return self.superadmin_flag is True
 
+    @property
+    def has_two_factor(self) -> bool:
+        device = getattr(self, "two_factor", None)  # there may be no record
+        return device is not None and device.confirmed_at is not None
+
+    @property
+    def must_set_up_two_factor(self) -> bool:
+        return settings.TWO_FACTOR_REQUIRED and not self.has_two_factor
+
     def get_full_name(self) -> str:
         return f"{self.first_name} {self.last_name}".strip()
 
@@ -184,6 +194,40 @@ class User(
     def save(self, *args, **kwargs) -> None:
         self.email = normalize_email(self.email)
         super().save(*args, **kwargs)
+
+
+class TwoFactorDevice(models.Model):
+    """The application on the phone of a user that shows the codes. See ``two_factor.py``."""
+
+    user = models.OneToOneField(User, models.CASCADE, related_name="two_factor")
+    secret = EncryptedTextField()
+    # Empty while it is being set up: then the login does not ask for a code.
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    # The time step of the last code that was used, so that no code works twice.
+    last_step = models.BigIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("two-step login")
+        verbose_name_plural = _("two-step logins")
+
+    def __str__(self) -> str:
+        return f"Two-step login of {self.user_id}"
+
+
+class TwoFactorRecoveryCode(models.Model):
+    """For a lost phone. Each one works once; only the hash is stored."""
+
+    device = models.ForeignKey(TwoFactorDevice, models.CASCADE, related_name="recovery_codes")
+    code_hash = models.CharField(max_length=64)
+    used_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("recovery code")
+        verbose_name_plural = _("recovery codes")
+
+    def __str__(self) -> str:
+        return f"Recovery code {self.pk}"
 
 
 class SuperadminRecoveryCode(models.Model):

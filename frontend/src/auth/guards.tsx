@@ -2,10 +2,18 @@ import { Alert, Center, Loader } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { Navigate, Outlet, useLocation } from "react-router";
 
+import type { CurrentUser } from "../api/client";
 import { useCurrentUser } from "./hooks";
 import { usePermissions } from "./permissions";
 
 export const CHANGE_PASSWORD_PATH = "/change-password";
+export const TWO_FACTOR_PATH = "/two-step-login";
+
+/** The only page the user may open until they do what it asks for. */
+export function requiredPage(user: CurrentUser): string | null {
+  if (user.must_change_password) return CHANGE_PASSWORD_PATH;
+  return user.must_set_up_two_factor ? TWO_FACTOR_PATH : null;
+}
 
 function FullPageLoader() {
   return (
@@ -15,16 +23,15 @@ function FullPageLoader() {
   );
 }
 
-/** Only for logged-in users; forces the password change when required. */
+/** Only for logged-in users; sends them to a required page first. */
 export function RequireAuth() {
   const { data: user, isPending } = useCurrentUser();
   const location = useLocation();
 
   if (isPending) return <FullPageLoader />;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
-  if (user.must_change_password && location.pathname !== CHANGE_PASSWORD_PATH) {
-    return <Navigate to={CHANGE_PASSWORD_PATH} replace />;
-  }
+  const required = requiredPage(user);
+  if (required && location.pathname !== required) return <Navigate to={required} replace />;
   return <Outlet />;
 }
 

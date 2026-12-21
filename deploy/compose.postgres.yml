@@ -4,6 +4,16 @@ services:
       DB_ENGINE: postgresql
       DB_PORT: "5432"
 
+  jobs:
+    environment:
+      DB_ENGINE: postgresql
+      DB_PORT: "5432"
+
+  backup:
+    image: postgres:17
+    environment:
+      DB_ENGINE: postgresql
+
   db:
     image: postgres:17
     environment:

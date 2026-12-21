@@ -114,15 +114,20 @@ def leave(guest: Guest) -> None:
 # --------------------------------------------------------------------------
 # Personal data
 # --------------------------------------------------------------------------
+NO_PERSONAL_DATA = {
+    **dict.fromkeys(("first_name", "middle_name", "last_name", "sex"), ""),
+    **dict.fromkeys(("personal_number", "personal_number_index"), ""),
+    **dict.fromkeys(("document_type", "document_number", "document_number_index", "document_country"), ""),
+    **dict.fromkeys(("birth_date", "document_issued_on", "client")),
+}
+
+
 def forget_guests(reserved: ReservedRoom) -> None:
     """People who were entered in advance but never came: we have no reason to keep their data."""
     guests = Guest.all_objects.filter(reserved_room=reserved, arrived_at=None)
     ids = list(guests.values_list("pk", flat=True))
     Guest.history.filter(id__in=ids).delete()
-    empty = dict.fromkeys(("first_name", "middle_name", "last_name", "sex", "citizenship"), "")
-    empty |= dict.fromkeys(("personal_number", "personal_number_index", "document_number"), "")
-    empty |= dict.fromkeys(("document_number_index", "document_type", "document_country"), "")
-    guests.update(**empty, birth_date=None, document_issued_on=None, client=None)
+    guests.update(**NO_PERSONAL_DATA, citizenship="")
     for guest in guests.alive():
         soft_delete(guest)
 
@@ -137,7 +142,8 @@ def find_guests(queryset, query: str) -> list[Guest]:
             names &= Q(first_name__icontains=word) | Q(last_name__icontains=word)
         condition |= names
     found: dict[tuple, Guest] = {}
-    for guest in queryset.filter(condition, arrived_at__isnull=False).order_by("-arrived_at")[:100]:
+    known = queryset.filter(condition, arrived_at__isnull=False).exclude(last_name="")
+    for guest in known.order_by("-arrived_at")[:100]:
         found.setdefault((guest.full_name.lower(), guest.birth_date), guest)
     return list(found.values())[:MAX_FOUND]
 

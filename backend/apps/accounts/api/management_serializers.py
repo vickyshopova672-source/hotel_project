@@ -37,6 +37,7 @@ class UserSerializer(serializers.ModelSerializer):
     )
     is_superadmin = serializers.BooleanField(read_only=True)
     is_locked = serializers.BooleanField(read_only=True)
+    has_two_factor = serializers.BooleanField(read_only=True)
 
     class Meta:
         model = User
@@ -53,6 +54,7 @@ class UserSerializer(serializers.ModelSerializer):
             "role_ids",
             "is_superadmin",
             "is_locked",
+            "has_two_factor",
             "must_change_password",
             "last_login",
             "created_at",

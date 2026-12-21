@@ -1,0 +1,12 @@
+# HTTPS in front of the application. Caddy gets the certificate from Let's Encrypt by itself and
+# renews it. Only the domain in DOMAIN (deploy/.env) is needed, and ports 80 and 443 open.
+{
+	admin off
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+	# "?": only where Django has not set it already.
+	header ?Strict-Transport-Security "max-age=31536000"
+	reverse_proxy web:80
+}

@@ -1,8 +1,11 @@
 """Personal data in the reservations: see ``apps.parties.privacy``."""
 
-from django.db.models import Q
+from datetime import date
+
+from django.db.models import Exists, OuterRef, Q, QuerySet
 from django.utils.translation import gettext as _
 
+from apps.core.dates import start_of
 from apps.core.exceptions import ConflictError
 from apps.parties.models import Client
 
@@ -25,6 +28,18 @@ class ReservationData:
                 _("The client has an unfinished reservation. Finish or cancel it first."),
                 code="client_has_reservations",
             )
+
+    def used_since(self, since: date) -> list[QuerySet]:
+        recent = Reservation.all_objects.filter(
+            Q(created_at__gte=start_of(since))
+            | Exists(ReservedRoom.all_objects.filter(reservation=OuterRef("pk"), departure__gte=since))
+        )
+        stays = Guest.all_objects.filter(reserved_room__departure__gte=since, client__isnull=False)
+        return [
+            recent.values("client"),
+            recent.filter(payer__isnull=False).values("payer"),  # NULL would exclude everybody
+            stays.values("client"),
+        ]
 
     def erase(self, client: Client) -> None:
         """The reservations stay for the reports; only the free text may identify the person."""

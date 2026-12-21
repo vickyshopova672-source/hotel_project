@@ -72,6 +72,8 @@ export function makeUser(overrides: Partial<CurrentUser> = {}): CurrentUser {
     language: "bg",
     is_superadmin: false,
     must_change_password: false,
+    has_two_factor: false,
+    must_set_up_two_factor: false,
     permissions: [],
     ...overrides,
   };

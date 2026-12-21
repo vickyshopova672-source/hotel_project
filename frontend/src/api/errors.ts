@@ -45,6 +45,8 @@ export function toApiError(status: number, body: unknown): ApiError {
   if (error?.code) {
     return new ApiError(status, error.code, error.message ?? "", error.details);
   }
+  // nginx limits the attempts to log in before Django does, and answers without our format.
+  if (status === 429) return new ApiError(status, "throttled", "");
   return new ApiError(status, status >= 500 ? "server_error" : "unknown_error", "");
 }
 

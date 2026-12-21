@@ -111,12 +111,20 @@ AUTH_PASSWORD_VALIDATORS = [
 LOGIN_MAX_ATTEMPTS = env.int("LOGIN_MAX_ATTEMPTS", default=5)
 LOGIN_LOCKOUT_MINUTES = env.int("LOGIN_LOCKOUT_MINUTES", default=15)
 
+# Everybody must log in with a code from their phone as well. When off, each user decides.
+TWO_FACTOR_REQUIRED = env.bool("TWO_FACTOR_REQUIRED", default=False)
+
 # A DBA-issued superadmin recovery code is valid at most this long (see docs/recovery/).
 SUPERADMIN_RECOVERY_MAX_MINUTES = env.int("SUPERADMIN_RECOVERY_MAX_MINUTES", default=60)
 
 # Encryption of personal numbers and documents (see apps.core.encryption). The first key encrypts.
 PERSONAL_DATA_KEYS = env.list("PERSONAL_DATA_KEYS", default=[])
 PERSONAL_DATA_INDEX_KEY = env("PERSONAL_DATA_INDEX_KEY", default="")
+
+# Personal data is anonymized after this many full years (manage.py anonymize_old_data). 0: never.
+# Guests: since they left. Clients: since the last reservation, stay, document or change.
+GUEST_RETENTION_YEARS = env.int("GUEST_RETENTION_YEARS", default=0)
+CLIENT_RETENTION_YEARS = env.int("CLIENT_RETENTION_YEARS", default=0)
 
 # Number of our own reverse proxies in front of Django (nginx = 1). Used to read the
 # real client IP from X-Forwarded-For; 0 means "use the socket address".
@@ -162,7 +170,7 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
-        "apps.accounts.permissions.PasswordChangeNotPending",
+        "apps.accounts.permissions.AccountReady",
     ],
     "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.ScopedRateThrottle"],
     "DEFAULT_THROTTLE_RATES": {
@@ -186,7 +194,7 @@ SPECTACULAR_SETTINGS = {
     # The API description is not public.
     "SERVE_PERMISSIONS": [
         "rest_framework.permissions.IsAuthenticated",
-        "apps.accounts.permissions.PasswordChangeNotPending",
+        "apps.accounts.permissions.AccountReady",
     ],
     "COMPONENT_SPLIT_REQUEST": True,
     # Fields with the same name and different values.

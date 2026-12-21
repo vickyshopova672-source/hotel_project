@@ -3,6 +3,7 @@ import { useDisclosure } from "@mantine/hooks";
 import { useTranslation } from "react-i18next";
 import { Link, Outlet, useLocation } from "react-router";
 
+import { requiredPage } from "../auth/guards";
 import { useCurrentUser } from "../auth/hooks";
 import { usePermissions } from "../auth/permissions";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
@@ -15,8 +16,7 @@ export function AppLayout() {
   const location = useLocation();
   const { data: user } = useCurrentUser();
   const can = usePermissions();
-  // While a password change is required, only that page is usable.
-  const locked = user?.must_change_password ?? false;
+  const locked = !!user && requiredPage(user) !== null;
 
   return (
     <AppShell

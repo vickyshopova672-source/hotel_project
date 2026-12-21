@@ -1,8 +1,9 @@
 import { Avatar, Badge, Group, Menu, Text, UnstyledButton } from "@mantine/core";
-import { IconKey, IconLogout } from "@tabler/icons-react";
+import { IconDeviceMobile, IconKey, IconLogout } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
+import { CHANGE_PASSWORD_PATH, TWO_FACTOR_PATH } from "../auth/guards";
 import { useCurrentUser, useLogout } from "../auth/hooks";
 
 export function UserMenu() {
@@ -37,8 +38,11 @@ export function UserMenu() {
             </Badge>
           )}
         </Menu.Label>
-        <Menu.Item leftSection={<IconKey size={16} />} onClick={() => navigate("/change-password")}>
+        <Menu.Item leftSection={<IconKey size={16} />} onClick={() => navigate(CHANGE_PASSWORD_PATH)}>
           {t("user.changePassword")}
+        </Menu.Item>
+        <Menu.Item leftSection={<IconDeviceMobile size={16} />} onClick={() => navigate(TWO_FACTOR_PATH)}>
+          {t("twoFactor.title")}
         </Menu.Item>
         <Menu.Item
           color="red"

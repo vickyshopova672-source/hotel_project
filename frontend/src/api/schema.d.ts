@@ -397,6 +397,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/two-factor/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The two-step login of the current user. */
+        get: operations["auth_two_factor_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/two-factor/confirm/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The two-step login of the current user. */
+        post: operations["auth_two_factor_confirm_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/two-factor/recovery-codes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description New codes; the old ones stop working. */
+        post: operations["auth_two_factor_recovery_codes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/two-factor/setup/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The two-step login of the current user. */
+        post: operations["auth_two_factor_setup_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/two-factor/turn-off/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The two-step login of the current user. */
+        post: operations["auth_two_factor_turn_off_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/bank-accounts/": {
         parameters: {
             query?: never;
@@ -5603,6 +5688,33 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/{public_id}/reset-two-factor/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["users_reset_two_factor_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/{public_id}/restore/": {
         parameters: {
             query?: never;
@@ -6316,6 +6428,9 @@ export interface components {
             is_active?: boolean;
             notes?: string;
         };
+        CodeRequest: {
+            code: string;
+        };
         Company: {
             /** Format: uuid */
             readonly id: string;
@@ -6430,6 +6545,8 @@ export interface components {
             readonly language: components["schemas"]["LanguageEnum"];
             readonly is_superadmin: boolean;
             readonly must_change_password: boolean;
+            readonly has_two_factor: boolean;
+            readonly must_set_up_two_factor: boolean;
             readonly permissions: string[];
         };
         DailyRate: {
@@ -6456,7 +6573,10 @@ export interface components {
          *     * `auth.logout` - Logout
          *     * `auth.account_locked` - Account locked
          *     * `auth.password_changed` - Password changed
+         *     * `auth.two_factor_enabled` - Включен вход с втори код
+         *     * `auth.two_factor_disabled` - Изключен вход с втори код
          *     * `users.password_reset` - Password reset by an administrator
+         *     * `users.two_factor_reset` - Вторият код е премахнат от администратор
          *     * `users.unlocked` - User unlocked
          *     * `users.roles_changed` - User roles changed
          *     * `users.access_changed` - User companies and hotels changed
@@ -6464,14 +6584,16 @@ export interface components {
          *     * `clients.anonymized` - Client anonymized
          *     * `clients.data_exported` - Client data exported
          *     * `guests.documents_viewed` - Personal number and document of a guest viewed
+         *     * `guests.anonymized` - Анонимизирани стари гости
          *     * `invoices.issued` - Invoice or note issued
          *     * `invoices.cancelled` - Invoice or note cancelled
+         *     * `system.trial_data_cleared` - Изчистени пробни данни
          *     * `superadmin.created` - Superadmin created
          *     * `superadmin.recovered` - Superadmin recovered
          *     * `superadmin.recovery_failed` - Superadmin recovery failed
          * @enum {string}
          */
-        EventTypeEnum: "auth.login_succeeded" | "auth.login_failed" | "auth.logout" | "auth.account_locked" | "auth.password_changed" | "users.password_reset" | "users.unlocked" | "users.roles_changed" | "users.access_changed" | "roles.permissions_changed" | "clients.anonymized" | "clients.data_exported" | "guests.documents_viewed" | "invoices.issued" | "invoices.cancelled" | "superadmin.created" | "superadmin.recovered" | "superadmin.recovery_failed";
+        EventTypeEnum: "auth.login_succeeded" | "auth.login_failed" | "auth.logout" | "auth.account_locked" | "auth.password_changed" | "auth.two_factor_enabled" | "auth.two_factor_disabled" | "users.password_reset" | "users.two_factor_reset" | "users.unlocked" | "users.roles_changed" | "users.access_changed" | "roles.permissions_changed" | "clients.anonymized" | "clients.data_exported" | "guests.documents_viewed" | "guests.anonymized" | "invoices.issued" | "invoices.cancelled" | "system.trial_data_cleared" | "superadmin.created" | "superadmin.recovered" | "superadmin.recovery_failed";
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         ExtraPersonCharge: {
             /** Format: uuid */
@@ -7017,6 +7139,8 @@ export interface components {
             /** Format: email */
             email: string;
             password: string;
+            /** @description Only after the error two_factor_required. */
+            code?: string;
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         MealPlan: {
@@ -7904,6 +8028,13 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["VatRate"][];
+        };
+        PasswordAndCodeRequest: {
+            password: string;
+            code: string;
+        };
+        PasswordRequest: {
+            password: string;
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         PatchedAgeGroupRequest: {
@@ -8896,6 +9027,10 @@ export interface components {
             /** @default  */
             reason: string;
         };
+        RecoveryCodes: {
+            /** @description Shown only now. */
+            recovery_codes: string[];
+        };
         /** @description A report that the user may open. */
         Report: {
             name: string;
@@ -9715,6 +9850,19 @@ export interface components {
              */
             valid_from: string;
         };
+        TwoFactorSetup: {
+            /** @description For typing by hand. */
+            secret: string;
+            /** @description SVG */
+            qr_code: string;
+        };
+        TwoFactorState: {
+            /** @description The login asks for a code. */
+            enabled: boolean;
+            /** @description By the settings of the server; it cannot be turned off. */
+            required: boolean;
+            recovery_codes_left: number;
+        };
         /**
          * @description * `piece` - бр.
          *     * `person` - човек
@@ -9742,6 +9890,7 @@ export interface components {
             readonly roles: components["schemas"]["RoleRef"][];
             readonly is_superadmin: boolean;
             readonly is_locked: boolean;
+            readonly has_two_factor: boolean;
             readonly must_change_password: boolean;
             /**
              * Последно вписване
@@ -9783,6 +9932,7 @@ export interface components {
             readonly roles: components["schemas"]["RoleRef"][];
             readonly is_superadmin: boolean;
             readonly is_locked: boolean;
+            readonly has_two_factor: boolean;
             readonly must_change_password: boolean;
             /**
              * Последно вписване
@@ -10459,7 +10609,10 @@ export interface operations {
                  *     * `auth.logout` - Logout
                  *     * `auth.account_locked` - Account locked
                  *     * `auth.password_changed` - Password changed
+                 *     * `auth.two_factor_enabled` - Включен вход с втори код
+                 *     * `auth.two_factor_disabled` - Изключен вход с втори код
                  *     * `users.password_reset` - Password reset by an administrator
+                 *     * `users.two_factor_reset` - Вторият код е премахнат от администратор
                  *     * `users.unlocked` - User unlocked
                  *     * `users.roles_changed` - User roles changed
                  *     * `users.access_changed` - User companies and hotels changed
@@ -10467,13 +10620,15 @@ export interface operations {
                  *     * `clients.anonymized` - Client anonymized
                  *     * `clients.data_exported` - Client data exported
                  *     * `guests.documents_viewed` - Personal number and document of a guest viewed
+                 *     * `guests.anonymized` - Анонимизирани стари гости
                  *     * `invoices.issued` - Invoice or note issued
                  *     * `invoices.cancelled` - Invoice or note cancelled
+                 *     * `system.trial_data_cleared` - Изчистени пробни данни
                  *     * `superadmin.created` - Superadmin created
                  *     * `superadmin.recovered` - Superadmin recovered
                  *     * `superadmin.recovery_failed` - Superadmin recovery failed
                  */
-                event_type?: "auth.account_locked" | "auth.login_failed" | "auth.login_succeeded" | "auth.logout" | "auth.password_changed" | "clients.anonymized" | "clients.data_exported" | "guests.documents_viewed" | "invoices.cancelled" | "invoices.issued" | "roles.permissions_changed" | "superadmin.created" | "superadmin.recovered" | "superadmin.recovery_failed" | "users.access_changed" | "users.password_reset" | "users.roles_changed" | "users.unlocked";
+                event_type?: "auth.account_locked" | "auth.login_failed" | "auth.login_succeeded" | "auth.logout" | "auth.password_changed" | "auth.two_factor_disabled" | "auth.two_factor_enabled" | "clients.anonymized" | "clients.data_exported" | "guests.anonymized" | "guests.documents_viewed" | "invoices.cancelled" | "invoices.issued" | "roles.permissions_changed" | "superadmin.created" | "superadmin.recovered" | "superadmin.recovery_failed" | "system.trial_data_cleared" | "users.access_changed" | "users.password_reset" | "users.roles_changed" | "users.two_factor_reset" | "users.unlocked";
                 occurred_from?: string;
                 occurred_to?: string;
                 /** @description Which field to use when ordering the results. */
@@ -10640,6 +10795,124 @@ export interface operations {
                 "application/json": components["schemas"]["SuperadminRecoveryRequest"];
                 "application/x-www-form-urlencoded": components["schemas"]["SuperadminRecoveryRequest"];
                 "multipart/form-data": components["schemas"]["SuperadminRecoveryRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    auth_two_factor_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TwoFactorState"];
+                };
+            };
+        };
+    };
+    auth_two_factor_confirm_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CodeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CodeRequest"];
+                "multipart/form-data": components["schemas"]["CodeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryCodes"];
+                };
+            };
+        };
+    };
+    auth_two_factor_recovery_codes_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordAndCodeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PasswordAndCodeRequest"];
+                "multipart/form-data": components["schemas"]["PasswordAndCodeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryCodes"];
+                };
+            };
+        };
+    };
+    auth_two_factor_setup_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PasswordRequest"];
+                "multipart/form-data": components["schemas"]["PasswordRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TwoFactorSetup"];
+                };
+            };
+        };
+    };
+    auth_two_factor_turn_off_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordAndCodeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PasswordAndCodeRequest"];
+                "multipart/form-data": components["schemas"]["PasswordAndCodeRequest"];
             };
         };
         responses: {
@@ -17895,6 +18168,26 @@ export interface operations {
                 "multipart/form-data": components["schemas"]["ResetPasswordRequest"];
             };
         };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    users_reset_two_factor_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description No response body */
             204: {

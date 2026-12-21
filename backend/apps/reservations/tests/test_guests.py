@@ -374,7 +374,7 @@ def test_guests_who_never_came_are_forgotten(boss, arriving, way):
     else:
         assert boss.delete(f"{API}reservations/{arriving['reservation']}/").status_code == 204
     guest = Guest.all_objects.get()
-    assert guest.is_deleted and guest.full_name == "" and guest.personal_number == ""
+    assert guest.is_deleted and guest.last_name == "" and guest.personal_number == ""
     assert not Guest.history.exclude(last_name="").exists()
 
 

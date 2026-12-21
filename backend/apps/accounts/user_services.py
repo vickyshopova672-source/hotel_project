@@ -23,6 +23,7 @@ from apps.core.exceptions import ForbiddenError
 from apps.core.permission_registry import all_permissions
 from apps.core.services import conflict_on_duplicate, ensure_unique, restore, soft_delete
 
+from . import two_factor
 from .models import Role, User, normalize_email
 
 USER_FIELDS = ("email", "first_name", "last_name", "phone", "language", "is_active")
@@ -169,6 +170,18 @@ def reset_password(user: User, *, actor: User, password: str, request=None) -> N
         actor=actor,
         target=user,
         data={"user": user.email},
+    )
+
+
+@transaction.atomic
+def reset_two_factor(user: User, *, actor: User, request=None) -> None:
+    """For a lost phone without recovery codes: the user logs in with the password and sets it up again."""
+    user = _lock(user)
+    require_not_self(actor, user)
+    require_can_manage(actor, user)
+    two_factor.remove(user)
+    record_event(
+        AuditEventType.TWO_FACTOR_RESET, request=request, actor=actor, target=user, data={"user": user.email}
     )
 
 

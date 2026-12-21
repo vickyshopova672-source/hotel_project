@@ -74,6 +74,12 @@ Rules:
   corrected by a note or cancelled, and the number stays. Line prices include VAT; net and VAT come only from
   `calculation.py`. The room price includes the tourist tax, which is a separate line (`TouristTaxRate`). Nights use
   the `VatCategory` with `is_accommodation`. Issued invoices are kept when a client is anonymized.
+* Login: `accounts.services.login_user()` checks the password, the lockout and the second step (`two_factor.py`, TOTP).
+  `TWO_FACTOR_REQUIRED` makes it required; `AccountReady` then blocks the API until it is set up. The Django admin has
+  no login of its own.
+* Old personal data: `anonymize_old_data` (daily, `GUEST_RETENTION_YEARS` / `CLIENT_RETENTION_YEARS`, off by default).
+  A module that uses clients says since when in `used_since()` of its `parties/privacy.py` handler.
+  `clear_trial_data` is the only code that deletes issued documents; it is for the day before the real work starts.
 * `apps.reports` has no models. A report is a function that returns `Table`s (typed columns, rows, total), listed in
   `registry.py` with the right it needs. The screen and the Excel file are made from the tables, so a new report
   needs no frontend code. `reports.view` opens the reports without money, `reports.finance` the others.
