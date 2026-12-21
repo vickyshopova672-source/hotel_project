@@ -8,7 +8,7 @@ from django.core.exceptions import ValidationError
 
 from apps.nomenclatures.models import AgeGroup, MealPlan
 from apps.pricing.calculator import calculate_offers
-from apps.pricing.models import ExtraPersonCharge, OccupancyDiscount, RatePlan
+from apps.pricing.models import ChildDiscount, ExtraPersonCharge, OccupancyDiscount, RatePlan
 from apps.pricing.services import set_prices
 from apps.rooms.models import RoomType
 
@@ -119,6 +119,83 @@ def test_free_children_do_not_count(plan, ages):
     assert total(plan, adults=1, children=[0, 5]) == D("100.00")
 
 
+@pytest.fixture
+def triple(hotel, plan, double):
+    """The prices that the owner approved: 110 for three, 75 for two, 55 for one."""
+    RoomType.objects.filter(pk=double.pk).update(is_active=False)
+    room_type = RoomType.objects.create(
+        property=hotel,
+        name="Triple",
+        code="TRP",
+        standard_occupancy=3,
+        max_adults=3,
+        max_children=2,
+        max_occupancy=3,
+    )
+    july = {"date_from": date(2027, 7, 1), "date_to": date(2027, 7, 31)}
+    set_prices(plan, **july, weekdays=EVERY_DAY, prices={room_type: D("110.00")})
+    return room_type
+
+
+def child_discount(plan, group, value, mode="percent", **extra):
+    return ChildDiscount.objects.create(rate_plan=plan, age_group=group, value=value, mode=mode, **extra)
+
+
+def test_child_on_a_regular_place(plan, triple, ages):
+    discount(plan, 2, D("35"))
+    discount(plan, 1, D("55"))
+    child_discount(plan, ages["Дете"], D("50"))
+    # A place costs 110 / 3 = 36.67; the half of it is 18.33, in whole euro 18.
+    assert total(plan, adults=2, children=[8]) == D("92.00")
+    night = offer(plan, adults=2, children=[8]).nights[0]
+    assert [(line.kind, line.amount) for line in night.lines] == [("room", D("110.00")), ("child", D("-18"))]
+    assert night.lines[1].age_group == ages["Дете"]
+    assert total(plan, adults=1, children=[8]) == D("57.00")  # 110 - 35 - 18
+    assert total(plan, adults=2) == D("75.00")
+    assert total(plan, adults=3) == D("110.00")
+    assert total(plan, adults=2, children=[1]) == D("110.00")  # a baby has a group of its own
+
+
+def test_two_children_on_regular_places(plan, triple, ages):
+    discount(plan, 1, D("55"))
+    child_discount(plan, ages["Дете"], D("50"))
+    assert total(plan, adults=1, children=[8, 9]) == D("74.00")  # 110 - 18 - 18
+    ChildDiscount.objects.update(value=D("100"))  # 37 for each: only 55 is left to take off
+    lines = offer(plan, adults=1, children=[8, 9]).nights[0].lines
+    assert [line.amount for line in lines] == [D("110.00"), D("-37"), D("-18.00")]
+
+
+def test_a_child_never_makes_the_room_cheaper_than_for_the_adults_alone(plan, triple, ages):
+    child_discount(plan, ages["Дете"], D("50"))
+    # Two adults pay for the whole room, so there is nothing to take off.
+    assert total(plan, adults=2) == total(plan, adults=2, children=[8]) == D("110.00")
+    discount(plan, 2, D("10"))
+    assert total(plan, adults=2) == total(plan, adults=2, children=[8]) == D("100.00")
+
+
+def test_child_discount_as_an_amount(plan, triple, ages):
+    discount(plan, 2, D("35"))
+    child_discount(plan, ages["Дете"], D("12.50"), "amount")
+    assert total(plan, adults=2, children=[8]) == D("97.50")
+
+
+def test_child_on_an_extra_bed_gets_no_discount(plan, ages):
+    discount(plan, 1, D("20"))
+    charge(plan, ages["Дете"], D("15"))
+    child_discount(plan, ages["Дете"], D("50"))
+    assert total(plan, adults=2, children=[8]) == D("115.00")
+    # One child on the free regular place and the other on the extra bed.
+    assert total(plan, adults=1, children=[8, 9]) == D("95.00")  # 100 - 20 + 15: half would be 25
+    assert total(plan, adults=1, children=[8]) == D("80.00")
+
+
+def test_the_most_precise_child_discount_is_used(plan, triple, ages):
+    discount(plan, 2, D("90"))
+    child_discount(plan, ages["Дете"], D("50"))
+    child_discount(plan, ages["Дете"], D("100"), room_type=triple)
+    assert total(plan, adults=2, children=[8]) == D("73.00")
+
+
 def test_the_most_precise_rule_is_used(plan, double, ages):
     child = ages["Дете"]
     summer = {"valid_from": date(2027, 7, 6), "valid_to": date(2027, 7, 6)}
@@ -164,7 +241,7 @@ def test_number_of_queries_does_not_grow(plan, django_assert_max_num_queries):
             max_adults=2,
             max_occupancy=2,
         )
-    with django_assert_max_num_queries(7):
+    with django_assert_max_num_queries(8):
         calculate_offers(plan.property, arrival=MONDAY, departure=date(2027, 7, 31), adults=2)
 
 

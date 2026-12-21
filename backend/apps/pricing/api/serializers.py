@@ -5,7 +5,15 @@ from apps.core.api.fields import CreateOnlyFieldsMixin, PublicIdRelatedField
 from apps.nomenclatures.api.serializers import NomenclatureSerializer
 from apps.nomenclatures.models import AgeGroup, MealPlan
 from apps.organizations.api.serializers import in_scope, property_field
-from apps.pricing.models import CENT, DailyRate, ExtraPersonCharge, OccupancyDiscount, RateChange, RatePlan
+from apps.pricing.models import (
+    CENT,
+    ChildDiscount,
+    DailyRate,
+    ExtraPersonCharge,
+    OccupancyDiscount,
+    RateChange,
+    RatePlan,
+)
 from apps.rooms.api.serializers import room_type_field
 from apps.rooms.models import MAX_GUESTS
 
@@ -104,6 +112,14 @@ class ExtraPersonChargeSerializer(AdjustmentSerializer):
         fields = [*AdjustmentSerializer.Meta.fields, "age_group"]
 
 
+class ChildDiscountSerializer(AdjustmentSerializer):
+    age_group = PublicIdRelatedField(queryset=AgeGroup.objects.all())
+
+    class Meta(AdjustmentSerializer.Meta):
+        model = ChildDiscount
+        fields = [*AdjustmentSerializer.Meta.fields, "age_group"]
+
+
 # --------------------------------------------------------------------------
 # Calculator
 # --------------------------------------------------------------------------
@@ -128,7 +144,7 @@ class LocalNameField(serializers.CharField):
 
 
 class PriceLineSerializer(serializers.Serializer):
-    kind = serializers.ChoiceField(choices=[("room", "room"), ("discount", "discount"), ("extra", "extra")])
+    kind = serializers.ChoiceField(choices=["room", "discount", "child", "extra"])
     amount = price_field()
     guests = serializers.IntegerField(allow_null=True)
     age_group_name = LocalNameField(source="age_group", allow_null=True)

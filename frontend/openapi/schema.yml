@@ -1825,6 +1825,262 @@ paths:
                 items:
                   $ref: '#/components/schemas/ServiceOffer'
           description: ''
+  /api/v1/child-discounts/:
+    get:
+      operationId: child_discounts_list
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: query
+        name: deleted
+        schema:
+          type: boolean
+        description: List only deleted records.
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: rate_plan
+        schema:
+          type: string
+          format: uuid
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - child-discounts
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedChildDiscountList'
+          description: ''
+    post:
+      operationId: child_discounts_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      tags:
+      - child-discounts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChildDiscountRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChildDiscountRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChildDiscountRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChildDiscount'
+          description: ''
+  /api/v1/child-discounts/{public_id}/:
+    get:
+      operationId: child_discounts_retrieve
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - child-discounts
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChildDiscount'
+          description: ''
+    patch:
+      operationId: child_discounts_partial_update
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - child-discounts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedChildDiscountRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedChildDiscountRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedChildDiscountRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChildDiscount'
+          description: ''
+    delete:
+      operationId: child_discounts_destroy
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - child-discounts
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/child-discounts/{public_id}/history/:
+    get:
+      operationId: child_discounts_history_list
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - child-discounts
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/v1/child-discounts/{public_id}/restore/:
+    post:
+      operationId: child_discounts_restore_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - child-discounts
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChildDiscount'
+          description: ''
   /api/v1/clients/:
     get:
       operationId: clients_list
@@ -12928,6 +13184,91 @@ components:
           default: false
           description: 'On earlier departure: the guests still pay for the nights
             left.'
+    ChildDiscount:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        rate_plan:
+          type: string
+          format: uuid
+        room_type:
+          type: string
+          format: uuid
+          nullable: true
+        mode:
+          allOf:
+          - $ref: '#/components/schemas/ModeEnum'
+          title: Calculated as
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        valid_from:
+          type: string
+          format: date
+          nullable: true
+          title: From
+        valid_to:
+          type: string
+          format: date
+          nullable: true
+          title: Until
+        is_deleted:
+          type: boolean
+          readOnly: true
+        age_group:
+          type: string
+          format: uuid
+      required:
+      - age_group
+      - id
+      - is_deleted
+      - mode
+      - rate_plan
+      - value
+    ChildDiscountRequest:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        rate_plan:
+          type: string
+          format: uuid
+        room_type:
+          type: string
+          format: uuid
+          nullable: true
+        mode:
+          allOf:
+          - $ref: '#/components/schemas/ModeEnum'
+          title: Calculated as
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        valid_from:
+          type: string
+          format: date
+          nullable: true
+          title: From
+        valid_to:
+          type: string
+          format: date
+          nullable: true
+          title: Until
+        age_group:
+          type: string
+          format: uuid
+      required:
+      - age_group
+      - mode
+      - rate_plan
+      - value
     Client:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -15534,6 +15875,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Charge'
+    PaginatedChildDiscountList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChildDiscount'
     PaginatedClientList:
       type: object
       required:
@@ -16593,6 +16957,39 @@ components:
           type: string
           title: Reason for the price
           maxLength: 200
+    PatchedChildDiscountRequest:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        rate_plan:
+          type: string
+          format: uuid
+        room_type:
+          type: string
+          format: uuid
+          nullable: true
+        mode:
+          allOf:
+          - $ref: '#/components/schemas/ModeEnum'
+          title: Calculated as
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        valid_from:
+          type: string
+          format: date
+          nullable: true
+          title: From
+        valid_to:
+          type: string
+          format: date
+          nullable: true
+          title: Until
+        age_group:
+          type: string
+          format: uuid
     PatchedClientRequest:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -18002,11 +18399,13 @@ components:
       enum:
       - room
       - discount
+      - child
       - extra
       type: string
       description: |-
         * `room` - room
         * `discount` - discount
+        * `child` - child
         * `extra` - extra
     PriceNight:
       type: object

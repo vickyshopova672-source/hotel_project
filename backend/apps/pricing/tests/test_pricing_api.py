@@ -180,6 +180,41 @@ def test_charge_periods_do_not_overlap(boss, plan):
     assert "valid_from" in errors(boss.post(f"{url}restore/"))
 
 
+def test_child_discount_rules(boss, plan, double, other_hotel, make_manager):
+    groups = {group.name: str(group.public_id) for group in AgeGroup.objects.all()}
+    data = {
+        "rate_plan": str(plan.public_id),
+        "age_group": groups["Дете"],
+        "mode": "percent",
+        "value": "50",
+    }
+    created = post(boss, "child-discounts", data)
+    assert created.status_code == 201, created.json()
+    assert "age_group" in errors(post(boss, "child-discounts", data))
+    adults = {**data, "age_group": groups["Възрастен"]}
+    assert "age_group" in errors(post(boss, "child-discounts", adults))
+    assert "value" in errors(
+        post(boss, "child-discounts", {**data, "age_group": groups["Бебе"], "value": "101"})
+    )
+    foreign = {**data, "room_type": str(make_type(other_hotel).public_id)}
+    assert "room_type" in errors(post(boss, "child-discounts", foreign))
+
+    url = f"{API}child-discounts/{created.json()['id']}/"
+    stranger = client_for(make_manager("s@example.com", properties=[other_hotel], codes=["prices.manage"]))
+    assert stranger.patch(url, {"value": "10"}, format="json").status_code == 404
+    reception = client_for(make_manager("r@example.com", properties=[plan.property], codes=["prices.view"]))
+    assert reception.get(url).status_code == 200
+    assert reception.patch(url, {"value": "10"}, format="json").status_code == 403
+
+    # It blocks neither the room type nor the plan, and a deleted one does not come back over a new one.
+    assert boss.delete(url).status_code == 204
+    assert post(boss, "child-discounts", {**data, "room_type": str(double.public_id)}).status_code == 201
+    assert post(boss, "child-discounts", data).status_code == 201
+    assert "age_group" in errors(boss.post(f"{url}restore/"))
+    assert boss.delete(f"{API}room-types/{double.public_id}/").status_code == 204
+    assert boss.delete(f"{API}rate-plans/{plan.public_id}/").status_code == 204
+
+
 # --------------------------------------------------------------------------
 # Calculator and rights
 # --------------------------------------------------------------------------

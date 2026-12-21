@@ -4,6 +4,7 @@
     RatePlan + RoomType --< DailyRate         the price of the room for one night
     RatePlan --< OccupancyDiscount            fewer guests than the regular places
     RatePlan --< ExtraPersonCharge            every guest above them, by age group
+    RatePlan --< ChildDiscount                children on the regular places, by age group
     RatePlan --< RateChange                   who set which prices and when
 
 A daily price is for the whole room with its regular places taken (``RoomType.standard_occupancy``).
@@ -49,6 +50,7 @@ class RatePlan(Nomenclature):
         "rate_changes",
         "occupancy_discounts",
         "extra_person_charges",
+        "child_discounts",
     )
 
     property = models.ForeignKey(Property, models.PROTECT, related_name="rate_plans")
@@ -217,3 +219,32 @@ class ExtraPersonCharge(Adjustment):
     class Meta(Adjustment.Meta):
         verbose_name = _("charge for an extra guest")
         verbose_name_plural = _("charges for extra guests")
+
+
+class ChildDiscount(Adjustment):
+    """For a child on a regular place. The percent is of the price of that place, in whole euro."""
+
+    rate_plan = models.ForeignKey(RatePlan, models.PROTECT, related_name="child_discounts")
+    room_type = models.ForeignKey(
+        RoomType,
+        models.PROTECT,
+        verbose_name=_("room type"),
+        related_name="child_discounts",
+        null=True,
+        blank=True,
+    )
+    age_group = models.ForeignKey(
+        AgeGroup, models.PROTECT, verbose_name=_("age group"), related_name="child_discounts"
+    )
+
+    subject_field = "age_group"
+
+    class Meta(Adjustment.Meta):
+        verbose_name = _("discount for a child")
+        verbose_name_plural = _("discounts for children")
+
+    def amount_for(self, room_price: Decimal, places: int) -> Decimal:
+        """``places`` are the regular ones of the room. Rounded once, at the end."""
+        if self.mode == AdjustmentMode.AMOUNT:
+            return self.value
+        return (room_price * self.value / (100 * places)).quantize(Decimal(1), ROUND_HALF_UP)

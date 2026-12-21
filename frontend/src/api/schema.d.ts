@@ -887,6 +887,147 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/child-discounts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["child_discounts_list"];
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["child_discounts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/child-discounts/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["child_discounts_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        delete: operations["child_discounts_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        patch: operations["child_discounts_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/child-discounts/{public_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["child_discounts_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/child-discounts/{public_id}/restore/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["child_discounts_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/clients/": {
         parameters: {
             query?: never;
@@ -6526,6 +6667,55 @@ export interface components {
             charge_unused: boolean;
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        ChildDiscount: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            rate_plan: string;
+            /** Format: uuid */
+            room_type?: string | null;
+            /** Calculated as */
+            mode: components["schemas"]["ModeEnum"];
+            /** Format: decimal */
+            value: string;
+            /**
+             * From
+             * Format: date
+             */
+            valid_from?: string | null;
+            /**
+             * Until
+             * Format: date
+             */
+            valid_to?: string | null;
+            readonly is_deleted: boolean;
+            /** Format: uuid */
+            age_group: string;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        ChildDiscountRequest: {
+            /** Format: uuid */
+            rate_plan: string;
+            /** Format: uuid */
+            room_type?: string | null;
+            /** Calculated as */
+            mode: components["schemas"]["ModeEnum"];
+            /** Format: decimal */
+            value: string;
+            /**
+             * From
+             * Format: date
+             */
+            valid_from?: string | null;
+            /**
+             * Until
+             * Format: date
+             */
+            valid_to?: string | null;
+            /** Format: uuid */
+            age_group: string;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         Client: {
             /** Format: uuid */
             readonly id: string;
@@ -7736,6 +7926,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Charge"][];
         };
+        PaginatedChildDiscountList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["ChildDiscount"][];
+        };
         PaginatedClientList: {
             /** @example 123 */
             count: number;
@@ -8389,6 +8594,29 @@ export interface components {
             unit_price?: string | null;
             /** Reason for the price */
             price_reason?: string;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PatchedChildDiscountRequest: {
+            /** Format: uuid */
+            rate_plan?: string;
+            /** Format: uuid */
+            room_type?: string | null;
+            /** Calculated as */
+            mode?: components["schemas"]["ModeEnum"];
+            /** Format: decimal */
+            value?: string;
+            /**
+             * From
+             * Format: date
+             */
+            valid_from?: string | null;
+            /**
+             * Until
+             * Format: date
+             */
+            valid_to?: string | null;
+            /** Format: uuid */
+            age_group?: string;
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         PatchedClientRequest: {
@@ -9118,10 +9346,11 @@ export interface components {
         /**
          * @description * `room` - room
          *     * `discount` - discount
+         *     * `child` - child
          *     * `extra` - extra
          * @enum {string}
          */
-        PriceLineKindEnum: "room" | "discount" | "extra";
+        PriceLineKindEnum: "room" | "discount" | "child" | "extra";
         PriceNight: {
             /** Format: date */
             day: string;
@@ -11881,6 +12110,172 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ServiceOffer"][];
+                };
+            };
+        };
+    };
+    child_discounts_list: {
+        parameters: {
+            query?: {
+                /** @description List only deleted records. */
+                deleted?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                rate_plan?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedChildDiscountList"];
+                };
+            };
+        };
+    };
+    child_discounts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChildDiscountRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ChildDiscountRequest"];
+                "multipart/form-data": components["schemas"]["ChildDiscountRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChildDiscount"];
+                };
+            };
+        };
+    };
+    child_discounts_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChildDiscount"];
+                };
+            };
+        };
+    };
+    child_discounts_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    child_discounts_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedChildDiscountRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedChildDiscountRequest"];
+                "multipart/form-data": components["schemas"]["PatchedChildDiscountRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChildDiscount"];
+                };
+            };
+        };
+    };
+    child_discounts_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    child_discounts_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChildDiscount"];
                 };
             };
         };

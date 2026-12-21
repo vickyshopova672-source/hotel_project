@@ -5,6 +5,7 @@ export type RatePlan = Schemas["RatePlan"];
 export type LatePenalty = Schemas["LatePenaltyEnum"];
 export type OccupancyDiscount = Schemas["OccupancyDiscount"];
 export type ExtraPersonCharge = Schemas["ExtraPersonCharge"];
+export type ChildDiscount = Schemas["ChildDiscount"];
 export type Offer = Schemas["Offer"];
 
 export const ratePlans = makeResource<"RatePlan">("/api/v1/rate-plans/", "prices");
@@ -13,6 +14,8 @@ export const extraPersonCharges = makeResource<"ExtraPersonCharge">(
   "/api/v1/extra-person-charges/",
   "prices",
 );
+
+export const childDiscounts = makeResource<"ChildDiscount">("/api/v1/child-discounts/", "prices");
 
 const byId = (id: string) => ({ path: { public_id: id } });
 

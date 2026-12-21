@@ -15,9 +15,17 @@ from apps.core.models import ALIVE
 from apps.organizations.access import accessible_properties
 from apps.pricing import services
 from apps.pricing.calculator import calculate_offers
-from apps.pricing.models import DailyRate, ExtraPersonCharge, OccupancyDiscount, RateChange, RatePlan
+from apps.pricing.models import (
+    ChildDiscount,
+    DailyRate,
+    ExtraPersonCharge,
+    OccupancyDiscount,
+    RateChange,
+    RatePlan,
+)
 
 from .serializers import (
+    ChildDiscountSerializer,
     DailyRateSerializer,
     ExtraPersonChargeSerializer,
     OccupancyDiscountSerializer,
@@ -132,6 +140,14 @@ class OccupancyDiscountViewSet(AdjustmentViewSet):
 class ExtraPersonChargeViewSet(AdjustmentViewSet):
     queryset = ExtraPersonCharge.all_objects.select_related("rate_plan", "room_type", "age_group")
     serializer_class = ExtraPersonChargeSerializer
+    search_fields = ["room_type__search_text", "age_group__search_text", "value"]
+    ordering_fields = ["room_type__name", "age_group__from_age", "value", "valid_from"]
+    ordering = ["room_type__name", "age_group__from_age", "valid_from", "id"]
+
+
+class ChildDiscountViewSet(AdjustmentViewSet):
+    queryset = ChildDiscount.all_objects.select_related("rate_plan", "room_type", "age_group")
+    serializer_class = ChildDiscountSerializer
     search_fields = ["room_type__search_text", "age_group__search_text", "value"]
     ordering_fields = ["room_type__name", "age_group__from_age", "value", "valid_from"]
     ordering = ["room_type__name", "age_group__from_age", "valid_from", "id"]

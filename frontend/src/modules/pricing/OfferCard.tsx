@@ -23,6 +23,7 @@ export function OfferCard({ offer, hotelId, children }: OfferCardProps) {
   const lineText = (line: Offer["nights"][number]["lines"][number]) => {
     if (line.kind === "discount") return t("prices.lineDiscount", { total: line.guests ?? 0 });
     if (line.kind === "extra") return t("prices.lineExtra", { name: line.age_group_name ?? "" });
+    if (line.kind === "child") return t("prices.lineChild", { name: line.age_group_name ?? "" });
     return t("prices.lineRoom");
   };
   return (

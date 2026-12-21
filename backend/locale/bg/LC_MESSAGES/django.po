@@ -1228,3 +1228,9 @@ msgstr "Потвърдена резервация № %(number)s, %(hotel)s"
 
 msgid "Your reservation is confirmed. We are expecting you!"
 msgstr "Резервацията ви е потвърдена. Очакваме ви!"
+
+msgid "discounts for children"
+msgstr "отстъпки за деца"
+
+msgid "This is the age group of the adults."
+msgstr "Това е групата на възрастните."

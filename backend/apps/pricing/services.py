@@ -12,7 +12,15 @@ from django.utils.translation import gettext as _
 from apps.core.services import ensure_unique, restore, save_record
 from apps.rooms.models import RoomType
 
-from .models import Adjustment, AdjustmentMode, DailyRate, OccupancyDiscount, RateChange, RatePlan
+from .models import (
+    Adjustment,
+    AdjustmentMode,
+    ChildDiscount,
+    DailyRate,
+    OccupancyDiscount,
+    RateChange,
+    RatePlan,
+)
 
 MAX_PERIOD_DAYS = 731
 
@@ -127,6 +135,8 @@ def save_adjustment(adjustment: Adjustment) -> None:
     if isinstance(adjustment, OccupancyDiscount) and room_type:
         if adjustment.guests >= room_type.standard_occupancy:
             raise ValidationError({"guests": _("Must be less than the standard occupancy of the room type.")})
+    if isinstance(adjustment, ChildDiscount) and adjustment.age_group.to_age is None:
+        raise ValidationError({"age_group": _("This is the age group of the adults.")})
     if adjustment.mode == AdjustmentMode.PERCENT and adjustment.value > 100:
         raise ValidationError({"value": _("The percent cannot be more than 100.")})
     if adjustment.valid_to and not adjustment.valid_from:

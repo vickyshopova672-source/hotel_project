@@ -38,6 +38,7 @@ class RoomType(Nomenclature):
         "rate_changes",
         "occupancy_discounts",
         "extra_person_charges",
+        "child_discounts",
     )
 
     property = models.ForeignKey(Property, models.PROTECT, related_name="room_types")

@@ -5,9 +5,12 @@ For every night:
 1. Children whose charge is zero are free and are left out of the calculation.
 2. The regular places of the room are taken first by the adults, then by the children, oldest first.
 3. If there are free regular places, the discount for that number of guests is taken off, if there is one.
-4. Every guest above the regular places pays the charge of the age group.
+4. Children on regular places get the discount of their age group, but the stay never costs less than
+   for the adults alone.
+5. Every guest above the regular places pays the charge of the age group.
 
-Percents are of the daily price of the room. Whether a room is free is not checked here.
+Percents are of the daily price of the room, and those for children on regular places are of the price of
+one such place. Whether a room is free is not checked here.
 """
 
 from collections.abc import Iterable
@@ -24,14 +27,14 @@ from apps.nomenclatures.models import AgeGroup
 from apps.organizations.models import Property
 from apps.rooms.models import RoomType
 
-from .models import Adjustment, DailyRate, ExtraPersonCharge, OccupancyDiscount, RatePlan
+from .models import Adjustment, ChildDiscount, DailyRate, ExtraPersonCharge, OccupancyDiscount, RatePlan
 
 MAX_NIGHTS = 365
 
 
 @dataclass
 class Line:
-    kind: str  # room, discount or extra
+    kind: str  # room, discount, child or extra
     amount: Decimal
     guests: int | None = None
     age_group: AgeGroup | None = None
@@ -134,14 +137,53 @@ def _best(adjustments: Iterable[Adjustment], room_type: RoomType, day: date) -> 
 
 @dataclass
 class PlanRules:
-    discounts: list[OccupancyDiscount]
-    charges: list[ExtraPersonCharge]
+    discounts: list[OccupancyDiscount] = field(default_factory=list)
+    charges: list[ExtraPersonCharge] = field(default_factory=list)
+    child_discounts: list[ChildDiscount] = field(default_factory=list)
 
     def discount(self, guests: int, room_type: RoomType, day: date) -> OccupancyDiscount | None:
         return _best((item for item in self.discounts if item.guests == guests), room_type, day)
 
     def charge(self, group: AgeGroup, room_type: RoomType, day: date) -> ExtraPersonCharge | None:
         return _best((item for item in self.charges if item.age_group_id == group.pk), room_type, day)
+
+    def child_discount(self, group: AgeGroup, room_type: RoomType, day: date) -> ChildDiscount | None:
+        return _best((item for item in self.child_discounts if item.age_group_id == group.pk), room_type, day)
+
+
+def _discount_amount(
+    guests: int, room_price: Decimal, room_type: RoomType, day: date, rules: PlanRules
+) -> Decimal | None:
+    """For fewer guests than the regular places. Never below zero, even if it is more than the price."""
+    discount = rules.discount(guests, room_type, day)
+    return min(discount.amount_of(room_price), room_price) if discount else None
+
+
+def _child_lines(
+    day: date, room_price: Decimal, room_type: RoomType, paying: list[AgeGroup], adults: int, rules: PlanRules
+) -> list[Line]:
+    """What is taken off for the children on regular places."""
+    places = room_type.standard_occupancy
+    if adults >= places:
+        return []
+
+    def off(guests: int) -> Decimal:
+        return (
+            (_discount_amount(guests, room_price, room_type, day, rules) or Decimal(0))
+            if guests < places
+            else Decimal(0)
+        )
+
+    # A child must not make the room cheaper than it is for the adults alone.
+    left = max(off(adults) - off(len(paying)), Decimal(0))
+    lines = []
+    for group in paying[adults:places]:
+        discount = rules.child_discount(group, room_type, day)
+        amount = min(discount.amount_for(room_price, places), left) if discount else Decimal(0)
+        if amount:
+            lines.append(Line("child", -amount, age_group=group))
+            left -= amount
+    return lines
 
 
 def price_night(day: date, room_price: Decimal, room_type: RoomType, party: Party, rules: PlanRules) -> Night:
@@ -156,13 +198,12 @@ def price_night(day: date, room_price: Decimal, room_type: RoomType, party: Part
     full_price_for = None
 
     if len(paying) < room_type.standard_occupancy:
-        discount = rules.discount(len(paying), room_type, day)
-        if discount:
-            # Never below zero, even if the discount is more than the price.
-            amount = min(discount.amount_of(room_price), room_price)
-            lines.append(Line("discount", -amount, guests=len(paying)))
-        else:
+        amount = _discount_amount(len(paying), room_price, room_type, day, rules)
+        if amount is None:
             full_price_for = len(paying)
+        else:
+            lines.append(Line("discount", -amount, guests=len(paying)))
+    lines += _child_lines(day, room_price, room_type, paying, party.adults, rules)
 
     for group in paying[room_type.standard_occupancy :]:
         charge = charges[group.pk]
@@ -202,11 +243,13 @@ def _calculate(room_types: list, plans: list, days: list[date], party: Party) ->
         rate_plan__in=plans, room_type__in=room_types, day__gte=min(days), day__lte=max(days)
     )
     prices = {(rate.rate_plan_id, rate.room_type_id, rate.day): rate.price for rate in rates}
-    rules = {plan.pk: PlanRules([], []) for plan in plans}
+    rules = {plan.pk: PlanRules() for plan in plans}
     for discount in OccupancyDiscount.objects.filter(rate_plan__in=plans):
         rules[discount.rate_plan_id].discounts.append(discount)
     for charge in ExtraPersonCharge.objects.filter(rate_plan__in=plans):
         rules[charge.rate_plan_id].charges.append(charge)
+    for discount in ChildDiscount.objects.filter(rate_plan__in=plans):
+        rules[discount.rate_plan_id].child_discounts.append(discount)
     return [
         _offer(room_type, plan, days, party, prices, rules[plan.pk])
         for room_type in room_types

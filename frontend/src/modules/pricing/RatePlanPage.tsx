@@ -4,7 +4,7 @@ import { useParams } from "react-router";
 import { ActiveBadge } from "../../crud/ActiveBadge";
 import { RecordPage } from "../../crud/RecordPage";
 import { useLocalName, useMealPlanOptions } from "../nomenclatures/options";
-import { DiscountsTab, ExtraChargesTab } from "./AdjustmentTabs";
+import { ChildDiscountsTab, DiscountsTab, ExtraChargesTab } from "./AdjustmentTabs";
 import { ratePlans } from "./api";
 import { PriceCalendar } from "./PriceCalendar";
 import { RateChangesTab } from "./RateChangesTab";
@@ -48,6 +48,11 @@ export function RatePlanPage() {
           key: "discounts",
           label: t("prices.discounts"),
           render: (plan) => <DiscountsTab planId={plan.id} hotelId={plan.property} />,
+        },
+        {
+          key: "children",
+          label: t("prices.childDiscounts"),
+          render: (plan) => <ChildDiscountsTab planId={plan.id} hotelId={plan.property} />,
         },
         {
           key: "changes",

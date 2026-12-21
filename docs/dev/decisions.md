@@ -33,6 +33,8 @@ follow from the decisions are in `AGENTS.md` and in the module files.
 * **The price is not in the room.** It is by day, room type and rate plan, like in Booking.com and the channel managers.
 * **The price is per room, lower for fewer guests by a discount in the plan.** The program does not invent a discount: without one
   the whole room is paid, and the screen says so.
+* **A child on a regular place is cheaper by a percent of the price of one place, in whole euro**, and a family never pays less
+  than the adults alone. Without that rule two adults in a triple room would pay more than the same two with a child.
 * **A reservation is for a room type, the number is given later.** Moving guests around is easier, and it fits outside systems.
 * **No overbooking.** Refused by the program.
 * **An inquiry frees the room by itself** after its term, by the query and not by a job, so nothing depends on a job that has

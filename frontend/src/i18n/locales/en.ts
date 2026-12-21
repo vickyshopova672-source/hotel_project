@@ -684,12 +684,18 @@ const en: Messages = {
     calculate: "Calculate",
     nothingToSell: "The hotel has no active room type or no active rate plan.",
     calculatorHint:
-      "Prices are in euro, VAT included. The tourist tax is not included and it is not checked whether rooms are free.",
+      "Prices are in euro and include VAT and the tourist tax. It is not checked whether rooms are free.",
     showDetails: "How it is calculated",
     hideDetails: "Hide",
     lineRoom: "Room",
     lineDiscount: "Discount for {{total}} guests",
     lineExtra: "Extra guest ({{name}})",
+    lineChild: "Child discount ({{name}})",
+    childDiscounts: "Children on regular beds",
+    childDiscountsHint:
+      "For a child on a regular bed. The percent is of the price of one bed and is rounded to a whole euro. Guests with a child never pay less than the adults alone, so set prices for fewer guests too. The extra bed is in “Extra guests”.",
+    percentMode: "Percent of the bed",
+    percentOfPlace: "Percent of the price of one bed",
   },
   guests: {
     create: "Add a guest",
@@ -1068,6 +1074,7 @@ const en: Messages = {
       dailyrate: "Daily prices",
       occupancydiscount: "Discounts for fewer guests",
       extrapersoncharge: "Charges for extra guests",
+      childdiscount: "Discounts for children",
     },
     parties: {
       client: "Clients",

@@ -140,6 +140,32 @@ describe("rate plans", () => {
     );
   });
 
+  it("adds a discount for a child, a percent of the price of one bed", async () => {
+    const requests = open(PLAN_PAGE, {
+      "GET /api/v1/child-discounts/": () => page([]),
+      "POST /api/v1/child-discounts/": () => json({}, 201),
+    });
+    await userEvent.click(await screen.findByRole("tab", { name: "Деца на редовно легло" }));
+    await click("Нова отстъпка");
+    await screen.findByRole("dialog");
+    expect(dialog().getByText("Процент от леглото")).toBeInTheDocument();
+    await userEvent.click(dialog().getByRole("combobox", { name: /^Възрастова група/ }));
+    await userEvent.click(await screen.findByRole("option", { name: "Дете" }));
+    await userEvent.type(dialog().getByLabelText(/^Процент от цената на едно легло/), "50");
+    await save();
+    await waitFor(() =>
+      expect(posted(requests)).toEqual({
+        rate_plan: PLAN,
+        room_type: null,
+        age_group: "a1",
+        mode: "percent",
+        value: "50",
+        valid_from: null,
+        valid_to: null,
+      }),
+    );
+  });
+
   it("is read-only without the right to manage", async () => {
     open(PLAN_PAGE, {}, ["prices.view"]);
     expect(await screen.findByText("130,5")).toBeInTheDocument();
@@ -174,6 +200,7 @@ describe("price calculator", () => {
                 total: "125.00",
                 lines: [
                   { kind: "room", amount: "100.00", guests: null, age_group_name: null },
+                  { kind: "child", amount: "-18.00", guests: null, age_group_name: "Дете" },
                   { kind: "extra", amount: "25.00", guests: null, age_group_name: "Дете" },
                 ],
               },
@@ -191,6 +218,7 @@ describe("price calculator", () => {
     const card = within(await screen.findByRole("region", { name: "Двойна, Стандартна" }));
     expect(card.getByText(/^125,00/)).toBeInTheDocument();
     await userEvent.click(card.getByRole("button", { name: "Как е изчислено" }));
+    expect(card.getByText(/Отстъпка за дете \(Дете\): -18,00/)).toBeInTheDocument();
     expect(card.getByText(/Допълнителен гост \(Дете\): 25,00/)).toBeInTheDocument();
     expect(screen.getByText("Гостите са повече.")).toBeInTheDocument();
     expect(posted(requests)).toEqual({

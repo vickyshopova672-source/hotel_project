@@ -10,13 +10,15 @@ import { useLabels } from "../../i18n/useLabels";
 import { useAgeGroupOptions } from "../nomenclatures/options";
 import { useRoomTypes } from "../rooms/options";
 import {
+  type ChildDiscount,
+  childDiscounts,
   type ExtraPersonCharge,
   extraPersonCharges,
   type OccupancyDiscount,
   occupancyDiscounts,
 } from "./api";
 
-type Adjustment = OccupancyDiscount | ExtraPersonCharge;
+type Adjustment = OccupancyDiscount | ExtraPersonCharge | ChildDiscount;
 interface TabProps {
   planId: string;
   hotelId: string;
@@ -81,12 +83,17 @@ function useCommonColumns<T extends Adjustment>(hotelId: string): { first: Colum
 function CommonFields<V extends CommonValues>({
   form,
   hotelId,
+  percentOfPlace = false,
 }: {
   form: UseFormReturnType<V>;
   hotelId: string;
+  /** The percent is of the price of one regular place and not of the whole room. */
+  percentOfPlace?: boolean;
 }) {
   const { t } = useTranslation();
-  const modes = useChoices("mode");
+  const modes = useChoices("mode").map((mode) =>
+    percentOfPlace && mode.value === "percent" ? { ...mode, label: t("prices.percentMode") } : mode,
+  );
   const { options: types } = useRoomTypes(hotelId);
   const isPercent = form.values.mode === "percent";
   return (
@@ -100,7 +107,11 @@ function CommonFields<V extends CommonValues>({
       />
       <SegmentedControl aria-label={t("fields.mode")} data={modes} {...form.getInputProps("mode")} />
       <NumberInput
-        label={isPercent ? t("prices.percentOfRoom") : t("prices.amountPerNight")}
+        label={
+          isPercent
+            ? t(percentOfPlace ? "prices.percentOfPlace" : "prices.percentOfRoom")
+            : t("prices.amountPerNight")
+        }
         required
         min={0}
         max={isPercent ? 100 : 99999999}
@@ -260,6 +271,77 @@ function DiscountForm(props: TabProps & { discount: OccupancyDiscount | null; on
         {...form.getInputProps("guests")}
       />
       <CommonFields form={form} hotelId={hotelId} />
+    </FormModal>
+  );
+}
+
+// --------------------------------------------------------------------------
+// Children on the regular places
+// --------------------------------------------------------------------------
+export function ChildDiscountsTab({ planId, hotelId }: TabProps) {
+  const { t } = useTranslation();
+  const ageGroups = useAgeGroupOptions();
+  const { first, last } = useCommonColumns<ChildDiscount>(hotelId);
+  const ageGroupName = (record: ChildDiscount) =>
+    ageGroups.find(({ value }) => value === record.age_group)?.label ?? "";
+  return (
+    <Stack gap="xs">
+      <ResourcePage
+        resource={childDiscounts}
+        filter={{ rate_plan: planId }}
+        title={t("prices.childDiscounts")}
+        createLabel={t("prices.createDiscount")}
+        columns={[
+          first,
+          {
+            key: "age",
+            header: t("fields.age_group"),
+            sortBy: "age_group__from_age",
+            render: ageGroupName,
+          },
+          ...last,
+        ]}
+        nameOf={ageGroupName}
+        renderForm={(discount, onClose) => (
+          <ChildDiscountForm discount={discount} planId={planId} hotelId={hotelId} onClose={onClose} />
+        )}
+      />
+      <Text size="sm" c="dimmed">
+        {t("prices.childDiscountsHint")}
+      </Text>
+    </Stack>
+  );
+}
+
+function ChildDiscountForm(props: TabProps & { discount: ChildDiscount | null; onClose: () => void }) {
+  const { t } = useTranslation();
+  const { discount, planId, hotelId, onClose } = props;
+  const ageGroups = useAgeGroupOptions();
+  const form = useForm({
+    initialValues: {
+      age_group: discount?.age_group ?? (null as string | null),
+      ...commonValues(discount),
+      mode: discount?.mode ?? ("percent" as const),
+    },
+    validate: {
+      age_group: isNotEmpty(t("validation.required")),
+      value: isNotEmpty(t("validation.required")),
+    },
+  });
+  return (
+    <FormModal
+      title={discount ? t("prices.editDiscount") : t("prices.createDiscount")}
+      form={form}
+      onClose={onClose}
+      onSubmit={(values) => {
+        const input = { ...commonInput(values), age_group: values.age_group ?? "" };
+        return discount
+          ? childDiscounts.update(discount.id, input)
+          : childDiscounts.create({ ...input, rate_plan: planId });
+      }}
+    >
+      <Select label={t("fields.age_group")} required data={ageGroups} {...form.getInputProps("age_group")} />
+      <CommonFields form={form} hotelId={hotelId} percentOfPlace />
     </FormModal>
   );
 }

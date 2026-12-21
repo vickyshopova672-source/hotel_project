@@ -52,6 +52,7 @@ from apps.parties.api.views import (
     SupplierViewSet,
 )
 from apps.pricing.api.views import (
+    ChildDiscountViewSet,
     ExtraPersonChargeViewSet,
     OccupancyDiscountViewSet,
     PriceQuoteViewSet,
@@ -102,6 +103,7 @@ router.register("rate-plans", RatePlanViewSet, basename="rate-plan")
 router.register("rate-changes", RateChangeViewSet, basename="rate-change")
 router.register("occupancy-discounts", OccupancyDiscountViewSet, basename="occupancy-discount")
 router.register("extra-person-charges", ExtraPersonChargeViewSet, basename="extra-person-charge")
+router.register("child-discounts", ChildDiscountViewSet, basename="child-discount")
 router.register("price-quotes", PriceQuoteViewSet, basename="price-quote")
 router.register("reservations", ReservationViewSet, basename="reservation")
 router.register("reserved-rooms", ReservedRoomViewSet, basename="reserved-room")
