@@ -3250,6 +3250,11 @@ paths:
           type: string
           format: date
       - in: query
+        name: client
+        schema:
+          type: string
+          format: uuid
+      - in: query
         name: deleted
         schema:
           type: boolean
@@ -13790,7 +13795,14 @@ components:
         room_type_name:
           type: string
           readOnly: true
+        amenities:
+          type: array
+          items:
+            type: string
+          readOnly: true
+          description: What this room has besides those of its type.
       required:
+      - amenities
       - floor
       - id
       - number
@@ -15223,6 +15235,11 @@ components:
         room_type_name:
           type: string
           readOnly: true
+        amenities:
+          type: array
+          items:
+            type: string
+          readOnly: true
         rate_plan:
           type: string
           format: uuid
@@ -15242,7 +15259,14 @@ components:
           type: array
           items:
             type: string
+        full_price_for:
+          type: integer
+          nullable: true
+          description: So few guests pay the price of the whole room, because the
+            plan has no discount for them.
       required:
+      - amenities
+      - full_price_for
       - nights
       - problems
       - rate_plan
@@ -19272,6 +19296,11 @@ components:
         room_type_name:
           type: string
           readOnly: true
+        amenities:
+          type: array
+          items:
+            type: string
+          readOnly: true
         rate_plan:
           type: string
           format: uuid
@@ -19291,11 +19320,18 @@ components:
           type: array
           items:
             type: string
+        full_price_for:
+          type: integer
+          nullable: true
+          description: So few guests pay the price of the whole room, because the
+            plan has no discount for them.
         free:
           type: integer
           description: Free rooms of the type for the whole stay.
       required:
+      - amenities
       - free
+      - full_price_for
       - nights
       - problems
       - rate_plan

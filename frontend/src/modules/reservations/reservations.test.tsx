@@ -20,6 +20,8 @@ const offer = {
   rate_plan_name: "Със закуска",
   total: "100.00",
   problems: [],
+  amenities: ["Климатик", "Балкон"],
+  full_price_for: null,
   nights: [],
   guest_count: 0,
   room_stays: [],
@@ -120,6 +122,7 @@ describe("new reservation", () => {
 
   it("reserves several rooms, but not more than the free ones", async () => {
     const requests = await start({ "POST /api/v1/reservations/": () => json(reservation, 201) });
+    expect(screen.getByText("Климатик · Балкон")).toBeInTheDocument();
     await click("Избери");
     expect(screen.getByText("свободни: 1")).toBeInTheDocument();
     await click("Избери");
@@ -248,12 +251,13 @@ describe("reservation", () => {
 describe("reserved room", () => {
   it("gets one of the free rooms", async () => {
     const requests = open(`/reservations/${RESERVATION}`, {
-      [`GET ${ROOM_URL}free-rooms/`]: () => json([{ id: NUMBER, number: "101", floor: 1 }]),
+      [`GET ${ROOM_URL}free-rooms/`]: () =>
+        json([{ id: NUMBER, number: "101", floor: 1, amenities: ["Бюро"] }]),
       [`PATCH ${ROOM_URL}`]: () => json(room),
     });
     await roomMenu("Избери номер на стая");
     await userEvent.click(await screen.findByRole("combobox", { name: "Стая" }));
-    await userEvent.click(await screen.findByRole("option", { name: "101" }));
+    await userEvent.click(await screen.findByRole("option", { name: "101 · Бюро" }));
     await save();
     await waitFor(() => expect(bodies(requests, "PATCH", ROOM_URL)).toEqual([{ room: NUMBER }]));
   });

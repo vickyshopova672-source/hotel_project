@@ -182,8 +182,8 @@ describe("check-in", () => {
 
     await press("Добави гост", checkIn);
     const form = within(await dialog(/^Добави гост/));
-    // The one who reserved is offered first.
-    await press("Мария Иванова", form);
+    // The one who reserved is usually the first guest.
+    expect(form.getByText("Попълнено е с данните на клиента от резервацията.")).toBeInTheDocument();
     expect(form.getByLabelText(/^Име/)).toHaveValue("Мария");
     await userEvent.clear(form.getByLabelText(/^Име/));
     await userEvent.type(form.getByLabelText(/^Име/), "Иван");
@@ -219,6 +219,39 @@ describe("check-in", () => {
     // Otherwise the server would erase them.
     expect(body).not.toHaveProperty("personal_number");
     expect(requests.every(({ path }) => !path.includes(EGN))).toBe(true);
+  });
+
+  it("takes the document of the client from an earlier stay, unless it is another person", async () => {
+    const requests = open(PATH, {
+      "GET /api/v1/guests/": ({ query }) =>
+        page(query.client ? [{ ...guest, id: EARLIER, client: CLIENT, reservation: id(77) }] : []),
+      "POST /api/v1/guests/": () => json(guest, 201),
+    });
+    await press("Настани");
+    const checkIn = within(await dialog(/^Настаняване/));
+    await press("Добави гост", checkIn);
+    let form = within(await dialog(/^Добави гост/));
+    expect(form.getByLabelText(/Фамилия/)).toHaveValue("Петров");
+    await press("Друг човек е", form);
+    expect(form.getByLabelText(/Фамилия/)).toHaveValue("");
+    await press("Отказ", form);
+
+    await press("Добави гост", checkIn);
+    form = within(await dialog(/^Добави гост/));
+    await press("Запази", form);
+    await waitFor(() => expect(bodies(requests, "/api/v1/guests/")).toHaveLength(1));
+    const [body] = bodies(requests, "/api/v1/guests/");
+    expect(body).toMatchObject({ copy_from: EARLIER, client: CLIENT, last_name: "Петров" });
+    expect(body).not.toHaveProperty("personal_number");
+  });
+
+  it("does not offer the client twice", async () => {
+    open(`${PATH}?tab=guests`, {
+      "GET /api/v1/guests/": () => page([{ ...guest, client: CLIENT, reservation: RESERVATION }]),
+    });
+    await press("Добави гост");
+    const form = within(await dialog(/^Добави гост/));
+    expect(form.getByLabelText(/Фамилия/)).toHaveValue("");
   });
 
   it("is offered only to those who may enter guests", async () => {

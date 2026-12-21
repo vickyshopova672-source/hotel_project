@@ -6,7 +6,13 @@ from apps.core.api.fields import CreateOnlyFieldsMixin, PublicIdRelatedField
 from apps.nomenclatures.models import AgeGroup, PaymentMethod
 from apps.organizations.api.serializers import in_scope, property_field
 from apps.parties.models import Client
-from apps.pricing.api.serializers import LocalNameField, OfferSerializer, StaySerializer, price_field
+from apps.pricing.api.serializers import (
+    LocalNameField,
+    LocalNamesField,
+    OfferSerializer,
+    StaySerializer,
+    price_field,
+)
 from apps.pricing.models import RatePlan
 from apps.reservations.charges import invoiced_ids, proposed_penalty
 from apps.reservations.models import (
@@ -130,10 +136,11 @@ class ReservedRoomSerializer(CreateOnlyFieldsMixin, NewReservedRoomSerializer):
 class FreeRoomSerializer(serializers.ModelSerializer):
     id = serializers.UUIDField(source="public_id")
     room_type_name = LocalNameField(source="room_type")
+    amenities = LocalNamesField(help_text="What this room has besides those of its type.")
 
     class Meta:
         model = Room
-        fields = ["id", "number", "floor", "room_type_name"]
+        fields = ["id", "number", "floor", "room_type_name", "amenities"]
 
 
 class MoveSerializer(serializers.Serializer):

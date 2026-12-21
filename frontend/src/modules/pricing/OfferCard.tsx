@@ -1,13 +1,22 @@
-import { Anchor, Group, Paper, Table, Text } from "@mantine/core";
+import { Alert, Anchor, Group, Paper, Table, Text } from "@mantine/core";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
+import { usePermissions } from "../../auth/permissions";
 import { useLabels } from "../../i18n/useLabels";
 import type { Offer } from "./api";
 
+interface OfferCardProps {
+  offer: Offer;
+  hotelId: string;
+  children?: ReactNode;
+}
+
 /** A room type under a rate plan: the price and how it adds up, or why it cannot be sold. */
-export function OfferCard({ offer, children }: { offer: Offer; children?: ReactNode }) {
+export function OfferCard({ offer, hotelId, children }: OfferCardProps) {
   const { t } = useTranslation();
+  const canSetPrices = usePermissions()("prices.manage");
   const { formatDate, formatMoney } = useLabels();
   const [open, setOpen] = useState(false);
 
@@ -24,11 +33,12 @@ export function OfferCard({ offer, children }: { offer: Offer; children?: ReactN
       aria-label={`${offer.room_type_name}, ${offer.rate_plan_name}`}
     >
       <Group justify="space-between">
-        <div>
+        <div style={{ flex: "1 1 240px" }}>
           <Text fw={600}>{offer.room_type_name}</Text>
           <Text size="sm" c="dimmed">
             {offer.rate_plan_name}
           </Text>
+          {offer.amenities.length > 0 && <Text size="sm">{offer.amenities.join(" · ")}</Text>}
         </div>
         {offer.total !== null && (
           <Group>
@@ -47,6 +57,22 @@ export function OfferCard({ offer, children }: { offer: Offer; children?: ReactN
           {problem}
         </Text>
       ))}
+      {offer.full_price_for && (
+        <Alert color="yellow" mt="sm" p="xs">
+          {t("prices.fullPriceFor", { total: offer.full_price_for })}{" "}
+          {canSetPrices && (
+            <Anchor
+              component={Link}
+              // In a new tab: what is entered here stays.
+              target="_blank"
+              to={`/hotels/${hotelId}/rate-plans/${offer.rate_plan}?tab=discounts`}
+              size="sm"
+            >
+              {t("prices.setDiscount")}
+            </Anchor>
+          )}
+        </Alert>
+      )}
       {open && (
         <Table mt="sm">
           <Table.Tbody>

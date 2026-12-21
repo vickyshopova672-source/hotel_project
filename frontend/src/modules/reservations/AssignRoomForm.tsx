@@ -26,7 +26,10 @@ export function AssignRoomForm({ room, onClose }: { room: ReservedRoom; onClose:
         placeholder={t("reservations.noRoomYet")}
         searchable
         clearable
-        data={(data ?? []).map(({ id, number }) => ({ value: id, label: number }))}
+        data={(data ?? []).map(({ id, number, amenities }) => ({
+          value: id,
+          label: [number, ...amenities].join(" · "),
+        }))}
         {...form.getInputProps("room")}
       />
       {isSuccess && data.length === 0 && (

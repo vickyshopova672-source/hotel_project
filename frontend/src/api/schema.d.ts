@@ -6891,6 +6891,8 @@ export interface components {
             number: string;
             floor: number;
             readonly room_type_name: string;
+            /** @description What this room has besides those of its type. */
+            readonly amenities: string[];
         };
         /**
          * @description * `proforma` - proforma
@@ -7571,6 +7573,7 @@ export interface components {
             /** Format: uuid */
             room_type: string;
             readonly room_type_name: string;
+            readonly amenities: string[];
             /** Format: uuid */
             rate_plan: string;
             readonly rate_plan_name: string;
@@ -7578,6 +7581,8 @@ export interface components {
             total: string | null;
             nights: components["schemas"]["PriceNight"][];
             problems: string[];
+            /** @description So few guests pay the price of the whole room, because the plan has no discount for them. */
+            full_price_for: number | null;
         };
         /** @description A record in a drop-down list. */
         Option: {
@@ -9694,6 +9699,7 @@ export interface components {
             /** Format: uuid */
             room_type: string;
             readonly room_type_name: string;
+            readonly amenities: string[];
             /** Format: uuid */
             rate_plan: string;
             readonly rate_plan_name: string;
@@ -9701,6 +9707,8 @@ export interface components {
             total: string | null;
             nights: components["schemas"]["PriceNight"][];
             problems: string[];
+            /** @description So few guests pay the price of the whole room, because the plan has no discount for them. */
+            full_price_for: number | null;
             /** @description Free rooms of the type for the whole stay. */
             free: number;
         };
@@ -12978,6 +12986,7 @@ export interface operations {
             query?: {
                 arrived_from?: string;
                 arrived_to?: string;
+                client?: string;
                 /** @description List only deleted records. */
                 deleted?: boolean;
                 incomplete?: boolean;

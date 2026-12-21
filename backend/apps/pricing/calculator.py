@@ -41,6 +41,8 @@ class Line:
 class Night:
     day: date
     lines: list[Line]
+    # How many guests pay for all regular places, because there is no discount for so few.
+    full_price_for: int | None = None
 
     @property
     def total(self) -> Decimal:
@@ -61,6 +63,10 @@ class Offer:
         if self.problems:
             return None
         return sum((night.total for night in self.nights), Decimal(0))
+
+    @property
+    def full_price_for(self) -> int | None:
+        return next((night.full_price_for for night in self.nights if night.full_price_for), None)
 
 
 class PriceError(Exception):
@@ -147,6 +153,7 @@ def price_night(day: date, room_price: Decimal, room_type: RoomType, party: Part
 
     paying = [group for group in party.groups if not is_free(group)]
     lines = [Line("room", room_price)]
+    full_price_for = None
 
     if len(paying) < room_type.standard_occupancy:
         discount = rules.discount(len(paying), room_type, day)
@@ -154,6 +161,8 @@ def price_night(day: date, room_price: Decimal, room_type: RoomType, party: Part
             # Never below zero, even if the discount is more than the price.
             amount = min(discount.amount_of(room_price), room_price)
             lines.append(Line("discount", -amount, guests=len(paying)))
+        else:
+            full_price_for = len(paying)
 
     for group in paying[room_type.standard_occupancy :]:
         charge = charges[group.pk]
@@ -161,7 +170,7 @@ def price_night(day: date, room_price: Decimal, room_type: RoomType, party: Part
             name = group.name_in(get_language())
             raise PriceError(_("There is no charge for an extra guest “%(name)s”.") % {"name": name})
         lines.append(Line("extra", charge.amount_of(room_price), age_group=group))
-    return Night(day, lines)
+    return Night(day, lines, full_price_for)
 
 
 # --------------------------------------------------------------------------
@@ -219,7 +228,7 @@ def calculate_offers(
     check_stay(arrival, departure)
     party = make_party(adults, children_ages)
     days = [arrival + timedelta(days=number) for number in range((departure - arrival).days)]
-    room_types = list(RoomType.objects.filter(property=hotel, is_active=True))
+    room_types = list(RoomType.objects.filter(property=hotel, is_active=True).prefetch_related("amenities"))
     plans = list(RatePlan.objects.filter(property=hotel, is_active=True))
     offers = _calculate(room_types, plans, days, party)
     # Those without a price are last.

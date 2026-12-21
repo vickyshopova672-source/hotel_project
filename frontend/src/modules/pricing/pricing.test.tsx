@@ -157,6 +157,8 @@ describe("price calculator", () => {
     total: null,
     nights: [],
     problems: [],
+    amenities: [],
+    full_price_for: null,
     ...extra,
   });
 
@@ -198,6 +200,18 @@ describe("price calculator", () => {
       adults: 2,
       children_ages: [5],
     });
+  });
+
+  it("says that one guest pays for a full room and where to change it", async () => {
+    open(CALCULATOR, {
+      "POST /api/v1/price-quotes/": () => json([offer({ total: "100.00", full_price_for: 1 })]),
+    });
+    await click("Изчисли");
+    expect(await screen.findByText(/Гости: 1, но цената е за пълна стая/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Задай отстъпка" })).toHaveAttribute(
+      "href",
+      `/hotels/${HOTEL}/rate-plans/${PLAN}?tab=discounts`,
+    );
   });
 
   it("shows what is wrong with the dates", async () => {

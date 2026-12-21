@@ -3,7 +3,7 @@ from datetime import date
 import pytest
 
 from apps.conftest import client_for
-from apps.nomenclatures.models import AgeGroup, MealPlan
+from apps.nomenclatures.models import AgeGroup, Amenity, MealPlan
 from apps.pricing.models import DailyRate, RateChange, RatePlan
 from apps.rooms.models import RoomType
 
@@ -189,9 +189,11 @@ def test_quote(boss, hotel, plan, double):
     charge["age_group"] = str(AgeGroup.objects.get(to_age=None).public_id)
     post(boss, "extra-person-charges", charge)
     stay = {"property": str(hotel.public_id), "arrival": "2027-07-05", "departure": "2027-07-07"}
+    double.amenities.add(Amenity.objects.get(name="Балкон"))
     (offer,) = post(boss, "price-quotes", {**stay, "adults": 3}).json()
     assert offer["total"] == "280.00"
     assert offer["problems"] == []
+    assert (offer["amenities"], offer["full_price_for"]) == (["Балкон"], None)
     assert offer["nights"][0]["lines"] == [
         {"kind": "room", "amount": "100.00", "guests": None, "age_group_name": None},
         {"kind": "extra", "amount": "40.00", "guests": None, "age_group_name": "Възрастен"},

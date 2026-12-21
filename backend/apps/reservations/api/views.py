@@ -248,7 +248,7 @@ class ReservedRoomViewSet(ReservationPartViewSet):
     @action(detail=True, methods=["get"], url_path="free-rooms", pagination_class=None, filter_backends=[])
     def free_rooms(self, request, *args, **kwargs):
         """The rooms that can be given for the whole stay, including the one given now."""
-        rooms = free_rooms_for(self.get_object()).select_related("room_type")
+        rooms = free_rooms_for(self.get_object()).select_related("room_type").prefetch_related("amenities")
         rooms = rooms.order_by("floor", "number_key")
         return Response(FreeRoomSerializer(rooms, many=True).data)
 
@@ -332,6 +332,7 @@ class GuestFilter(filters.FilterSet):
     property = filters.UUIDFilter(field_name="reserved_room__reservation__property__public_id")
     reservation = filters.UUIDFilter(field_name="reserved_room__reservation__public_id")
     reserved_room = filters.UUIDFilter(field_name="reserved_room__public_id")
+    client = filters.UUIDFilter(field_name="client__public_id")
     state = filters.ChoiceFilter(choices=GuestState.choices, method="by_state")
     arrived_from = filters.DateFilter(method="by_first_day")
     arrived_to = filters.DateFilter(method="by_last_day")

@@ -7,7 +7,7 @@ from django.utils import timezone
 from apps.audit.models import AuditEvent
 from apps.conftest import client_for
 from apps.core.encryption import check_keys
-from apps.nomenclatures.models import AgeGroup
+from apps.nomenclatures.models import AgeGroup, Amenity
 from apps.pricing.models import ExtraPersonCharge
 from apps.reservations.models import Guest, ReservedRoom, RoomStay
 from apps.reservations.personal_numbers import egn_birth_date, is_valid_egn, is_valid_lnch
@@ -193,6 +193,12 @@ def test_no_more_guests_than_agreed(boss, arriving):
     assert third.status_code == 409 and code(third) == "room_is_full"
 
 
+def test_earlier_stays_of_a_client(boss, staying, maria):
+    assert boss.get(f"{API}guests/?client={maria.public_id}").json()["count"] == 0
+    Guest.objects.filter(last_name="Петров").update(client=maria)
+    assert boss.get(f"{API}guests/?client={maria.public_id}").json()["count"] == 1
+
+
 def test_returning_guest(boss, staying, book, hotel, make_manager):
     def find(query, client=boss):
         return post(client, "guests/find", {"query": query}).json()
@@ -287,8 +293,10 @@ def test_moving_to_another_room(boss, book, hotel, rooms, staying):
         property=hotel, name="Suite", code="STE", standard_occupancy=2, max_adults=2, max_occupancy=2
     )
     better = Room.objects.create(property=hotel, room_type=suite, number="201", floor=2)
+    better.amenities.add(Amenity.objects.get(name="Бюро"))
     offered = boss.get(f"{API}reserved-rooms/{staying['id']}/free-rooms/").json()
     assert [room["number"] for room in offered] == ["101", "102", "201"]
+    assert [room["amenities"] for room in offered] == [[], [], ["Бюро"]]
 
     moved = act(boss, staying, "move", {"room": str(better.public_id)}).json()
     assert (moved["room_number"], moved["room_type_name"], moved["price"]) == ("201", "Suite", "300.00")

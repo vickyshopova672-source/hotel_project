@@ -140,11 +140,28 @@ class PriceNightSerializer(serializers.Serializer):
     total = price_field()
 
 
+class LocalNamesField(serializers.ListField):
+    """The names of several shared records in the language of the user."""
+
+    child = serializers.CharField()
+
+    def __init__(self, **kwargs):
+        super().__init__(read_only=True, **kwargs)
+
+    def to_representation(self, value):
+        return [item.name_in(get_language()) for item in value.all()]
+
+
 class OfferSerializer(serializers.Serializer):
     room_type = serializers.UUIDField(source="room_type.public_id")
     room_type_name = LocalNameField(source="room_type")
+    amenities = LocalNamesField(source="room_type.amenities")
     rate_plan = serializers.UUIDField(source="rate_plan.public_id")
     rate_plan_name = LocalNameField(source="rate_plan")
     total = price_field(allow_null=True)
     nights = PriceNightSerializer(many=True)
     problems = serializers.ListField(child=serializers.CharField())
+    full_price_for = serializers.IntegerField(
+        allow_null=True,
+        help_text="So few guests pay the price of the whole room, because the plan has no discount for them.",
+    )

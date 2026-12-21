@@ -121,6 +121,8 @@ describe("room chart", () => {
       rate_plan_name: "Със закуска",
       total: "100.00",
       problems: [],
+      amenities: [],
+      full_price_for: null,
       nights: [],
       free: 2,
     };

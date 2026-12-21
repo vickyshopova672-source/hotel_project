@@ -42,7 +42,7 @@ export function CalculatorTab({ hotelId }: { hotelId: string }) {
       )}
       {offers?.length === 0 && <Alert color="yellow">{t("prices.nothingToSell")}</Alert>}
       {offers?.map((offer) => (
-        <OfferCard key={`${offer.room_type} ${offer.rate_plan}`} offer={offer} />
+        <OfferCard key={`${offer.room_type} ${offer.rate_plan}`} offer={offer} hotelId={hotelId} />
       ))}
       <Text size="sm" c="dimmed">
         {t("prices.calculatorHint")}

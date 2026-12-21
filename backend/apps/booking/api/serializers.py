@@ -4,7 +4,7 @@ from rest_framework import serializers
 from apps.booking.models import BookingPage
 from apps.core.api.fields import PublicIdRelatedField
 from apps.organizations.models import Property
-from apps.pricing.api.serializers import LocalNameField, StaySerializer
+from apps.pricing.api.serializers import LocalNameField, LocalNamesField, StaySerializer
 from apps.pricing.models import LatePenalty, RatePlan
 from apps.reservations.models import Reservation
 from apps.rooms.models import RoomType
@@ -77,16 +77,13 @@ class PublicStaySerializer(StaySerializer):
 class PublicOfferSerializer(serializers.Serializer):
     room_type = serializers.UUIDField(source="room_type.public_id")
     room_type_name = LocalNameField(source="room_type")
-    amenities = serializers.SerializerMethodField()
+    amenities = LocalNamesField(source="room_type.amenities")
     rate_plan = serializers.UUIDField(source="rate_plan.public_id")
     rate_plan_name = LocalNameField(source="rate_plan")
     is_refundable = serializers.BooleanField(source="rate_plan.is_refundable")
     free_cancellation_days = serializers.IntegerField(source="rate_plan.free_cancellation_days")
     late_penalty = serializers.ChoiceField(source="rate_plan.late_penalty", choices=LatePenalty.choices)
     total = serializers.DecimalField(max_digits=10, decimal_places=2)
-
-    def get_amenities(self, offer) -> list[str]:
-        return [amenity.name_in(get_language()) for amenity in offer.room_type.amenities.all()]
 
 
 class RoomRequestSerializer(PublicStaySerializer):

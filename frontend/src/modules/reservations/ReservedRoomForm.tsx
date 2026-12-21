@@ -121,6 +121,12 @@ export function ReservedRoomForm({ reservation, room, onClose }: ReservedRoomFor
             {" · "}
             {offer.free > 0 ? t("reservations.free", { total: offer.free }) : t("reservations.noneFree")}
           </Text>
+          {offer.amenities.length > 0 && <Text size="sm">{offer.amenities.join(" · ")}</Text>}
+          {offer.full_price_for && (
+            <Text size="sm" c="orange.8">
+              {t("prices.fullPriceFor", { total: offer.full_price_for })}
+            </Text>
+          )}
           {room && (
             <Text size="xs" c="dimmed">
               {t("reservations.agreedNightsHint")}

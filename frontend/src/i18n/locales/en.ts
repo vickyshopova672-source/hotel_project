@@ -669,6 +669,9 @@ const en: Messages = {
     editDiscount: "Edit discount",
     discountsHint:
       "How much the price goes down when the regular places are not all taken. Without a discount the full price is paid.",
+    fullPriceFor:
+      "Guests: {{total}}, but the price is for a full room. The rate plan has no discount for fewer guests.",
+    setDiscount: "Set a discount",
     guestsHint: "For example 1 = a double room for one person.",
     forGuests: "discount for {{total}} guests",
     calculator: "Calculator",
@@ -692,6 +695,8 @@ const en: Messages = {
     create: "Add a guest",
     editTitle: "Edit: {{name}}",
     find: "Has the guest stayed before?",
+    fromClient: "Filled in with the data of the client of the reservation.",
+    otherPerson: "It is another person",
     findHint: "Name, whole personal number or whole document number.",
     findButton: "Find",
     notFound: "No such guest from an earlier stay.",

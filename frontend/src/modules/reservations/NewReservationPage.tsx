@@ -134,7 +134,7 @@ export function NewReservationPage() {
         const { stay } = search.data;
         const left = leftOf(offer, stay);
         return (
-          <OfferCard key={`${offer.room_type} ${offer.rate_plan}`} offer={offer}>
+          <OfferCard key={`${offer.room_type} ${offer.rate_plan}`} offer={offer} hotelId={hotel ?? ""}>
             <Text size="sm" c={left > 0 ? undefined : "red"}>
               {left > 0 ? t("reservations.free", { total: left }) : t("reservations.noneFree")}
             </Text>

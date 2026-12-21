@@ -77,8 +77,11 @@ def test_regular_places_cost_the_daily_price(plan, double):
 
 def test_fewer_guests(plan):
     assert total(plan, adults=1) == D("100.00")  # no discount is defined
+    assert offer(plan, adults=1).full_price_for == 1  # and the reception is told so
+    assert offer(plan, adults=2).full_price_for is None
     discount(plan, 1, D("20"))
     assert total(plan, adults=1) == D("80.00")
+    assert offer(plan, adults=1).full_price_for is None
     assert total(plan, adults=2) == D("100.00")
 
 
@@ -161,7 +164,7 @@ def test_number_of_queries_does_not_grow(plan, django_assert_max_num_queries):
             max_adults=2,
             max_occupancy=2,
         )
-    with django_assert_max_num_queries(6):
+    with django_assert_max_num_queries(7):
         calculate_offers(plan.property, arrival=MONDAY, departure=date(2027, 7, 31), adults=2)
 
 
