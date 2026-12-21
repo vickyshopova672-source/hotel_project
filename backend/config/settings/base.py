@@ -44,6 +44,7 @@ LOCAL_APPS = [
     "apps.parties",
     "apps.pricing",
     "apps.reservations",
+    "apps.booking",
     "apps.esti",
     "apps.invoicing",
     "apps.reports",
@@ -177,6 +178,9 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "login": env("THROTTLE_LOGIN", default="20/min"),
         "superadmin_recovery": env("THROTTLE_SUPERADMIN_RECOVERY", default="5/hour"),
+        # The public booking page, for one IP address.
+        "booking_search": env("THROTTLE_BOOKING_SEARCH", default="60/min"),
+        "booking_request": env("THROTTLE_BOOKING_REQUEST", default="10/hour"),
     },
     "NUM_PROXIES": NUM_PROXIES,
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
@@ -218,6 +222,7 @@ EMAIL_PORT = env.int("EMAIL_PORT", default=587)
 EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
 EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
+EMAIL_TIMEOUT = 10  # seconds; a guest may be waiting
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="hotel-system@localhost")
 
 # --------------------------------------------------------------------------

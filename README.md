@@ -74,6 +74,11 @@ Rules:
   hotel has at most one waiting file. The format is only in `file_format.py`. `EstiRow.data` is an encrypted copy,
   needed for DEL after our data is erased. The file is uploaded by hand; direct sending (RegiX) is not made, see
   `docs/esti.md`.
+* `apps.booking`: the public page `/book/<slug>` of a hotel, the only part that works without login. It shows only the
+  rate plans chosen in `BookingPage` and never how many rooms are left. A request becomes an inquiry (`source=website`)
+  that keeps the room for `hold_days`; the reception confirms it. Limits: requests per address (throttle scopes
+  `booking_search`, `booking_request`), unanswered requests per hotel and per e-mail (`services.py`). The e-mails never
+  contain what the visitor typed. A known client is matched silently and never changed.
 * `apps.invoicing`: an `Invoice` (proforma, invoice, debit or credit note) is a draft until `services.issue()` takes the
   number from the `InvoiceBook` (locked) and stores snapshots of both sides. Issued documents never change: they are
   corrected by a note or cancelled, and the number stays. Line prices include VAT; net and VAT come only from

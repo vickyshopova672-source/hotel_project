@@ -67,7 +67,7 @@ describe("rate plans", () => {
     expect(await screen.findByRole("link", { name: "Стандартна" })).toHaveAttribute("href", PLAN_PAGE);
     expect(await screen.findByText("Нощувка със закуска")).toBeInTheDocument();
     expect(
-      screen.getByText("безплатна до 3 дни преди пристигане, после първата нощувка"),
+      screen.getByText("безплатна анулация до 3 дни преди пристигане, после първата нощувка"),
     ).toBeInTheDocument();
   });
 

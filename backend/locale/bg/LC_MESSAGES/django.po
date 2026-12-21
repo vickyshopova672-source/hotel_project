@@ -1161,3 +1161,70 @@ msgstr "Първо въведете настройките на хотела з�
 
 msgid "File for ESTI downloaded"
 msgstr "Свален файл за ЕСТИ"
+
+msgid "Booking page"
+msgstr "Страница за резервации"
+
+msgid "booking page"
+msgstr "страница за резервации"
+
+msgid "booking pages"
+msgstr "страници за резервации"
+
+msgid "open"
+msgstr "отворена"
+
+msgid "days for an answer"
+msgstr "дни за отговор"
+
+msgid "e-mail for new requests"
+msgstr "имейл за нови заявки"
+
+msgid "privacy policy"
+msgstr "политика за личните данни"
+
+msgid "Choose at least one rate plan to show."
+msgstr "Изберете поне един ценови план, който да се показва."
+
+msgid "Reservations for this date are not accepted yet."
+msgstr "За тази дата още не се приемат резервации."
+
+#, python-format
+msgid "For more than %(days)s nights please contact the hotel."
+msgstr "За повече от %(days)s нощувки се свържете с хотела."
+
+msgid "There are too many unanswered requests. Please contact the hotel."
+msgstr "Има твърде много заявки без отговор. Свържете се с хотела."
+
+#, python-format
+msgid "Phone: %(phone)s"
+msgstr "Телефон: %(phone)s"
+
+msgid "The price has just changed. Search again."
+msgstr "Цената току-що се промени. Потърсете отново."
+
+#, python-format
+msgid "Request No. %(number)s, %(hotel)s"
+msgstr "Заявка № %(number)s, %(hotel)s"
+
+msgid "We have received your request. This is not a confirmed reservation yet."
+msgstr "Получихме заявката ви. Резервацията още не е потвърдена."
+
+#, python-format
+msgid "The room is kept for you until %(day)s. We will answer by then."
+msgstr "Пазим стаята за вас до %(day)s. Ще ви отговорим дотогава."
+
+#, python-format
+msgid "New request No. %(number)s from the website"
+msgstr "Нова заявка № %(number)s от сайта"
+
+#, python-format
+msgid "Answer until %(day)s: after that the room is free again."
+msgstr "Отговорете до %(day)s: след това стаята отново е свободна."
+
+#, python-format
+msgid "Confirmed reservation No. %(number)s, %(hotel)s"
+msgstr "Потвърдена резервация № %(number)s, %(hotel)s"
+
+msgid "Your reservation is confirmed. We are expecting you!"
+msgstr "Резервацията ви е потвърдена. Очакваме ви!"

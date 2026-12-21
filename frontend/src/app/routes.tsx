@@ -9,6 +9,7 @@ import {
 } from "../auth/guards";
 import { AppLayout } from "../layout/AppLayout";
 import { AuditPage } from "../modules/audit/AuditPage";
+import { PublicBookingPage } from "../modules/booking/PublicBookingPage";
 import { ClientPage } from "../modules/clients/ClientPage";
 import { ClientsPage } from "../modules/clients/ClientsPage";
 import { CompaniesPage } from "../modules/companies/CompaniesPage";
@@ -44,6 +45,8 @@ export const routes: RouteObject[] = [
     element: <GuestOnly />,
     children: [{ path: "/login", element: <LoginPage /> }],
   },
+  // For guests, without login. The site of the hotel links to it.
+  { path: "/book/:slug", element: <PublicBookingPage /> },
   // Not linked anywhere: used only together with a code from the DBA (docs/recovery/).
   { path: "/recovery", element: <SuperadminRecoveryPage /> },
   {

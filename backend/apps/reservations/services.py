@@ -3,6 +3,7 @@
 Whatever takes a room first locks the hotel, so that two people cannot sell the last room together.
 """
 
+from collections.abc import Callable
 from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
@@ -257,6 +258,14 @@ def new_room_status(reservation: Reservation) -> str:
 # --------------------------------------------------------------------------
 # Status
 # --------------------------------------------------------------------------
+# Other modules that act when the reception confirms an inquiry.
+_confirmed_listeners: list[Callable[[Reservation], None]] = []
+
+
+def on_confirmed(listener: Callable[[Reservation], None]) -> None:
+    _confirmed_listeners.append(listener)
+
+
 @transaction.atomic
 def confirm(reservation: Reservation) -> None:
     lock_hotel(reservation.property_id)
@@ -269,6 +278,8 @@ def confirm(reservation: Reservation) -> None:
     reservation.hold_until = None
     save_record(reservation)
     check_rooms_free(reservation)
+    for listener in _confirmed_listeners:
+        listener(reservation)
 
 
 Penalties = dict[int, Decimal]  # by reserved room; a room that is not in it gets the proposed one

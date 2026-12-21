@@ -7,6 +7,12 @@ from rest_framework.routers import SimpleRouter
 
 from apps.accounts.api.management_views import RoleViewSet, UserViewSet
 from apps.audit.api.views import AuditEventViewSet
+from apps.booking.api.views import (
+    BookingPageViewSet,
+    PublicHotelView,
+    PublicOffersView,
+    PublicRequestView,
+)
 from apps.catalog.api.views import (
     HotelServiceViewSet,
     ServiceCategoryViewSet,
@@ -103,6 +109,7 @@ router.register("room-chart", RoomChartViewSet, basename="room-chart")
 router.register("payments", PaymentViewSet, basename="payment")
 router.register("charges", ChargeViewSet, basename="charge")
 router.register("guests", GuestViewSet, basename="guest")
+router.register("booking-pages", BookingPageViewSet, basename="booking-page")
 router.register("esti/hotels", EstiHotelViewSet, basename="esti-hotel")
 router.register("esti/files", EstiFileViewSet, basename="esti-file")
 router.register("room-offers", RoomOfferViewSet, basename="room-offer")
@@ -120,6 +127,10 @@ api_v1 = [
     path("schema/", SpectacularAPIView.as_view(), name="schema"),
     path("auth/", include("apps.accounts.api.urls")),
     path("user-access/<uuid:public_id>/", UserAccessView.as_view(), name="user-access"),
+    # Without login: apps.booking
+    path("public/hotels/<slug:slug>/", PublicHotelView.as_view(), name="public-hotel"),
+    path("public/hotels/<slug:slug>/offers/", PublicOffersView.as_view(), name="public-offers"),
+    path("public/hotels/<slug:slug>/requests/", PublicRequestView.as_view(), name="public-requests"),
     *router.urls,
 ]
 

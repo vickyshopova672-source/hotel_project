@@ -623,6 +623,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/booking-pages/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The settings of the booking page. ``public_id`` is that of the hotel. */
+        get: operations["booking_pages_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description The settings of the booking page. ``public_id`` is that of the hotel. */
+        patch: operations["booking_pages_partial_update"];
+        trace?: never;
+    };
     "/api/v1/buildings/": {
         parameters: {
             query?: never;
@@ -3194,6 +3212,57 @@ export interface paths {
          *     ``?deleted=true`` lists only them.
          */
         post: operations["property_operators_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/hotels/{slug}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Without an account, also when somebody is logged in: nothing depends on who asks. */
+        get: operations["public_hotels_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/hotels/{slug}/offers/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Without an account, also when somebody is logged in: nothing depends on who asks. */
+        post: operations["public_hotels_offers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/hotels/{slug}/requests/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Without an account, also when somebody is logged in: nothing depends on who asks. */
+        post: operations["public_hotels_requests_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6266,6 +6335,23 @@ export interface components {
              */
             readonly last_issued_on: string | null;
         };
+        BookingPage: {
+            /** Отворена */
+            is_open?: boolean;
+            /** Address */
+            slug: string;
+            rate_plans?: string[];
+            /** Дни за отговор */
+            hold_days?: number;
+            /** Имейл за нови заявки */
+            notify_email?: string;
+            /** Политика за личните данни */
+            privacy_url?: string;
+        };
+        BookingPageState: {
+            page: components["schemas"]["BookingPage"] | null;
+            plans: components["schemas"]["PlanChoice"][];
+        };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         Building: {
             /** Format: uuid */
@@ -8253,6 +8339,19 @@ export interface components {
             /** Default */
             is_default?: boolean;
         };
+        PatchedBookingPageRequest: {
+            /** Отворена */
+            is_open?: boolean;
+            /** Address */
+            slug?: string;
+            rate_plans?: string[];
+            /** Дни за отговор */
+            hold_days?: number;
+            /** Имейл за нови заявки */
+            notify_email?: string;
+            /** Политика за личните данни */
+            privacy_url?: string;
+        };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         PatchedBuildingRequest: {
             /** Format: uuid */
@@ -8999,6 +9098,11 @@ export interface components {
             module: string;
             permissions: string[];
         };
+        PlanChoice: {
+            /** Format: uuid */
+            id: string;
+            readonly name: string;
+        };
         PriceLine: {
             kind: components["schemas"]["PriceLineKindEnum"];
             /** Format: decimal */
@@ -9134,6 +9238,48 @@ export interface components {
          * @enum {string}
          */
         PropertyTypeEnum: "hotel" | "apart_hotel" | "guest_house" | "hostel" | "apartments" | "villa" | "other";
+        PublicHotel: {
+            readonly name: string;
+            readonly stars: number | null;
+            readonly city: string;
+            readonly address: string;
+            readonly phone: string;
+            /** Format: email */
+            readonly email: string;
+            /**
+             * Check-in from
+             * Format: time
+             */
+            readonly check_in_time: string;
+            /**
+             * Check-out until
+             * Format: time
+             */
+            readonly check_out_time: string;
+            privacy_url: string;
+        };
+        PublicOffer: {
+            /** Format: uuid */
+            room_type: string;
+            readonly room_type_name: string;
+            readonly amenities: string[];
+            /** Format: uuid */
+            rate_plan: string;
+            readonly rate_plan_name: string;
+            is_refundable: boolean;
+            free_cancellation_days: number;
+            late_penalty: components["schemas"]["LatePenaltyEnum"];
+            /** Format: decimal */
+            total: string;
+        };
+        PublicStayRequest: {
+            /** Format: date */
+            arrival: string;
+            /** Format: date */
+            departure: string;
+            adults: number;
+            children_ages?: number[];
+        };
         RateChange: {
             /** Format: uuid */
             readonly id: string;
@@ -9614,6 +9760,37 @@ export interface components {
             /** Активен */
             is_active?: boolean;
             notes?: string;
+        };
+        RoomRequestRequest: {
+            /** Format: date */
+            arrival: string;
+            /** Format: date */
+            departure: string;
+            adults: number;
+            children_ages?: number[];
+            /** Format: uuid */
+            room_type: string;
+            /** Format: uuid */
+            rate_plan: string;
+            /** Format: decimal */
+            expected_total: string;
+            first_name: string;
+            last_name: string;
+            /** Format: email */
+            email: string;
+            phone: string;
+            /** @default  */
+            notes: string;
+            /** @default  */
+            website: string;
+        };
+        RoomRequestResult: {
+            readonly number: number;
+            /**
+             * Kept until
+             * Format: date
+             */
+            readonly hold_until: string | null;
         };
         RoomSearchRequest: {
             /** Format: uuid */
@@ -11268,6 +11445,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BankAccount"];
+                };
+            };
+        };
+    };
+    booking_pages_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingPageState"];
+                };
+            };
+        };
+    };
+    booking_pages_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedBookingPageRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedBookingPageRequest"];
+                "multipart/form-data": components["schemas"]["PatchedBookingPageRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingPageState"];
                 };
             };
         };
@@ -15144,6 +15369,81 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PropertyOperator"];
+                };
+            };
+        };
+    };
+    public_hotels_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicHotel"];
+                };
+            };
+        };
+    };
+    public_hotels_offers_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicStayRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PublicStayRequest"];
+                "multipart/form-data": components["schemas"]["PublicStayRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicOffer"][];
+                };
+            };
+        };
+    };
+    public_hotels_requests_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoomRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RoomRequestRequest"];
+                "multipart/form-data": components["schemas"]["RoomRequestRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomRequestResult"];
                 };
             };
         };

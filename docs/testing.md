@@ -346,6 +346,19 @@ cd C:\Users\User\hotel_project\frontend; npm.cmd run dev
 7. Направете файл и натиснете **ЕСТИ го отхвърли**: същите гости са отново за подаване.
 8. В **Журнал** има ред за всяко сваляне. Потребител без правото „подаване към ЕСТИ“ не вижда менюто.
 
+### С7. Резервации от сайта
+
+1. **Хотели** → хотел → **Резервации от сайта** → **Направи страница**. Дайте адрес, например `more`, и отметнете поне
+   един ценови план. Без план страницата не може да се отвори.
+2. Отворете адреса в прозорец „инкогнито“: страницата работи без вход. Потърсете дати, за които има цени.
+3. Изберете стая, попълнете измислени данни и изпратете. Излиза номер и до кога се пази стаята.
+4. В **Резервации** тя е **Запитване**, а „Откъде е“ е сайтът на хотела. Стаята вече се брои за заета.
+5. Натиснете **Потвърди**. Докато не е настроена поща, писмата се виждат само в прозореца, където работи сървърът.
+6. Сменете цената, докато формата на госта е отворена, и изпратете: заявката се отказва с предложение за ново търсене.
+7. Изпратете четири заявки с един и същ имейл: четвъртата се отказва.
+8. Затворете страницата от настройките: адресът казва, че не приема резервации.
+9. Добавете `?lang=en` към адреса: страницата се отваря на английски.
+
 ### Т. Журнал и език
 
 1. **Журнал**: виждат се входовете, грешните пароли, заключването и промененият достъп.
@@ -361,7 +374,7 @@ cd C:\Users\User\hotel_project\frontend; npm.cmd run dev
 Не пипат вашите данни: сървърните тестове ползват отделна временна база, а екранните – измислен сървър.
 Не е нужно системата да е пусната.
 
-### Сървърът – 419 теста
+### Сървърът – 443 теста
 
 Нужно е само MySQL да работи.
 
@@ -373,7 +386,7 @@ cd C:\Users\User\hotel_project\backend
 .\.venv\Scripts\python -m pytest
 ```
 
-Накрая трябва да пише `419 passed`. Само един модул:
+Накрая трябва да пише `443 passed`. Само един модул:
 
 ```powershell
 .\.venv\Scripts\python -m pytest apps\organizations
@@ -385,7 +398,7 @@ cd C:\Users\User\hotel_project\backend
 .\.venv\Scripts\python -m pytest -v -k overlapping_books
 ```
 
-### Екраните – 139 теста
+### Екраните – 145 теста
 
 ```powershell
 cd C:\Users\User\hotel_project\frontend
@@ -418,9 +431,10 @@ powershell -ExecutionPolicy Bypass -File C:\Users\User\hotel_project\scripts\tes
 | `apps/nomenclatures/` | Всички backend тестове – списъците се ползват навсякъде |
 | `apps/organizations/` | `pytest apps\organizations`, `pytest apps\parties` и `pytest apps\invoicing` |
 | `apps/rooms/` | `pytest apps\rooms`, `pytest apps\pricing` и `pytest apps\reservations` |
-| `apps/pricing/` | `pytest apps\pricing` и `pytest apps\reservations` |
-| `apps/reservations/` | `pytest apps\reservations` и `pytest apps\invoicing` |
+| `apps/pricing/` | `pytest apps\pricing`, `pytest apps\reservations` и `pytest apps\booking` |
+| `apps/reservations/` | `pytest apps\reservations`, `pytest apps\invoicing` и `pytest apps\booking` |
 | `apps/invoicing/` | `pytest apps\invoicing` |
+| `apps/booking/` | `pytest apps\booking` |
 | `apps/esti/` | `pytest apps\esti` |
 | `apps/reports/` | `pytest apps\reports` |
 | `apps/catalog/` | `pytest apps\catalog` |

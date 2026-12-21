@@ -1262,6 +1262,62 @@ paths:
               schema:
                 $ref: '#/components/schemas/BankAccount'
           description: ''
+  /api/v1/booking-pages/{public_id}/:
+    get:
+      operationId: booking_pages_retrieve
+      description: The settings of the booking page. ``public_id`` is that of the
+        hotel.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - booking-pages
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingPageState'
+          description: ''
+    patch:
+      operationId: booking_pages_partial_update
+      description: The settings of the booking page. ``public_id`` is that of the
+        hotel.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - booking-pages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedBookingPageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedBookingPageRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedBookingPageRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingPageState'
+          description: ''
   /api/v1/buildings/:
     get:
       operationId: buildings_list
@@ -6518,6 +6574,98 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PropertyOperator'
+          description: ''
+  /api/v1/public/hotels/{slug}/:
+    get:
+      operationId: public_hotels_retrieve
+      description: 'Without an account, also when somebody is logged in: nothing depends
+        on who asks.'
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - public
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicHotel'
+          description: ''
+  /api/v1/public/hotels/{slug}/offers/:
+    post:
+      operationId: public_hotels_offers_create
+      description: 'Without an account, also when somebody is logged in: nothing depends
+        on who asks.'
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - public
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublicStayRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PublicStayRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PublicStayRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicOffer'
+          description: ''
+  /api/v1/public/hotels/{slug}/requests/:
+    post:
+      operationId: public_hotels_requests_create
+      description: 'Without an account, also when somebody is logged in: nothing depends
+        on who asks.'
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - public
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoomRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoomRequestRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomRequestResult'
           description: ''
   /api/v1/rate-changes/:
     get:
@@ -12348,6 +12496,59 @@ components:
       - last_issued_on
       - name
       - next_number
+    BookingPage:
+      type: object
+      properties:
+        is_open:
+          type: boolean
+          title: Отворена
+        slug:
+          type: string
+          title: Address
+          maxLength: 60
+          pattern: ^[-a-zA-Z0-9_]+$
+        rate_plans:
+          type: array
+          items:
+            type: string
+            format: uuid
+        hold_days:
+          type: integer
+          maximum: 14
+          minimum: 1
+          title: Дни за отговор
+        notify_email:
+          title: Имейл за нови заявки
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        privacy_url:
+          title: Политика за личните данни
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+      required:
+      - slug
+    BookingPageState:
+      type: object
+      properties:
+        page:
+          allOf:
+          - $ref: '#/components/schemas/BookingPage'
+          nullable: true
+        plans:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanChoice'
+      required:
+      - page
+      - plans
     Building:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -16277,6 +16478,44 @@ components:
         is_default:
           type: boolean
           title: Default
+    PatchedBookingPageRequest:
+      type: object
+      properties:
+        is_open:
+          type: boolean
+          title: Отворена
+        slug:
+          type: string
+          minLength: 1
+          title: Address
+          maxLength: 60
+          pattern: ^[-a-zA-Z0-9_]+$
+        rate_plans:
+          type: array
+          items:
+            type: string
+            format: uuid
+        hold_days:
+          type: integer
+          maximum: 14
+          minimum: 1
+          title: Дни за отговор
+        notify_email:
+          title: Имейл за нови заявки
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        privacy_url:
+          title: Политика за личните данни
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
     PatchedBuildingRequest:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -17702,6 +17941,18 @@ components:
       required:
       - module
       - permissions
+    PlanChoice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          readOnly: true
+      required:
+      - id
+      - name
     PriceLine:
       type: object
       properties:
@@ -17983,6 +18234,115 @@ components:
         * `apartments` - Apartments
         * `villa` - Villa
         * `other` - Друго
+    PublicHotel:
+      type: object
+      properties:
+        name:
+          type: string
+          readOnly: true
+        stars:
+          type: integer
+          readOnly: true
+          nullable: true
+        city:
+          type: string
+          readOnly: true
+        address:
+          type: string
+          readOnly: true
+        phone:
+          type: string
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        check_in_time:
+          type: string
+          format: time
+          readOnly: true
+          title: Check-in from
+        check_out_time:
+          type: string
+          format: time
+          readOnly: true
+          title: Check-out until
+        privacy_url:
+          type: string
+      required:
+      - address
+      - check_in_time
+      - check_out_time
+      - city
+      - email
+      - name
+      - phone
+      - privacy_url
+      - stars
+    PublicOffer:
+      type: object
+      properties:
+        room_type:
+          type: string
+          format: uuid
+        room_type_name:
+          type: string
+          readOnly: true
+        amenities:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        rate_plan:
+          type: string
+          format: uuid
+        rate_plan_name:
+          type: string
+          readOnly: true
+        is_refundable:
+          type: boolean
+        free_cancellation_days:
+          type: integer
+        late_penalty:
+          $ref: '#/components/schemas/LatePenaltyEnum'
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - amenities
+      - free_cancellation_days
+      - is_refundable
+      - late_penalty
+      - rate_plan
+      - rate_plan_name
+      - room_type
+      - room_type_name
+      - total
+    PublicStayRequest:
+      type: object
+      properties:
+        arrival:
+          type: string
+          format: date
+        departure:
+          type: string
+          format: date
+        adults:
+          type: integer
+          maximum: 10
+          minimum: 1
+        children_ages:
+          type: array
+          items:
+            type: integer
+            maximum: 17
+            minimum: 0
+          maxItems: 10
+      required:
+      - adults
+      - arrival
+      - departure
     RateChange:
       type: object
       properties:
@@ -19056,6 +19416,87 @@ components:
       - number
       - property
       - room_type
+    RoomRequestRequest:
+      type: object
+      properties:
+        arrival:
+          type: string
+          format: date
+        departure:
+          type: string
+          format: date
+        adults:
+          type: integer
+          maximum: 10
+          minimum: 1
+        children_ages:
+          type: array
+          items:
+            type: integer
+            maximum: 17
+            minimum: 0
+          maxItems: 10
+        room_type:
+          type: string
+          format: uuid
+        rate_plan:
+          type: string
+          format: uuid
+        expected_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        first_name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        last_name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        phone:
+          type: string
+          minLength: 1
+          pattern: ^[0-9+() /.-]{6,50}$
+        notes:
+          type: string
+          default: ''
+          maxLength: 1000
+        website:
+          type: string
+          default: ''
+          maxLength: 200
+      required:
+      - adults
+      - arrival
+      - departure
+      - email
+      - expected_total
+      - first_name
+      - last_name
+      - phone
+      - rate_plan
+      - room_type
+    RoomRequestResult:
+      type: object
+      properties:
+        number:
+          type: integer
+          readOnly: true
+        hold_until:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+          title: Kept until
+      required:
+      - hold_until
+      - number
     RoomSearchRequest:
       type: object
       properties:
