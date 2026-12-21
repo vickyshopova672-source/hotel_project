@@ -1,0 +1,12 @@
+# reports
+
+Reports on the screen and in Excel. No models of its own.
+
+* A report is a function that returns `Table`s with typed columns, listed in `registry.py` with its right. The screen and the
+  Excel file are made from them, so **a new report needs no screen**, only the texts.
+* `reports.view` opens the reports without money, `reports.finance` the others. A report shows only the hotels or companies the
+  user may see.
+* Turnover is by the day on which the service is given, not when it is paid or invoiced. Invoices are by the day of issue, and
+  cancelled ones are listed, because they keep their number.
+* Tourist tax counts only nights already stayed by guests who were checked in.
+* Do sums in the database: a hotel has many old reservations.
