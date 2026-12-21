@@ -19,6 +19,7 @@ const en: Messages = {
     en: "English",
   },
   nav: {
+    reports: "Reports",
     invoices: "Invoices",
     guests: "Guests",
     roomChart: "Room chart",
@@ -290,6 +291,7 @@ const en: Messages = {
     permissionsHint: "You can grant only permissions that you have yourself.",
   },
   permissionModules: {
+    reports: "Reports",
     invoices: "Invoices",
     guests: "Guests",
     reservations: "Reservations",
@@ -306,6 +308,7 @@ const en: Messages = {
     prices: "Room prices",
   },
   permissionActions: {
+    finance: "turnover, payments and other amounts",
     issue: "issuing",
     cancel: "cancelling issued ones",
     documents: "whole personal and document numbers",
@@ -655,6 +658,14 @@ const en: Messages = {
     hint: "Click a reservation to open it, or a free day for a new one. Drag a reservation to change its room. The numbers next to a room type show how many are free for the night.",
     viewHint:
       "Click a reservation to open it. The numbers next to a room type show how many are free for the night.",
+  },
+  reports: {
+    today: "Today",
+    tomorrow: "Tomorrow",
+    thisMonth: "This month",
+    lastMonth: "Last month",
+    open: "Open",
+    nothing: "No data.",
   },
   invoices: {
     create: "New invoice",

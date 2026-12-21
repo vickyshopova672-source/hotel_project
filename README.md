@@ -74,6 +74,9 @@ Rules:
   corrected by a note or cancelled, and the number stays. Line prices include VAT; net and VAT come only from
   `calculation.py`. The room price includes the tourist tax, which is a separate line (`TouristTaxRate`). Nights use
   the `VatCategory` with `is_accommodation`. Issued invoices are kept when a client is anonymized.
+* `apps.reports` has no models. A report is a function that returns `Table`s (typed columns, rows, total), listed in
+  `registry.py` with the right it needs. The screen and the Excel file are made from the tables, so a new report
+  needs no frontend code. `reports.view` opens the reports without money, `reports.finance` the others.
 * A record that lives and dies with another one sets `part_of`, so that parts of a deleted record do not block others.
 * Many-to-many fields listed in `_history_m2m_fields` are kept in the history; `BaseModelViewSet` stores them.
 * Countries and currencies are stored by their ISO code and checked with `require_listed()`.

@@ -3,6 +3,7 @@ import {
   IconBed,
   IconBuildingBank,
   IconCalendarCheck,
+  IconChartBar,
   IconLayoutGrid,
   IconClipboardList,
   IconFileInvoice,
@@ -21,8 +22,8 @@ export interface NavItem {
   path: string;
   label: `nav.${keyof Messages["nav"]}`;
   icon: Icon;
-  /** Shown only to users with this permission. */
-  permission?: string;
+  /** Shown only to users with this permission, or with one of these. */
+  permission?: string | string[];
 }
 
 /** Main menu. Each module adds its entry here. */
@@ -42,6 +43,12 @@ export const NAV_ITEMS: NavItem[] = [
   },
   { path: "/guests", label: "nav.guests", icon: IconId, permission: "guests.view" },
   { path: "/invoices", label: "nav.invoices", icon: IconFileInvoice, permission: "invoices.view" },
+  {
+    path: "/reports",
+    label: "nav.reports",
+    icon: IconChartBar,
+    permission: ["reports.view", "reports.finance"],
+  },
   { path: "/hotels", label: "nav.hotels", icon: IconBed, permission: "properties.view" },
   { path: "/clients", label: "nav.clients", icon: IconUserHeart, permission: "clients.view" },
   { path: "/suppliers", label: "nav.suppliers", icon: IconTruckDelivery, permission: "suppliers.view" },

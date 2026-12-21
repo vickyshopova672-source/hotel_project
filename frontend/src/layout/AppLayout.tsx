@@ -40,7 +40,7 @@ export function AppLayout() {
       </AppShell.Header>
 
       <AppShell.Navbar p="xs">
-        {NAV_ITEMS.filter((item) => !item.permission || can(item.permission)).map((item) => (
+        {NAV_ITEMS.filter((item) => !item.permission || [item.permission].flat().some(can)).map((item) => (
           <NavLink
             key={item.path}
             component={Link}

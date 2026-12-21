@@ -724,3 +724,350 @@ msgstr "Услугата се продава в друг хотел."
 
 msgid "You are not allowed to change the proposed penalty."
 msgstr "Нямате право да променяте предложената неустойка."
+
+msgid "Reports"
+msgstr "Справки"
+
+msgid "Penalties"
+msgstr "Неустойки"
+
+msgid "What it comes from"
+msgstr "От какво идва"
+
+msgid "Item"
+msgstr "Перо"
+
+msgid "Company"
+msgstr "Фирма"
+
+msgid "Amount"
+msgstr "Сума"
+
+msgid "Total"
+msgstr "Общо"
+
+msgid "With VAT, by the day of the night or the service, not by the day of payment. Days ahead are included as reserved."
+msgstr "С ДДС, по деня на нощувката или услугата, а не по деня на плащане. Предстоящите дни са включени така, както са резервирани."
+
+msgid "Nights by source of the reservation"
+msgstr "Нощувки по източник на резервацията"
+
+msgid "Source"
+msgstr "Източник"
+
+msgid "Reservations"
+msgstr "Резервации"
+
+msgid "Nights"
+msgstr "Нощувки"
+
+msgid "Received"
+msgstr "Получени"
+
+msgid "Returned"
+msgstr "Върнати"
+
+msgid "Difference"
+msgstr "Разлика"
+
+msgid "By payment method"
+msgstr "По начин на плащане"
+
+msgid "By employee"
+msgstr "По служител"
+
+msgid "Entered by"
+msgstr "Въвел"
+
+msgid "All payments"
+msgstr "Всички плащания"
+
+msgid "Date"
+msgstr "Дата"
+
+msgid "Reservation"
+msgstr "Резервация"
+
+msgid "Client"
+msgstr "Клиент"
+
+msgid "Notes"
+msgstr "Бележки"
+
+msgid "Payer"
+msgstr "Платец"
+
+msgid "Arrival"
+msgstr "Пристигане"
+
+msgid "Departure"
+msgstr "Заминаване"
+
+msgid "Due"
+msgstr "Дължимо"
+
+msgid "Paid"
+msgstr "Платено"
+
+msgid "Unpaid"
+msgstr "Неплатени"
+
+msgid "Left to pay"
+msgstr "Остава"
+
+msgid "Guests who have arrived or left, and cancelled reservations with a penalty."
+msgstr "Гости, които са пристигнали или напуснали, и анулирани резервации с неустойка."
+
+msgid "Overpaid"
+msgstr "Надплатени"
+
+msgid "Overpaid by"
+msgstr "Надплатено"
+
+msgid "Also money received for cancelled reservations and inquiries."
+msgstr "Тук са и парите, получени по анулирани резервации и запитвания."
+
+msgid "Taxable amount"
+msgstr "Данъчна основа"
+
+msgid "By VAT rate"
+msgstr "По ставка на ДДС"
+
+msgid "Rate"
+msgstr "Ставка"
+
+msgid "Ground"
+msgstr "Основание"
+
+msgid "Credit notes are subtracted. The documents are chosen by the day of issue; the accountant decides in which VAT period each one goes."
+msgstr "Кредитните известия са извадени. Документите са по дата на издаване; в кой период по ДДС влиза всеки от тях, решава счетоводителят."
+
+msgid "Documents"
+msgstr "Документи"
+
+msgid "Number"
+msgstr "Номер"
+
+msgid "Tax event"
+msgstr "Данъчно събитие"
+
+msgid "Document"
+msgstr "Документ"
+
+msgid "VAT number or company number"
+msgstr "ДДС номер или ЕИК"
+
+msgid "Status"
+msgstr "Състояние"
+
+msgid "Room"
+msgstr "Стая"
+
+msgid "Room type"
+msgstr "Вид стая"
+
+msgid "Guests"
+msgstr "Гости"
+
+msgid "Meals"
+msgstr "Хранене"
+
+#, python-format
+msgid "Rooms: %(count)s"
+msgstr "Стаи: %(count)s"
+
+msgid "Breakfast"
+msgstr "Закуска"
+
+msgid "Lunch"
+msgstr "Обяд"
+
+msgid "Dinner"
+msgstr "Вечеря"
+
+msgid "Meals included in the price"
+msgstr "Хранения, включени в цената"
+
+msgid "Meal"
+msgstr "Хранене"
+
+msgid "Adults"
+msgstr "Възрастни"
+
+msgid "Children"
+msgstr "Деца"
+
+msgid "Breakfast and lunch: for the guests of the previous night. Dinner: for those staying tonight."
+msgstr "Закуска и обяд: за гостите от предната нощ. Вечеря: за тези, които ще нощуват тази вечер."
+
+msgid "Arriving"
+msgstr "Пристигащи"
+
+msgid "Departing"
+msgstr "Заминаващи"
+
+msgid "Staying on"
+msgstr "Остават"
+
+msgid "Available"
+msgstr "Налични"
+
+msgid "Sold"
+msgstr "Продадени"
+
+msgid "Occupancy"
+msgstr "Заетост"
+
+msgid "Available: the rooms that are active now, without those out of order. Sold: confirmed and stayed nights, without inquiries."
+msgstr "Налични: стаите, които са активни сега, без извадените от употреба. Продадени: потвърдените и реализираните нощувки, без запитванията."
+
+msgid "For nights"
+msgstr "За нощувки"
+
+msgid "Average price per sold night"
+msgstr "Средна цена на продадена нощувка"
+
+msgid "Income per available room"
+msgstr "Приход на налична стая"
+
+msgid "The amounts are with VAT and with everything included in the rate plan."
+msgstr "Сумите са с ДДС и с всичко, включено в ценовия план."
+
+msgid "By room type"
+msgstr "По вид стая"
+
+msgid "By day"
+msgstr "По дни"
+
+msgid "Night of"
+msgstr "Нощта на"
+
+msgid "By the number of guests in the reservations, as in the invoices."
+msgstr "По броя гости в резервациите, както е във фактурите."
+
+msgid "There is no tax rate for some of the nights: enter it in the hotel."
+msgstr "За част от нощувките няма ставка на данъка: въведете я в хотела."
+
+msgid "From the register of guests."
+msgstr "От регистъра на гостите."
+
+#, python-format
+msgid "The register has %(registered)s person-nights and the reservations have %(expected)s. Check whether all guests are entered."
+msgstr "В регистъра има %(registered)s нощувки на човек, а в резервациите %(expected)s. Проверете дали са въведени всички гости."
+
+msgid "Citizenship"
+msgstr "Гражданство"
+
+msgid "Person-nights"
+msgstr "Човеконощувки"
+
+msgid "Per person and night"
+msgstr "На човек за нощувка"
+
+msgid "Tax"
+msgstr "Данък"
+
+msgid "Bulgarians and foreigners"
+msgstr "Българи и чужденци"
+
+msgid "Bulgarians"
+msgstr "Българи"
+
+msgid "Foreigners"
+msgstr "Чужденци"
+
+msgid "By country"
+msgstr "По държави"
+
+msgid "The day"
+msgstr "За деня"
+
+msgid "Who arrives, who leaves, who stays, and how many meals to prepare."
+msgstr "Кой пристига, кой заминава, кой остава и колко хранения да се приготвят."
+
+msgid "How many of the rooms are sold, by room type and by day."
+msgstr "Каква част от стаите е продадена, по видове стаи и по дни."
+
+msgid "Tourist tax and guests"
+msgstr "Туристически данък и гости"
+
+msgid "Person-nights and tax for the municipality; guests by country."
+msgstr "Нощувки и данък за общината; гости по държави."
+
+msgid "Turnover"
+msgstr "Оборот"
+
+msgid "Nights, services and penalties, and where the reservations come from."
+msgstr "Нощувки, услуги и неустойки, и откъде идват резервациите."
+
+msgid "Payments"
+msgstr "Плащания"
+
+msgid "Received and returned money, by payment method and by employee."
+msgstr "Получени и върнати пари, по начин на плащане и по служител."
+
+msgid "Unpaid and overpaid"
+msgstr "Неплатени и надплатени"
+
+msgid "Reservations with something left to pay or to return, as of now."
+msgstr "Резервации, по които има още за плащане или за връщане, към момента."
+
+msgid "Issued invoices"
+msgstr "Издадени фактури"
+
+msgid "Invoices and notes of a company, with the VAT by rates, for the accountant."
+msgstr "Фактури и известия на една фирма, с ДДС по ставки, за счетоводителя."
+
+msgid "The end is before the start."
+msgstr "Краят е преди началото."
+
+msgid "Choose a period of up to one year."
+msgstr "Изберете период до една година."
+
+msgid "You are not allowed to open this report."
+msgstr "Нямате право да отваряте тази справка."
+
+msgid "Inquiry"
+msgstr "Запитване"
+
+msgid "Confirmed"
+msgstr "Потвърдена"
+
+msgid "Checked in"
+msgstr "Настанена"
+
+msgid "Checked out"
+msgstr "Напуснала"
+
+msgid "Cancelled"
+msgstr "Анулирана"
+
+msgid "No-show"
+msgstr "Неявил се"
+
+msgid "Phone"
+msgstr "Телефон"
+
+msgid "E-mail"
+msgstr "Имейл"
+
+msgid "At the reception"
+msgstr "На рецепция"
+
+msgid "Website"
+msgstr "Сайт"
+
+msgid "Agency"
+msgstr "Агенция"
+
+msgid "Booking.com"
+msgstr "Booking.com"
+
+msgid "Other"
+msgstr "Друго"
+
+msgid "Issued"
+msgstr "Издаден"
+
+msgid "Cancelled (document)"
+msgstr "Анулиран"

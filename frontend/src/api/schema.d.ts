@@ -3204,6 +3204,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reports_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/{name}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reports_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/{name}/excel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reports_excel_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reservations/": {
         parameters: {
             query?: never;
@@ -5864,7 +5912,7 @@ export interface components {
          *     * `food` - Food and beverage
          *     * `spa` - Spa and wellness
          *     * `events` - Events and conferences
-         *     * `other` - Other
+         *     * `other` - Друго
          * @enum {string}
          */
         ActivityEnum: "accommodation" | "food" | "spa" | "events" | "other";
@@ -6231,7 +6279,7 @@ export interface components {
         };
         /**
          * @description * `person` - човек
-         *     * `company` - Company
+         *     * `company` - Фирма
          * @enum {string}
          */
         ClientKindEnum: "person" | "company";
@@ -6595,12 +6643,20 @@ export interface components {
         };
         HistoryEntry: {
             id: number;
-            type: components["schemas"]["TypeEnum"];
+            type: components["schemas"]["HistoryEntryTypeEnum"];
             /** Format: date-time */
             at: string;
             user: string | null;
             changes: components["schemas"]["HistoryChange"][];
         };
+        /**
+         * @description * `created` - created
+         *     * `changed` - changed
+         *     * `deleted` - deleted
+         *     * `restored` - restored
+         * @enum {string}
+         */
+        HistoryEntryTypeEnum: "created" | "changed" | "deleted" | "restored";
         HotelService: {
             /** Format: uuid */
             readonly id: string;
@@ -6829,7 +6885,7 @@ export interface components {
          * @description * `accommodation` - Нощувки
          *     * `tourist_tax` - Туристически данък
          *     * `advance` - Deducted advance
-         *     * `other` - Other
+         *     * `other` - Друго
          * @enum {string}
          */
         InvoiceLineKindEnum: "accommodation" | "tourist_tax" | "advance" | "other";
@@ -6931,6 +6987,12 @@ export interface components {
          * @enum {string}
          */
         LatePenaltyEnum: "first_night" | "whole_stay";
+        /**
+         * @description * `reservation` - Reservation
+         *     * `invoice` - Invoice
+         * @enum {string}
+         */
+        LinkToEnum: "reservation" | "invoice";
         LinkedInvoice: {
             /** Format: uuid */
             id: string;
@@ -7194,7 +7256,7 @@ export interface components {
          *     * `restaurant` - Restaurant
          *     * `bar` - Bar
          *     * `shop` - Shop
-         *     * `other` - Other
+         *     * `other` - Друго
          * @enum {string}
          */
         OutletTypeEnum: "reception" | "spa" | "restaurant" | "bar" | "shop" | "other";
@@ -8569,7 +8631,7 @@ export interface components {
          *     * `bank_transfer` - Bank transfer
          *     * `online` - Online
          *     * `voucher` - Voucher
-         *     * `other` - Other
+         *     * `other` - Друго
          * @enum {string}
          */
         PaymentKindEnum: "cash" | "card" | "bank_transfer" | "online" | "voucher" | "other";
@@ -8757,7 +8819,7 @@ export interface components {
          *     * `hostel` - Hostel
          *     * `apartments` - Apartments
          *     * `villa` - Villa
-         *     * `other` - Other
+         *     * `other` - Друго
          * @enum {string}
          */
         PropertyTypeEnum: "hotel" | "apart_hotel" | "guest_house" | "hostel" | "apartments" | "villa" | "other";
@@ -8833,6 +8895,50 @@ export interface components {
         ReasonRequest: {
             /** @default  */
             reason: string;
+        };
+        /** @description A report that the user may open. */
+        Report: {
+            name: string;
+            title: string;
+            description: string;
+            period: components["schemas"]["ReportPeriodEnum"];
+            subject: components["schemas"]["SubjectEnum"];
+        };
+        ReportColumn: {
+            title: string;
+            type: components["schemas"]["ReportColumnTypeEnum"];
+        };
+        /**
+         * @description * `text` - Text
+         *     * `date` - Date
+         *     * `number` - Number
+         *     * `money` - Money
+         *     * `percent` - Percent
+         * @enum {string}
+         */
+        ReportColumnTypeEnum: "text" | "date" | "number" | "money" | "percent";
+        /**
+         * @description * `day` - Day
+         *     * `range` - Range
+         *     * `none` - None
+         * @enum {string}
+         */
+        ReportPeriodEnum: "day" | "range" | "none";
+        ReportRow: {
+            /**
+             * Format: uuid
+             * @description Id of the record; see ``link_to`` of the table.
+             */
+            link: string | null;
+            cells: (string | null)[];
+        };
+        ReportTable: {
+            title: string;
+            note: string;
+            link_to: components["schemas"]["LinkToEnum"] | components["schemas"]["BlankEnum"];
+            columns: components["schemas"]["ReportColumn"][];
+            rows: components["schemas"]["ReportRow"][];
+            total: (string | null)[] | null;
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         Reservation: {
@@ -9411,30 +9517,30 @@ export interface components {
          */
         SexEnum: "M" | "F";
         /**
-         * @description * `phone` - Phone
-         *     * `email` - E-mail
-         *     * `walk_in` - At the reception
-         *     * `website` - Website
-         *     * `agency` - Agency
+         * @description * `phone` - Телефон
+         *     * `email` - Имейл
+         *     * `walk_in` - На рецепция
+         *     * `website` - Сайт
+         *     * `agency` - Агенция
          *     * `booking` - Booking.com
-         *     * `other` - Other
+         *     * `other` - Друго
          * @enum {string}
          */
         SourceEnum: "phone" | "email" | "walk_in" | "website" | "agency" | "booking" | "other";
         /**
          * @description * `draft` - Draft
-         *     * `issued` - Issued
-         *     * `cancelled` - Cancelled (document)
+         *     * `issued` - Издаден
+         *     * `cancelled` - Анулиран
          * @enum {string}
          */
         StateEnum: "draft" | "issued" | "cancelled";
         /**
-         * @description * `inquiry` - Inquiry
-         *     * `confirmed` - Confirmed
-         *     * `checked_in` - Checked in
-         *     * `checked_out` - Checked out
-         *     * `cancelled` - Cancelled
-         *     * `no_show` - No-show
+         * @description * `inquiry` - Запитване
+         *     * `confirmed` - Потвърдена
+         *     * `checked_in` - Настанена
+         *     * `checked_out` - Напуснала
+         *     * `cancelled` - Анулирана
+         *     * `no_show` - Неявил се
          * @enum {string}
          */
         StatusEnum: "inquiry" | "confirmed" | "checked_in" | "checked_out" | "cancelled" | "no_show";
@@ -9448,6 +9554,12 @@ export interface components {
             adults: number;
             children_ages?: number[];
         };
+        /**
+         * @description * `hotel` - Hotel
+         *     * `company` - Company
+         * @enum {string}
+         */
+        SubjectEnum: "hotel" | "company";
         SuperadminRecoveryRequest: {
             code: string;
             new_password: string;
@@ -9603,14 +9715,6 @@ export interface components {
              */
             valid_from: string;
         };
-        /**
-         * @description * `created` - created
-         *     * `changed` - changed
-         *     * `deleted` - deleted
-         *     * `restored` - restored
-         * @enum {string}
-         */
-        TypeEnum: "created" | "changed" | "deleted" | "restored";
         /**
          * @description * `piece` - бр.
          *     * `person` - човек
@@ -11102,7 +11206,7 @@ export interface operations {
                 is_active?: boolean;
                 /**
                  * @description * `person` - човек
-                 *     * `company` - Company
+                 *     * `company` - Фирма
                  */
                 kind?: "company" | "person";
                 marketing_consent?: boolean;
@@ -12839,8 +12943,8 @@ export interface operations {
                 search?: string;
                 /**
                  * @description * `draft` - Draft
-                 *     * `issued` - Issued
-                 *     * `cancelled` - Cancelled (document)
+                 *     * `issued` - Издаден
+                 *     * `cancelled` - Анулиран
                  */
                 state?: "cancelled" | "draft" | "issued";
             };
@@ -14087,7 +14191,7 @@ export interface operations {
                  *     * `hostel` - Hostel
                  *     * `apartments` - Apartments
                  *     * `villa` - Villa
-                 *     * `other` - Other
+                 *     * `other` - Друго
                  */
                 property_type?: "apart_hotel" | "apartments" | "guest_house" | "hostel" | "hotel" | "other" | "villa";
                 /** @description A search term. */
@@ -14675,6 +14779,95 @@ export interface operations {
             };
         };
     };
+    reports_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Report"][];
+                };
+            };
+        };
+    };
+    reports_retrieve: {
+        parameters: {
+            query?: {
+                company?: string;
+                /** @description Or the day. */
+                date_from?: string;
+                /** @description Included. */
+                date_to?: string;
+                /**
+                 * @description Of the Excel file: a link sends no header.
+                 *
+                 *     * `bg` - български език
+                 *     * `en` - английски
+                 */
+                language?: "bg" | "en";
+                property?: string;
+            };
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportTable"][];
+                };
+            };
+        };
+    };
+    reports_excel_retrieve: {
+        parameters: {
+            query?: {
+                company?: string;
+                /** @description Or the day. */
+                date_from?: string;
+                /** @description Included. */
+                date_to?: string;
+                /**
+                 * @description Of the Excel file: a link sends no header.
+                 *
+                 *     * `bg` - български език
+                 *     * `en` - английски
+                 */
+                language?: "bg" | "en";
+                property?: string;
+            };
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+        };
+    };
     reservations_list: {
         parameters: {
             query?: {
@@ -14698,22 +14891,22 @@ export interface operations {
                 /** @description A search term. */
                 search?: string;
                 /**
-                 * @description * `phone` - Phone
-                 *     * `email` - E-mail
-                 *     * `walk_in` - At the reception
-                 *     * `website` - Website
-                 *     * `agency` - Agency
+                 * @description * `phone` - Телефон
+                 *     * `email` - Имейл
+                 *     * `walk_in` - На рецепция
+                 *     * `website` - Сайт
+                 *     * `agency` - Агенция
                  *     * `booking` - Booking.com
-                 *     * `other` - Other
+                 *     * `other` - Друго
                  */
                 source?: "agency" | "booking" | "email" | "other" | "phone" | "walk_in" | "website";
                 /**
-                 * @description * `inquiry` - Inquiry
-                 *     * `confirmed` - Confirmed
-                 *     * `checked_in` - Checked in
-                 *     * `checked_out` - Checked out
-                 *     * `cancelled` - Cancelled
-                 *     * `no_show` - No-show
+                 * @description * `inquiry` - Запитване
+                 *     * `confirmed` - Потвърдена
+                 *     * `checked_in` - Настанена
+                 *     * `checked_out` - Напуснала
+                 *     * `cancelled` - Анулирана
+                 *     * `no_show` - Неявил се
                  */
                 status?: "cancelled" | "checked_in" | "checked_out" | "confirmed" | "inquiry" | "no_show";
             };

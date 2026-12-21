@@ -45,6 +45,7 @@ LOCAL_APPS = [
     "apps.pricing",
     "apps.reservations",
     "apps.invoicing",
+    "apps.reports",
 ]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
@@ -191,6 +192,8 @@ SPECTACULAR_SETTINGS = {
     # Fields with the same name and different values.
     "ENUM_NAME_OVERRIDES": {
         "InvoiceKindEnum": "apps.invoicing.models.Kind",
+        "ReportColumnTypeEnum": "apps.reports.table.ColumnType",
+        "ReportPeriodEnum": "apps.reports.registry.PeriodKind",
         "PaymentKindEnum": "apps.nomenclatures.models.PaymentKind",
     },
 }

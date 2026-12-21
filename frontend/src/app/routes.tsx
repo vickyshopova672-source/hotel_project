@@ -14,6 +14,7 @@ import { InvoicesPage } from "../modules/invoicing/InvoicesPage";
 import { NomenclaturesPage } from "../modules/nomenclatures/NomenclaturesPage";
 import { VatCategoryPage } from "../modules/nomenclatures/VatLists";
 import { RatePlanPage } from "../modules/pricing/RatePlanPage";
+import { ReportsPage } from "../modules/reports/ReportsPage";
 import { GuestsPage } from "../modules/reservations/GuestsPage";
 import { NewReservationPage } from "../modules/reservations/NewReservationPage";
 import { ReservationPage } from "../modules/reservations/ReservationPage";
@@ -45,6 +46,8 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <DashboardPage /> },
           { path: CHANGE_PASSWORD_PATH, element: <ChangePasswordPage /> },
+          // Every report has a right of its own; the page asks the server which ones may be opened.
+          { path: "/reports/:name?", element: <ReportsPage /> },
           {
             element: <RequirePermission code="properties.view" />,
             children: [

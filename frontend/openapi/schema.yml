@@ -1670,7 +1670,7 @@ paths:
           - person
         description: |-
           * `person` - човек
-          * `company` - Company
+          * `company` - Фирма
       - in: query
         name: marketing_consent
         schema:
@@ -4014,8 +4014,8 @@ paths:
           - issued
         description: |-
           * `draft` - Draft
-          * `issued` - Issued
-          * `cancelled` - Cancelled (document)
+          * `issued` - Издаден
+          * `cancelled` - Анулиран
       tags:
       - invoices
       security:
@@ -5757,7 +5757,7 @@ paths:
           * `hostel` - Hostel
           * `apartments` - Apartments
           * `villa` - Villa
-          * `other` - Other
+          * `other` - Друго
       - name: search
         required: false
         in: query
@@ -6570,6 +6570,135 @@ paths:
               schema:
                 $ref: '#/components/schemas/SetPricesResult'
           description: ''
+  /api/v1/reports/:
+    get:
+      operationId: reports_list
+      tags:
+      - reports
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Report'
+          description: ''
+  /api/v1/reports/{name}/:
+    get:
+      operationId: reports_retrieve
+      parameters:
+      - in: query
+        name: company
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date
+        description: Or the day.
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date
+        description: Included.
+      - in: query
+        name: language
+        schema:
+          enum:
+          - bg
+          - en
+          type: string
+          minLength: 1
+        description: |-
+          Of the Excel file: a link sends no header.
+
+          * `bg` - български език
+          * `en` - английски
+      - in: path
+        name: name
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: property
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - reports
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReportTable'
+          description: ''
+  /api/v1/reports/{name}/excel/:
+    get:
+      operationId: reports_excel_retrieve
+      parameters:
+      - in: query
+        name: company
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date
+        description: Or the day.
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date
+        description: Included.
+      - in: query
+        name: language
+        schema:
+          enum:
+          - bg
+          - en
+          type: string
+          minLength: 1
+        description: |-
+          Of the Excel file: a link sends no header.
+
+          * `bg` - български език
+          * `en` - английски
+      - in: path
+        name: name
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: property
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - reports
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/reservations/:
     get:
       operationId: reservations_list
@@ -6647,13 +6776,13 @@ paths:
           - walk_in
           - website
         description: |-
-          * `phone` - Phone
-          * `email` - E-mail
-          * `walk_in` - At the reception
-          * `website` - Website
-          * `agency` - Agency
+          * `phone` - Телефон
+          * `email` - Имейл
+          * `walk_in` - На рецепция
+          * `website` - Сайт
+          * `agency` - Агенция
           * `booking` - Booking.com
-          * `other` - Other
+          * `other` - Друго
       - in: query
         name: status
         schema:
@@ -6666,12 +6795,12 @@ paths:
           - inquiry
           - no_show
         description: |-
-          * `inquiry` - Inquiry
-          * `confirmed` - Confirmed
-          * `checked_in` - Checked in
-          * `checked_out` - Checked out
-          * `cancelled` - Cancelled
-          * `no_show` - No-show
+          * `inquiry` - Запитване
+          * `confirmed` - Потвърдена
+          * `checked_in` - Настанена
+          * `checked_out` - Напуснала
+          * `cancelled` - Анулирана
+          * `no_show` - Неявил се
       tags:
       - reservations
       security:
@@ -11549,7 +11678,7 @@ components:
         * `food` - Food and beverage
         * `spa` - Spa and wellness
         * `events` - Events and conferences
-        * `other` - Other
+        * `other` - Друго
     AgeGroup:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -12386,7 +12515,7 @@ components:
       type: string
       description: |-
         * `person` - човек
-        * `company` - Company
+        * `company` - Фирма
     ClientRequest:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -13233,7 +13362,7 @@ components:
         id:
           type: integer
         type:
-          $ref: '#/components/schemas/TypeEnum'
+          $ref: '#/components/schemas/HistoryEntryTypeEnum'
         at:
           type: string
           format: date-time
@@ -13250,6 +13379,18 @@ components:
       - id
       - type
       - user
+    HistoryEntryTypeEnum:
+      enum:
+      - created
+      - changed
+      - deleted
+      - restored
+      type: string
+      description: |-
+        * `created` - created
+        * `changed` - changed
+        * `deleted` - deleted
+        * `restored` - restored
     HotelService:
       type: object
       properties:
@@ -13715,7 +13856,7 @@ components:
         * `accommodation` - Нощувки
         * `tourist_tax` - Туристически данък
         * `advance` - Deducted advance
-        * `other` - Other
+        * `other` - Друго
     InvoiceLineRequest:
       type: object
       properties:
@@ -13900,6 +14041,14 @@ components:
       description: |-
         * `first_night` - The first night
         * `whole_stay` - The whole stay
+    LinkToEnum:
+      enum:
+      - reservation
+      - invoice
+      type: string
+      description: |-
+        * `reservation` - Reservation
+        * `invoice` - Invoice
     LinkedInvoice:
       type: object
       properties:
@@ -14497,7 +14646,7 @@ components:
         * `restaurant` - Restaurant
         * `bar` - Bar
         * `shop` - Shop
-        * `other` - Other
+        * `other` - Друго
     PaginatedAgeGroupList:
       type: object
       required:
@@ -16883,7 +17032,7 @@ components:
         * `bank_transfer` - Bank transfer
         * `online` - Online
         * `voucher` - Voucher
-        * `other` - Other
+        * `other` - Друго
     PaymentMethod:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -17274,7 +17423,7 @@ components:
         * `hostel` - Hostel
         * `apartments` - Apartments
         * `villa` - Villa
-        * `other` - Other
+        * `other` - Друго
     RateChange:
       type: object
       properties:
@@ -17424,6 +17573,108 @@ components:
           type: string
           default: ''
           maxLength: 200
+    Report:
+      type: object
+      description: A report that the user may open.
+      properties:
+        name:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        period:
+          $ref: '#/components/schemas/ReportPeriodEnum'
+        subject:
+          $ref: '#/components/schemas/SubjectEnum'
+      required:
+      - description
+      - name
+      - period
+      - subject
+      - title
+    ReportColumn:
+      type: object
+      properties:
+        title:
+          type: string
+        type:
+          $ref: '#/components/schemas/ReportColumnTypeEnum'
+      required:
+      - title
+      - type
+    ReportColumnTypeEnum:
+      enum:
+      - text
+      - date
+      - number
+      - money
+      - percent
+      type: string
+      description: |-
+        * `text` - Text
+        * `date` - Date
+        * `number` - Number
+        * `money` - Money
+        * `percent` - Percent
+    ReportPeriodEnum:
+      enum:
+      - day
+      - range
+      - none
+      type: string
+      description: |-
+        * `day` - Day
+        * `range` - Range
+        * `none` - None
+    ReportRow:
+      type: object
+      properties:
+        link:
+          type: string
+          format: uuid
+          nullable: true
+          description: Id of the record; see ``link_to`` of the table.
+        cells:
+          type: array
+          items:
+            type: string
+            nullable: true
+      required:
+      - cells
+      - link
+    ReportTable:
+      type: object
+      properties:
+        title:
+          type: string
+        note:
+          type: string
+        link_to:
+          oneOf:
+          - $ref: '#/components/schemas/LinkToEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        columns:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportColumn'
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportRow'
+        total:
+          type: array
+          items:
+            type: string
+            nullable: true
+          nullable: true
+      required:
+      - columns
+      - link_to
+      - note
+      - rows
+      - title
+      - total
     Reservation:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -18711,13 +18962,13 @@ components:
       - other
       type: string
       description: |-
-        * `phone` - Phone
-        * `email` - E-mail
-        * `walk_in` - At the reception
-        * `website` - Website
-        * `agency` - Agency
+        * `phone` - Телефон
+        * `email` - Имейл
+        * `walk_in` - На рецепция
+        * `website` - Сайт
+        * `agency` - Агенция
         * `booking` - Booking.com
-        * `other` - Other
+        * `other` - Друго
     StateEnum:
       enum:
       - draft
@@ -18726,8 +18977,8 @@ components:
       type: string
       description: |-
         * `draft` - Draft
-        * `issued` - Issued
-        * `cancelled` - Cancelled (document)
+        * `issued` - Издаден
+        * `cancelled` - Анулиран
     StatusEnum:
       enum:
       - inquiry
@@ -18738,12 +18989,12 @@ components:
       - no_show
       type: string
       description: |-
-        * `inquiry` - Inquiry
-        * `confirmed` - Confirmed
-        * `checked_in` - Checked in
-        * `checked_out` - Checked out
-        * `cancelled` - Cancelled
-        * `no_show` - No-show
+        * `inquiry` - Запитване
+        * `confirmed` - Потвърдена
+        * `checked_in` - Настанена
+        * `checked_out` - Напуснала
+        * `cancelled` - Анулирана
+        * `no_show` - Неявил се
     StayRequest:
       type: object
       properties:
@@ -18772,6 +19023,14 @@ components:
       - arrival
       - departure
       - property
+    SubjectEnum:
+      enum:
+      - hotel
+      - company
+      type: string
+      description: |-
+        * `hotel` - Hotel
+        * `company` - Company
     SuperadminRecoveryRequest:
       type: object
       properties:
@@ -19158,18 +19417,6 @@ components:
       - amount
       - property
       - valid_from
-    TypeEnum:
-      enum:
-      - created
-      - changed
-      - deleted
-      - restored
-      type: string
-      description: |-
-        * `created` - created
-        * `changed` - changed
-        * `deleted` - deleted
-        * `restored` - restored
     UnitEnum:
       enum:
       - piece

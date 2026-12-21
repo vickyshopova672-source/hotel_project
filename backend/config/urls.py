@@ -50,6 +50,7 @@ from apps.pricing.api.views import (
     RateChangeViewSet,
     RatePlanViewSet,
 )
+from apps.reports.api.views import ReportViewSet
 from apps.reservations.api.views import (
     ChargeViewSet,
     GuestViewSet,
@@ -103,6 +104,7 @@ router.register("guests", GuestViewSet, basename="guest")
 router.register("room-offers", RoomOfferViewSet, basename="room-offer")
 router.register("invoices", InvoiceViewSet, basename="invoice")
 router.register("tourist-tax-rates", TouristTaxRateViewSet, basename="tourist-tax-rate")
+router.register("reports", ReportViewSet, basename="report")
 router.register("clients", ClientViewSet, basename="client")
 router.register("supplier-categories", SupplierCategoryViewSet, basename="supplier-category")
 router.register("suppliers", SupplierViewSet, basename="supplier")

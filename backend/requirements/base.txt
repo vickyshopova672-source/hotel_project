@@ -11,3 +11,4 @@ whitenoise>=6.9
 django-filter>=25.1
 cryptography>=45
 reportlab>=4.2
+openpyxl>=3.1
