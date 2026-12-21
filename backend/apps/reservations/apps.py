@@ -13,7 +13,8 @@ class ReservationsConfig(AppConfig):
         # "price": to agree on a price different from the calculated one.
         register_permissions("reservations", "view", "manage", "price")
         # The register of guests. "documents": to see whole personal numbers and document numbers.
-        register_permissions("guests", "view", "manage", "documents")
+        # "esti": to submit the guests to the state register.
+        register_permissions("guests", "view", "manage", "documents", "esti")
 
         from apps.parties.privacy import register_personal_data
 

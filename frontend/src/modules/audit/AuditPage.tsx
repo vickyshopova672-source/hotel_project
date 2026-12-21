@@ -31,6 +31,7 @@ const EVENT_TYPES = Object.keys({
   "clients.data_exported": true,
   "guests.documents_viewed": true,
   "guests.anonymized": true,
+  "guests.esti_file_downloaded": true,
   "system.trial_data_cleared": true,
   "invoices.issued": true,
   "invoices.cancelled": true,

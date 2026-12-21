@@ -330,6 +330,22 @@ cd C:\Users\User\hotel_project\frontend; npm.cmd run dev
 
 Как се пускат наистина и кога пише в [deploy/README.md](../deploy/README.md).
 
+### С6. Подаване към ЕСТИ
+
+Ползвайте измислени гости. Файла пробвайте в тестовата среда `estitest.tourism.government.bg`, не в истинската ЕСТИ.
+
+1. Меню **ЕСТИ** → **Въведи настройките**: уникалният номер на хотела от Националния туристически регистър и първият
+   ден, който още не сте подали.
+2. Настанете резервация с двама гости, на единия без документ. В **За подаване** са и двамата, но файлът е за един:
+   при другия пише какво липсва.
+3. Попълнете липсващото и натиснете **Направи файл (2)**, после **Свали файла**. Отворете го с Notepad: един ред с
+   имена на колони и по един ред за гост.
+4. Докато файлът чака отговор, нов не може да се направи. Натиснете **ЕСТИ го прие**: списъкът се изпразва.
+5. Променете името на гост. Появява се отново, с **Промяна**.
+6. Отменете настаняването. Гостите се появяват с **Анулиране**.
+7. Направете файл и натиснете **ЕСТИ го отхвърли**: същите гости са отново за подаване.
+8. В **Журнал** има ред за всяко сваляне. Потребител без правото „подаване към ЕСТИ“ не вижда менюто.
+
 ### Т. Журнал и език
 
 1. **Журнал**: виждат се входовете, грешните пароли, заключването и промененият достъп.
@@ -345,7 +361,7 @@ cd C:\Users\User\hotel_project\frontend; npm.cmd run dev
 Не пипат вашите данни: сървърните тестове ползват отделна временна база, а екранните – измислен сървър.
 Не е нужно системата да е пусната.
 
-### Сървърът – 407 теста
+### Сървърът – 419 теста
 
 Нужно е само MySQL да работи.
 
@@ -357,7 +373,7 @@ cd C:\Users\User\hotel_project\backend
 .\.venv\Scripts\python -m pytest
 ```
 
-Накрая трябва да пише `407 passed`. Само един модул:
+Накрая трябва да пише `419 passed`. Само един модул:
 
 ```powershell
 .\.venv\Scripts\python -m pytest apps\organizations
@@ -369,7 +385,7 @@ cd C:\Users\User\hotel_project\backend
 .\.venv\Scripts\python -m pytest -v -k overlapping_books
 ```
 
-### Екраните – 135 теста
+### Екраните – 139 теста
 
 ```powershell
 cd C:\Users\User\hotel_project\frontend
@@ -405,6 +421,7 @@ powershell -ExecutionPolicy Bypass -File C:\Users\User\hotel_project\scripts\tes
 | `apps/pricing/` | `pytest apps\pricing` и `pytest apps\reservations` |
 | `apps/reservations/` | `pytest apps\reservations` и `pytest apps\invoicing` |
 | `apps/invoicing/` | `pytest apps\invoicing` |
+| `apps/esti/` | `pytest apps\esti` |
 | `apps/reports/` | `pytest apps\reports` |
 | `apps/catalog/` | `pytest apps\catalog` |
 | `apps/parties/` | `pytest apps\parties`, `pytest apps\reservations` и `pytest apps\invoicing` |

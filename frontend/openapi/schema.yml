@@ -672,6 +672,7 @@ paths:
           - clients.data_exported
           - guests.anonymized
           - guests.documents_viewed
+          - guests.esti_file_downloaded
           - invoices.cancelled
           - invoices.issued
           - roles.permissions_changed
@@ -702,6 +703,7 @@ paths:
           * `clients.data_exported` - Client data exported
           * `guests.documents_viewed` - Personal number and document of a guest viewed
           * `guests.anonymized` - Анонимизирани стари гости
+          * `guests.esti_file_downloaded` - Свален файл за ЕСТИ
           * `invoices.issued` - Invoice or note issued
           * `invoices.cancelled` - Invoice or note cancelled
           * `system.trial_data_cleared` - Изчистени пробни данни
@@ -2728,6 +2730,197 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Currency'
+          description: ''
+  /api/v1/esti/files/:
+    get:
+      operationId: esti_files_list
+      description: The files made so far.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: property
+        schema:
+          type: string
+          format: uuid
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - esti
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEstiFileList'
+          description: ''
+  /api/v1/esti/files/{public_id}/accept/:
+    post:
+      operationId: esti_files_accept_create
+      description: The files made so far.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - esti
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EstiFile'
+          description: ''
+  /api/v1/esti/files/{public_id}/download/:
+    get:
+      operationId: esti_files_download_retrieve
+      description: The files made so far.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - esti
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/esti/files/{public_id}/reject/:
+    post:
+      operationId: esti_files_reject_create
+      description: The files made so far.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - esti
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EstiFile'
+          description: ''
+  /api/v1/esti/hotels/{public_id}/:
+    get:
+      operationId: esti_hotels_retrieve
+      description: What a hotel has to submit to ESTI. ``public_id`` is that of the
+        hotel.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - esti
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EstiState'
+          description: ''
+    patch:
+      operationId: esti_hotels_partial_update
+      description: What a hotel has to submit to ESTI. ``public_id`` is that of the
+        hotel.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - esti
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEstiSettingsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedEstiSettingsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedEstiSettingsRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EstiState'
+          description: ''
+  /api/v1/esti/hotels/{public_id}/create-file/:
+    post:
+      operationId: esti_hotels_create_file_create
+      description: What a hotel has to submit to ESTI. ``public_id`` is that of the
+        hotel.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - esti
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EstiFile'
           description: ''
   /api/v1/extra-person-charges/:
     get:
@@ -13124,6 +13317,125 @@ components:
         * `ICA` - Identity card
         * `PAS` - Passport
         * `DRL` - Driving licence
+    EstiChange:
+      type: object
+      properties:
+        guest:
+          type: string
+          format: uuid
+        name:
+          type: string
+        reservation:
+          type: string
+          format: uuid
+        reservation_number:
+          type: integer
+        arrived_at:
+          type: string
+          format: date-time
+          nullable: true
+        kind:
+          $ref: '#/components/schemas/EstiChangeKindEnum'
+        missing:
+          type: array
+          items:
+            type: string
+      required:
+      - arrived_at
+      - guest
+      - kind
+      - missing
+      - name
+      - reservation
+      - reservation_number
+    EstiChangeKindEnum:
+      enum:
+      - NEW
+      - UPD
+      - DEL
+      type: string
+      description: |-
+        * `NEW` - Нов
+        * `UPD` - Променен
+        * `DEL` - Анулирана
+    EstiFile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        created_by:
+          type: string
+          nullable: true
+        state:
+          allOf:
+          - $ref: '#/components/schemas/EstiFileStateEnum'
+          readOnly: true
+          title: Status
+        new_count:
+          type: integer
+          readOnly: true
+        changed_count:
+          type: integer
+          readOnly: true
+        cancelled_count:
+          type: integer
+          readOnly: true
+      required:
+      - cancelled_count
+      - changed_count
+      - created_at
+      - id
+      - new_count
+      - state
+    EstiFileStateEnum:
+      enum:
+      - waiting
+      - accepted
+      - rejected
+      type: string
+      description: |-
+        * `waiting` - Чака отговор
+        * `accepted` - Приет от ЕСТИ
+        * `rejected` - Отхвърлен от ЕСТИ
+    EstiSettings:
+      type: object
+      properties:
+        unique_number:
+          type: string
+          title: Уникален номер в Националния туристически регистър
+          maxLength: 500
+        start_on:
+          type: string
+          format: date
+          title: Гости, пристигнали от
+      required:
+      - start_on
+      - unique_number
+    EstiState:
+      type: object
+      properties:
+        settings:
+          allOf:
+          - $ref: '#/components/schemas/EstiSettings'
+          nullable: true
+        waiting:
+          allOf:
+          - $ref: '#/components/schemas/EstiFile'
+          nullable: true
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/EstiChange'
+      required:
+      - changes
+      - settings
+      - waiting
     EventTypeEnum:
       enum:
       - auth.login_succeeded
@@ -13143,6 +13455,7 @@ components:
       - clients.data_exported
       - guests.documents_viewed
       - guests.anonymized
+      - guests.esti_file_downloaded
       - invoices.issued
       - invoices.cancelled
       - system.trial_data_cleared
@@ -13168,6 +13481,7 @@ components:
         * `clients.data_exported` - Client data exported
         * `guests.documents_viewed` - Personal number and document of a guest viewed
         * `guests.anonymized` - Анонимизирани стари гости
+        * `guests.esti_file_downloaded` - Свален файл за ЕСТИ
         * `invoices.issued` - Invoice or note issued
         * `invoices.cancelled` - Invoice or note cancelled
         * `system.trial_data_cleared` - Изчистени пробни данни
@@ -15087,6 +15401,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Currency'
+    PaginatedEstiFileList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/EstiFile'
     PaginatedExtraPersonChargeList:
       type: object
       required:
@@ -16197,6 +16534,18 @@ components:
         symbol:
           type: string
           maxLength: 5
+    PatchedEstiSettingsRequest:
+      type: object
+      properties:
+        unique_number:
+          type: string
+          minLength: 1
+          title: Уникален номер в Националния туристически регистър
+          maxLength: 500
+        start_on:
+          type: string
+          format: date
+          title: Гости, пристигнали от
     PatchedExtraPersonChargeRequest:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.

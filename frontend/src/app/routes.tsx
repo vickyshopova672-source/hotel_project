@@ -13,6 +13,7 @@ import { ClientPage } from "../modules/clients/ClientPage";
 import { ClientsPage } from "../modules/clients/ClientsPage";
 import { CompaniesPage } from "../modules/companies/CompaniesPage";
 import { CompanyPage } from "../modules/companies/CompanyPage";
+import { EstiPage } from "../modules/esti/EstiPage";
 import { HotelPage } from "../modules/hotels/HotelPage";
 import { HotelsPage } from "../modules/hotels/HotelsPage";
 import { InvoicePage } from "../modules/invoicing/InvoicePage";
@@ -82,6 +83,10 @@ export const routes: RouteObject[] = [
           {
             element: <RequirePermission code="guests.view" />,
             children: [{ path: "/guests", element: <GuestsPage /> }],
+          },
+          {
+            element: <RequirePermission code="guests.esti" />,
+            children: [{ path: "/esti", element: <EstiPage /> }],
           },
           {
             element: <RequirePermission code="invoices.view" />,

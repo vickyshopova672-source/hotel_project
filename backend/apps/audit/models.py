@@ -29,6 +29,7 @@ class AuditEventType(models.TextChoices):
     CLIENT_DATA_EXPORTED = "clients.data_exported", _("Client data exported")
     GUEST_DOCUMENTS_VIEWED = "guests.documents_viewed", _("Personal number and document of a guest viewed")
     GUESTS_ANONYMIZED = "guests.anonymized", _("Old guests anonymized")
+    ESTI_FILE_DOWNLOADED = "guests.esti_file_downloaded", _("File for ESTI downloaded")
     INVOICE_ISSUED = "invoices.issued", _("Invoice or note issued")
     INVOICE_CANCELLED = "invoices.cancelled", _("Invoice or note cancelled")
     TRIAL_DATA_CLEARED = "system.trial_data_cleared", _("Trial data cleared")

@@ -1101,3 +1101,63 @@ msgstr "Входът с втори код вече е включен."
 
 msgid "The two-step login is required for everybody."
 msgstr "Входът с втори код е задължителен за всички."
+
+msgid "ESTI"
+msgstr "ЕСТИ"
+
+msgid "unique number in the National Tourist Register"
+msgstr "уникален номер в Националния туристически регистър"
+
+msgid "guests who arrived from"
+msgstr "гости, пристигнали от"
+
+msgid "ESTI settings of a hotel"
+msgstr "настройки на хотел за ЕСТИ"
+
+msgid "ESTI settings of the hotels"
+msgstr "настройки на хотелите за ЕСТИ"
+
+msgid "Waiting for an answer"
+msgstr "Чака отговор"
+
+msgid "Accepted by ESTI"
+msgstr "Приет от ЕСТИ"
+
+msgid "Rejected by ESTI"
+msgstr "Отхвърлен от ЕСТИ"
+
+msgid "ESTI file"
+msgstr "файл за ЕСТИ"
+
+msgid "ESTI files"
+msgstr "файлове за ЕСТИ"
+
+msgid "ESTI record"
+msgstr "запис за ЕСТИ"
+
+msgid "ESTI records"
+msgstr "записи за ЕСТИ"
+
+msgid "New"
+msgstr "Нов"
+
+msgid "Changed"
+msgstr "Променен"
+
+msgid "First mark if ESTI accepted the previous file."
+msgstr "Първо отбележете дали ЕСТИ прие предишния файл."
+
+msgid "There is nothing to submit."
+msgstr "Няма нищо за подаване."
+
+msgid "The personal data in this file has been erased."
+msgstr "Личните данни в този файл са изтрити."
+
+msgid "The answer for this file is already entered."
+msgstr "Отговорът за този файл вече е въведен."
+
+msgid "First enter the ESTI settings of the hotel."
+msgstr "Първо въведете настройките на хотела за ЕСТИ."
+
+msgid "File for ESTI downloaded"
+msgstr "Свален файл за ЕСТИ"

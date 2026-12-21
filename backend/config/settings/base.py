@@ -44,6 +44,7 @@ LOCAL_APPS = [
     "apps.parties",
     "apps.pricing",
     "apps.reservations",
+    "apps.esti",
     "apps.invoicing",
     "apps.reports",
 ]
@@ -199,6 +200,8 @@ SPECTACULAR_SETTINGS = {
     "COMPONENT_SPLIT_REQUEST": True,
     # Fields with the same name and different values.
     "ENUM_NAME_OVERRIDES": {
+        "EstiFileStateEnum": "apps.esti.models.FileState",
+        "StateEnum": "apps.invoicing.models.State",
         "InvoiceKindEnum": "apps.invoicing.models.Kind",
         "ReportColumnTypeEnum": "apps.reports.table.ColumnType",
         "ReportPeriodEnum": "apps.reports.registry.PeriodKind",

@@ -14,6 +14,7 @@ from apps.catalog.api.views import (
     ServiceViewSet,
 )
 from apps.core.api.views import HealthView
+from apps.esti.api.views import EstiFileViewSet, EstiHotelViewSet
 from apps.invoicing.api.views import InvoiceViewSet, TouristTaxRateViewSet
 from apps.nomenclatures.api.views import (
     AgeGroupViewSet,
@@ -102,6 +103,8 @@ router.register("room-chart", RoomChartViewSet, basename="room-chart")
 router.register("payments", PaymentViewSet, basename="payment")
 router.register("charges", ChargeViewSet, basename="charge")
 router.register("guests", GuestViewSet, basename="guest")
+router.register("esti/hotels", EstiHotelViewSet, basename="esti-hotel")
+router.register("esti/files", EstiFileViewSet, basename="esti-file")
 router.register("room-offers", RoomOfferViewSet, basename="room-offer")
 router.register("invoices", InvoiceViewSet, basename="invoice")
 router.register("tourist-tax-rates", TouristTaxRateViewSet, basename="tourist-tax-rate")

@@ -1308,6 +1308,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/esti/files/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The files made so far. */
+        get: operations["esti_files_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/esti/files/{public_id}/accept/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The files made so far. */
+        post: operations["esti_files_accept_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/esti/files/{public_id}/download/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The files made so far. */
+        get: operations["esti_files_download_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/esti/files/{public_id}/reject/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The files made so far. */
+        post: operations["esti_files_reject_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/esti/hotels/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description What a hotel has to submit to ESTI. ``public_id`` is that of the hotel. */
+        get: operations["esti_hotels_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description What a hotel has to submit to ESTI. ``public_id`` is that of the hotel. */
+        patch: operations["esti_hotels_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/esti/hotels/{public_id}/create-file/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description What a hotel has to submit to ESTI. ``public_id`` is that of the hotel. */
+        post: operations["esti_hotels_create_file_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/extra-person-charges/": {
         parameters: {
             query?: never;
@@ -6567,6 +6670,58 @@ export interface components {
          * @enum {string}
          */
         DocumentTypeEnum: "ICA" | "PAS" | "DRL";
+        EstiChange: {
+            /** Format: uuid */
+            guest: string;
+            name: string;
+            /** Format: uuid */
+            reservation: string;
+            reservation_number: number;
+            /** Format: date-time */
+            arrived_at: string | null;
+            kind: components["schemas"]["EstiChangeKindEnum"];
+            missing: string[];
+        };
+        /**
+         * @description * `NEW` - Нов
+         *     * `UPD` - Променен
+         *     * `DEL` - Анулирана
+         * @enum {string}
+         */
+        EstiChangeKindEnum: "NEW" | "UPD" | "DEL";
+        EstiFile: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            created_by?: string | null;
+            /** Status */
+            readonly state: components["schemas"]["EstiFileStateEnum"];
+            readonly new_count: number;
+            readonly changed_count: number;
+            readonly cancelled_count: number;
+        };
+        /**
+         * @description * `waiting` - Чака отговор
+         *     * `accepted` - Приет от ЕСТИ
+         *     * `rejected` - Отхвърлен от ЕСТИ
+         * @enum {string}
+         */
+        EstiFileStateEnum: "waiting" | "accepted" | "rejected";
+        EstiSettings: {
+            /** Уникален номер в Националния туристически регистър */
+            unique_number: string;
+            /**
+             * Гости, пристигнали от
+             * Format: date
+             */
+            start_on: string;
+        };
+        EstiState: {
+            settings: components["schemas"]["EstiSettings"] | null;
+            waiting: components["schemas"]["EstiFile"] | null;
+            changes: components["schemas"]["EstiChange"][];
+        };
         /**
          * @description * `auth.login_succeeded` - Login succeeded
          *     * `auth.login_failed` - Login failed
@@ -6585,6 +6740,7 @@ export interface components {
          *     * `clients.data_exported` - Client data exported
          *     * `guests.documents_viewed` - Personal number and document of a guest viewed
          *     * `guests.anonymized` - Анонимизирани стари гости
+         *     * `guests.esti_file_downloaded` - Свален файл за ЕСТИ
          *     * `invoices.issued` - Invoice or note issued
          *     * `invoices.cancelled` - Invoice or note cancelled
          *     * `system.trial_data_cleared` - Изчистени пробни данни
@@ -6593,7 +6749,7 @@ export interface components {
          *     * `superadmin.recovery_failed` - Superadmin recovery failed
          * @enum {string}
          */
-        EventTypeEnum: "auth.login_succeeded" | "auth.login_failed" | "auth.logout" | "auth.account_locked" | "auth.password_changed" | "auth.two_factor_enabled" | "auth.two_factor_disabled" | "users.password_reset" | "users.two_factor_reset" | "users.unlocked" | "users.roles_changed" | "users.access_changed" | "roles.permissions_changed" | "clients.anonymized" | "clients.data_exported" | "guests.documents_viewed" | "guests.anonymized" | "invoices.issued" | "invoices.cancelled" | "system.trial_data_cleared" | "superadmin.created" | "superadmin.recovered" | "superadmin.recovery_failed";
+        EventTypeEnum: "auth.login_succeeded" | "auth.login_failed" | "auth.logout" | "auth.account_locked" | "auth.password_changed" | "auth.two_factor_enabled" | "auth.two_factor_disabled" | "users.password_reset" | "users.two_factor_reset" | "users.unlocked" | "users.roles_changed" | "users.access_changed" | "roles.permissions_changed" | "clients.anonymized" | "clients.data_exported" | "guests.documents_viewed" | "guests.anonymized" | "guests.esti_file_downloaded" | "invoices.issued" | "invoices.cancelled" | "system.trial_data_cleared" | "superadmin.created" | "superadmin.recovered" | "superadmin.recovery_failed";
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         ExtraPersonCharge: {
             /** Format: uuid */
@@ -7549,6 +7705,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Currency"][];
         };
+        PaginatedEstiFileList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["EstiFile"][];
+        };
         PaginatedExtraPersonChargeList: {
             /** @example 123 */
             count: number;
@@ -8193,6 +8364,15 @@ export interface components {
             is_active?: boolean;
             code?: string;
             symbol?: string;
+        };
+        PatchedEstiSettingsRequest: {
+            /** Уникален номер в Националния туристически регистър */
+            unique_number?: string;
+            /**
+             * Гости, пристигнали от
+             * Format: date
+             */
+            start_on?: string;
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         PatchedExtraPersonChargeRequest: {
@@ -10621,6 +10801,7 @@ export interface operations {
                  *     * `clients.data_exported` - Client data exported
                  *     * `guests.documents_viewed` - Personal number and document of a guest viewed
                  *     * `guests.anonymized` - Анонимизирани стари гости
+                 *     * `guests.esti_file_downloaded` - Свален файл за ЕСТИ
                  *     * `invoices.issued` - Invoice or note issued
                  *     * `invoices.cancelled` - Invoice or note cancelled
                  *     * `system.trial_data_cleared` - Изчистени пробни данни
@@ -10628,7 +10809,7 @@ export interface operations {
                  *     * `superadmin.recovered` - Superadmin recovered
                  *     * `superadmin.recovery_failed` - Superadmin recovery failed
                  */
-                event_type?: "auth.account_locked" | "auth.login_failed" | "auth.login_succeeded" | "auth.logout" | "auth.password_changed" | "auth.two_factor_disabled" | "auth.two_factor_enabled" | "clients.anonymized" | "clients.data_exported" | "guests.anonymized" | "guests.documents_viewed" | "invoices.cancelled" | "invoices.issued" | "roles.permissions_changed" | "superadmin.created" | "superadmin.recovered" | "superadmin.recovery_failed" | "system.trial_data_cleared" | "users.access_changed" | "users.password_reset" | "users.roles_changed" | "users.two_factor_reset" | "users.unlocked";
+                event_type?: "auth.account_locked" | "auth.login_failed" | "auth.login_succeeded" | "auth.logout" | "auth.password_changed" | "auth.two_factor_disabled" | "auth.two_factor_enabled" | "clients.anonymized" | "clients.data_exported" | "guests.anonymized" | "guests.documents_viewed" | "guests.esti_file_downloaded" | "invoices.cancelled" | "invoices.issued" | "roles.permissions_changed" | "superadmin.created" | "superadmin.recovered" | "superadmin.recovery_failed" | "system.trial_data_cleared" | "users.access_changed" | "users.password_reset" | "users.roles_changed" | "users.two_factor_reset" | "users.unlocked";
                 occurred_from?: string;
                 occurred_to?: string;
                 /** @description Which field to use when ordering the results. */
@@ -12236,6 +12417,167 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Currency"][];
+                };
+            };
+        };
+    };
+    esti_files_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                property?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedEstiFileList"];
+                };
+            };
+        };
+    };
+    esti_files_accept_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstiFile"];
+                };
+            };
+        };
+    };
+    esti_files_download_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    esti_files_reject_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstiFile"];
+                };
+            };
+        };
+    };
+    esti_hotels_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstiState"];
+                };
+            };
+        };
+    };
+    esti_hotels_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedEstiSettingsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedEstiSettingsRequest"];
+                "multipart/form-data": components["schemas"]["PatchedEstiSettingsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstiState"];
+                };
+            };
+        };
+    };
+    esti_hotels_create_file_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstiFile"];
                 };
             };
         };

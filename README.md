@@ -5,7 +5,7 @@ Django + DRF backend (API-first) and a React single-page frontend.
 ```
 backend/    Django project (config/ = settings, apps/ = business modules)
 frontend/   React + TypeScript + Vite + Mantine
-docs/       files.md (what every file is for), technologies.md (what it is built with), testing.md (how to test), recovery/ (superadmin recovery)
+docs/       files.md (what every file is for), technologies.md (what it is built with), testing.md (how to test), esti.md (the state register of guests), recovery/ (superadmin recovery)
 deploy/     Docker Compose, nginx - see deploy/README.md
 scripts/    developer scripts (test-all-dbs.ps1: tests on MySQL and PostgreSQL)
 ```
@@ -62,13 +62,18 @@ Rules:
   in which room. Personal numbers and document numbers are in `core.encryption.EncryptedTextField` columns, with a
   keyed hash next to them for exact search; the API returns them masked, except `guests/{id}/reveal/`, which needs
   `guests.documents` and writes an audit event. The fields follow the ministry's ESTI interface description
-  (February 2023) and art. 116 of the Tourism Act; nothing is sent to ESTI yet.
+  (February 2023) and art. 116 of the Tourism Act.
   `Charge` (`charges.py`) is a service or a penalty on a reservation. A service takes its price from the hotel's
   price list; another price needs `reservations.price` and a reason. A charge is never deleted: it is cancelled with
   a reason, and once invoiced only a credit note corrects it. Cancelling or a no-show proposes a penalty from the
   rate plan (`late_penalty`); it is invoiced with the VAT category marked `is_penalty` (0 %, art. 26(2) VAT Act).
   "Invoice from the reservation" takes the nights only for the company that runs the accommodation, and each
   company's own services.
+* `apps.esti`: the guests for the state register. `services.find_changes()` compares every guest with the last row that
+  ESTI accepted and gives NEW, UPD or DEL; nothing counts as submitted until the user marks the file as accepted, and a
+  hotel has at most one waiting file. The format is only in `file_format.py`. `EstiRow.data` is an encrypted copy,
+  needed for DEL after our data is erased. The file is uploaded by hand; direct sending (RegiX) is not made, see
+  `docs/esti.md`.
 * `apps.invoicing`: an `Invoice` (proforma, invoice, debit or credit note) is a draft until `services.issue()` takes the
   number from the `InvoiceBook` (locked) and stores snapshots of both sides. Issued documents never change: they are
   corrected by a note or cancelled, and the number stays. Line prices include VAT; net and VAT come only from

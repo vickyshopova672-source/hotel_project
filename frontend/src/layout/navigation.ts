@@ -6,6 +6,7 @@ import {
   IconChartBar,
   IconLayoutGrid,
   IconClipboardList,
+  IconFileExport,
   IconFileInvoice,
   IconId,
   IconLayoutDashboard,
@@ -42,6 +43,7 @@ export const NAV_ITEMS: NavItem[] = [
     permission: "reservations.view",
   },
   { path: "/guests", label: "nav.guests", icon: IconId, permission: "guests.view" },
+  { path: "/esti", label: "nav.esti", icon: IconFileExport, permission: "guests.esti" },
   { path: "/invoices", label: "nav.invoices", icon: IconFileInvoice, permission: "invoices.view" },
   {
     path: "/reports",

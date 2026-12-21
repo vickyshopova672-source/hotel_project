@@ -10,6 +10,7 @@ from django.db.models import Min
 from apps.audit.models import AuditEventType
 from apps.audit.services import record_event
 from apps.core.services import save_record
+from apps.esti.models import EstiFile, EstiRow
 from apps.organizations.models import InvoiceBook
 from apps.parties.models import Client
 from apps.reservations.models import (
@@ -30,6 +31,8 @@ ACTIVITY = (
     Invoice,
     Charge,
     Payment,
+    EstiRow,
+    EstiFile,
     Guest,
     RoomStay,
     ReservedNight,
