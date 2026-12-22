@@ -1,7 +1,7 @@
 """Reports for the work in the hotel: the day, occupancy and the tourist tax."""
 
 from collections import Counter, defaultdict
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 
 from django.db.models import Count, Sum
@@ -31,6 +31,7 @@ from .table import (
     total_of,
 )
 
+ADULT_AGE = 18
 # An inquiry only keeps a room: nothing is sold yet.
 SOLD = (Status.CONFIRMED, *HOSTED)
 
@@ -91,18 +92,33 @@ def _stays_table(title: str, stays: list[ReservedRoom]) -> Table:
     return Table(title, columns, rows, total=total, link_to=LinkTo.RESERVATION)
 
 
+def _eaters(stay: ReservedRoom, night: date) -> tuple[int, int]:
+    """Adults and children: those who have come, or by the reservation while that is not known."""
+    guests = stay.guests_on(night)
+    if guests is None:
+        return stay.adults, len(stay.children_ages)
+    minors = sum(1 for guest in guests if guest.birth_date and _age(guest.birth_date, night) < ADULT_AGE)
+    children = min(minors, len(stay.children_ages))
+    return len(guests) - children, children
+
+
+def _age(born: date, on: date) -> int:
+    return on.year - born.year - ((on.month, on.day) < (born.month, born.day))
+
+
 def _meals_table(query: Query, stays: list[ReservedRoom]) -> Table:
     slept_here = [stay for stay in stays if stay.arrival < query.start]
     will_sleep = [stay for stay in stays if stay.departure > query.start]
+    last_night = query.start - timedelta(days=1)
     rows = []
-    for title, field, guests in (
-        (_("Breakfast"), "breakfast", slept_here),
-        (_("Lunch"), "lunch", slept_here),
-        (_("Dinner"), "dinner", will_sleep),
+    for title, field, guests, night in (
+        (_("Breakfast"), "breakfast", slept_here, last_night),
+        (_("Lunch"), "lunch", slept_here, last_night),
+        (_("Dinner"), "dinner", will_sleep, query.start),
     ):
         eating = [stay for stay in guests if getattr(stay.rate_plan.meal_plan, field)]
-        adults = sum(stay.adults for stay in eating)
-        children = sum(len(stay.children_ages) for stay in eating)
+        counts = [_eaters(stay, night) for stay in eating]
+        adults, children = sum(count[0] for count in counts), sum(count[1] for count in counts)
         rows.append(Row([title, adults, children, adults + children]))
     return Table(
         _("Meals included in the price"),
@@ -120,6 +136,7 @@ def daily(query: Query) -> list[Table]:
         ReservedRoom.objects.keeping_rooms()
         .filter(reservation__property=query.hotel, arrival__lte=today, departure__gte=today)
         .select_related("reservation__client", "room_type", "room", "rate_plan__meal_plan")
+        .prefetch_related("guests")
     )
     stays.sort(key=lambda stay: (stay.room is None, stay.room.number_key if stay.room else "", stay.pk))
     return [
@@ -210,35 +227,38 @@ def tourist_tax(query: Query) -> list[Table]:
     )
     rates = list(TouristTaxRate.objects.filter(property=query.hotel).order_by("-valid_from"))
     persons: Counter = Counter()  # person-nights by amount of the tax
-    without_rate = 0
+    without_rate = agreed = 0
     registered: Counter = Counter()  # person-nights by citizenship
     guests: Counter = Counter()
     for stay in stays:
         days = [night.day for night in stay.nights.all() if query.start <= night.day <= end]
+        agreed += stay.expected_guests * len(days)
         for night in days:
             rate = next((rate for rate in rates if rate.valid_from <= night), None)
             if rate:
-                persons[rate.amount] += stay.expected_guests
+                persons[rate.amount] += stay.persons_on(night)
             else:
-                without_rate += stay.expected_guests
+                without_rate += stay.persons_on(night)
         for guest in stay.guests.all():
-            if days and guest.arrived_at:
+            slept = sum(guest.slept_on(night) for night in days)
+            if slept:
                 guests[guest.citizenship] += 1
-                registered[guest.citizenship] += len(days)
+                registered[guest.citizenship] += slept
 
     tax_rows = [Row([amount, count, amount * count]) for amount, count in sorted(persons.items())]
-    tax_note = _("By the number of guests in the reservations, as in the invoices.")
+    tax_note = _(
+        "By the guests who have come, as in the invoices. For tonight: by the reservations, more may come."
+    )
     if without_rate:
         tax_rows.append(Row([None, without_rate, None]))
         tax_note += " " + _("There is no tax rate for some of the nights: enter it in the hotel.")
-    all_nights = persons.total() + without_rate
 
     country_note = _("From the register of guests.")
-    if registered.total() != all_nights:
+    if registered.total() != agreed:
         country_note += " " + _(
             "The register has %(registered)s person-nights and the reservations have %(expected)s. "
             "Check whether all guests are entered."
-        ) % {"registered": registered.total(), "expected": all_nights}
+        ) % {"registered": registered.total(), "expected": agreed}
     names = {
         country.code: country.name_in(get_language())
         for country in Country.all_objects.filter(code__in=list(guests))
@@ -250,7 +270,11 @@ def tourist_tax(query: Query) -> list[Table]:
             _("Tourist tax"),
             [money(_("Per person and night")), number(_("Person-nights")), money(_("Tax"))],
             tax_rows,
-            total=[None, all_nights, total_of(amount * count for amount, count in persons.items())],
+            total=[
+                None,
+                persons.total() + without_rate,
+                total_of(amount * count for amount, count in persons.items()),
+            ],
             note=tax_note,
         ),
         Table(

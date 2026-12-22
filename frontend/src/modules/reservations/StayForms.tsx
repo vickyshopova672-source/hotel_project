@@ -3,12 +3,14 @@ import { isNotEmpty, useForm } from "@mantine/form";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
+import { usePermissions } from "../../auth/permissions";
 import { FormModal } from "../../crud/FormModal";
 import { useLabels } from "../../i18n/useLabels";
 import { toIso } from "../pricing/dates";
 import {
   checkOut,
   fetchFreeRooms,
+  guests,
   moveGuests,
   type Reservation,
   type ReservedRoom,
@@ -64,6 +66,12 @@ export function CheckOutForm({ reservation, room, onClose }: CheckOutFormProps) 
   const form = useForm({ initialValues: { charge_unused: false } });
   const isEarlier = toIso(new Date()) < room.departure;
   const unpaid = Number(reservation.balance);
+  const { data: expected } = useQuery({
+    queryKey: [guests.key, "list", { reserved_room: room.id, state: "expected" }],
+    queryFn: () => guests.list({ page: 1, page_size: 100, reserved_room: room.id, state: "expected" }),
+    enabled: usePermissions()("guests.view"),
+  });
+  const neverCame = (expected?.results ?? []).map(({ full_name }) => full_name).join(", ");
   return (
     <FormModal
       title={t("stays.checkOutTitle", { number: room.room_number ?? "" })}
@@ -73,6 +81,11 @@ export function CheckOutForm({ reservation, room, onClose }: CheckOutFormProps) 
       onClose={onClose}
       onSubmit={(values) => checkOut(room.id, values.charge_unused)}
     >
+      {neverCame && (
+        <Alert color="orange" title={t("stays.neverCame", { names: neverCame })}>
+          {t("stays.neverCameHint")}
+        </Alert>
+      )}
       {unpaid > 0 && (
         <Alert color="orange" role="alert">
           {t("stays.unpaid", { amount: formatMoney(reservation.balance) })}

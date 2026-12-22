@@ -39,6 +39,9 @@ follow from the decisions are in `AGENTS.md` and in the module files.
 * **No overbooking.** Refused by the program.
 * **An inquiry frees the room by itself** after its term, by the query and not by a job, so nothing depends on a job that has
   stopped.
+* **One guest is enough for the check-in, and the price does not change**: the room is kept for all of them. The tourist tax and
+  the meals follow those who really came. That must be confirmed by an accountant.
+* **Missed nights are paid unless the reception says otherwise**, because the room was kept.
 * **A guest does not have to pay before leaving.** The program warns, the reception decides.
 * **Payment and invoice are separate.** They often do not match one to one (advances, several companies).
 * **Services and penalties are never deleted**, only cancelled with a reason.

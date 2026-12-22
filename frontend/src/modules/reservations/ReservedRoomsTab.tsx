@@ -94,10 +94,10 @@ export function ReservedRoomsTab({ reservation }: { reservation: Reservation }) 
     }
     const isDue = room.status === "confirmed" && room.arrival <= toIso(new Date());
     return [
-      ...(isDue && canEnterGuests
+      ...(room.status === "confirmed" && canEnterGuests
         ? [
             {
-              label: t("stays.checkIn"),
+              label: isDue ? t("stays.checkIn") : t("stays.cameEarlier"),
               icon: <IconDoorEnter size={16} />,
               onClick: () => setDialog({ type: "checkIn", room }),
             },
@@ -180,7 +180,9 @@ export function ReservedRoomsTab({ reservation }: { reservation: Reservation }) 
               <>
                 {guestsText(room)}
                 <Text size="xs" c="dimmed">
-                  {t("guests.entered", { total: room.guest_count })}
+                  {room.status === "checked_in"
+                    ? t("guests.present", { total: room.present_count })
+                    : t("guests.entered", { total: room.guest_count })}
                 </Text>
               </>
             ),

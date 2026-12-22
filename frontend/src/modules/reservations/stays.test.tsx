@@ -40,6 +40,7 @@ const room = {
   manual_price_reason: "",
   nights: [],
   guest_count: 0,
+  present_count: 0,
   room_stays: [],
   checked_in_at: null,
   checked_out_at: null,
@@ -84,6 +85,7 @@ const guest = {
   reservation: RESERVATION,
   reservation_number: 17,
   room_number: "101",
+  room_status: "confirmed",
   departure: day(2),
   client: null,
   full_name: "Иван Петров",
@@ -177,7 +179,7 @@ describe("check-in", () => {
     });
     await press("Настани");
     const checkIn = within(await dialog(/^Настаняване/));
-    await checkIn.findByText(/Въведени гости: 0 от 1/);
+    await checkIn.findByText("Добавете поне един гост, който е дошъл.");
     expect(checkIn.getByRole("button", { name: "Настани" })).toBeDisabled();
 
     await press("Добави гост", checkIn);
@@ -198,7 +200,78 @@ describe("check-in", () => {
     expect(checkIn.getByText("Липсва: Номер на документа, Издаден на")).toBeInTheDocument();
     await press("Настани", checkIn);
     await screen.findByText("Гостите са настанени.");
-    expect(bodies(requests, `${ROOM_URL}check-in/`)).toHaveLength(1);
+    expect(bodies(requests, `${ROOM_URL}check-in/`)).toEqual([{ guests: [GUEST], from_today: false }]);
+  });
+
+  const forTwo = { ...room, adults: 2, price: "300.00" };
+  const two = [guest, { ...guest, id: EARLIER, full_name: "Анна Петрова" }];
+
+  it("is possible when only one of the guests has come", async () => {
+    const requests = open(PATH, {
+      [`GET ${ROOM_URL}`]: () => json(forTwo),
+      "GET /api/v1/guests/": () => page(two),
+      [`POST ${ROOM_URL}check-in/`]: () => json(staying),
+    });
+    await press("Настани");
+    const checkIn = within(await dialog(/^Настаняване/));
+    await userEvent.click(await checkIn.findByRole("checkbox", { name: "Анна Петрова е тук" }));
+    expect(checkIn.getByText("Очакват се още: 1")).toBeInTheDocument();
+    await userEvent.click(checkIn.getByRole("checkbox", { name: "Иван Петров е тук" }));
+    expect(checkIn.getByRole("button", { name: "Настани" })).toBeDisabled();
+    await userEvent.click(checkIn.getByRole("checkbox", { name: "Иван Петров е тук" }));
+    await press("Настани", checkIn);
+    await waitFor(() =>
+      expect(bodies(requests, `${ROOM_URL}check-in/`)).toEqual([{ guests: [GUEST], from_today: false }]),
+    );
+  });
+
+  it("shows the new price when they come earlier, and asks for another room if theirs is taken", async () => {
+    const early = { ...forTwo, arrival: day(2), departure: day(5) };
+    const requests = open(PATH, {
+      [`GET /api/v1/reservations/${RESERVATION}/`]: () => json({ ...reservation, rooms: [early] }),
+      [`GET ${ROOM_URL}`]: () => json(early),
+      [`GET ${ROOM_URL}arrival-today/`]: () =>
+        json({
+          nights: 2,
+          amount: "150.00",
+          price: "450.00",
+          problem: "",
+          free_rooms: [{ id: R201, number: "201", floor: 2, room_type_name: "Двойна", amenities: [] }],
+        }),
+      "GET /api/v1/guests/": () => page(two),
+      [`POST ${ROOM_URL}check-in/`]: () => json(staying),
+    });
+    await press("Дойдоха по-рано");
+    const checkIn = within(await dialog(/^Настаняване/));
+    expect(await checkIn.findByText(/Добавени нощувки: 2, за 150,00/)).toHaveTextContent("450,00");
+    expect(checkIn.getByRole("button", { name: "Настани от днес" })).toBeDisabled();
+    await userEvent.click(checkIn.getByRole("combobox", { name: /Стая/ }));
+    await userEvent.click(await screen.findByRole("option", { name: "201" }));
+    await press("Настани от днес", checkIn);
+    await waitFor(() =>
+      expect(bodies(requests, `${ROOM_URL}check-in/`)).toEqual([
+        { guests: [GUEST, EARLIER], from_today: true, room: R201 },
+      ]),
+    );
+  });
+
+  it("asks whether the missed nights are paid when they come later", async () => {
+    const late = { ...forTwo, arrival: day(-1) };
+    const requests = open(PATH, {
+      [`GET ${ROOM_URL}`]: () => json(late),
+      [`GET ${ROOM_URL}arrival-today/`]: () =>
+        json({ nights: -1, amount: "-100.00", price: "200.00", problem: "", free_rooms: [] }),
+      "GET /api/v1/guests/": () => page(two),
+      [`POST ${ROOM_URL}check-in/`]: () => json(staying),
+    });
+    await press("Настани");
+    const checkIn = within(await dialog(/^Настаняване/));
+    expect(await checkIn.findByRole("radio", { name: /^Да, престоят остава 300,00/ })).toBeChecked();
+    await userEvent.click(checkIn.getByRole("radio", { name: /^Не, престоят става 200,00/ }));
+    await press("Настани", checkIn);
+    await waitFor(() =>
+      expect(bodies(requests, `${ROOM_URL}check-in/`)).toMatchObject([{ from_today: true }]),
+    );
   });
 
   it("fills the form from an earlier stay without showing the numbers", async () => {
@@ -303,6 +376,17 @@ describe("during the stay", () => {
 });
 
 describe("register of guests", () => {
+  it("marks a guest who comes later", async () => {
+    const requests = open("/guests", {
+      "GET /api/v1/guests/": () => page([{ ...guest, room_status: "checked_in" }]),
+      [`POST /api/v1/guests/${GUEST}/arrive/`]: () => json(guest),
+    });
+    await screen.findByText("очаква се");
+    await press("Иван Петров пристигна");
+    await screen.findByText("Гостът е отбелязан като пристигнал.");
+    expect(bodies(requests, `/api/v1/guests/${GUEST}/arrive/`)).toHaveLength(1);
+  });
+
   it("shows whole numbers only on request", async () => {
     const requests = open("/guests", {
       "GET /api/v1/guests/": () => page([guest]),

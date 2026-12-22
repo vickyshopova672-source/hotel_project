@@ -376,14 +376,8 @@ msgstr "Това е единственият гост в стаята. Осво�
 msgid "The previous guests of room %(number)s have not been checked out."
 msgstr "Предишните гости на стая %(number)s още не са напуснали."
 
-msgid "Enter all guests: %(expected)s are expected and %(entered)s entered."
-msgstr "Въведете всички гости: очакват се %(expected)s, въведени са %(entered)s."
-
 msgid "Only a confirmed reservation can be checked in."
 msgstr "Може да се настани само потвърдена резервация."
-
-msgid "The arrival is on another date. If the guests came earlier, change it first."
-msgstr "Пристигането е на друга дата. Ако гостите са дошли по-рано, първо я променете."
 
 msgid "The dates of the stay have passed."
 msgstr "Датите на престоя са минали."
@@ -942,9 +936,6 @@ msgstr "По дни"
 msgid "Night of"
 msgstr "Нощта на"
 
-msgid "By the number of guests in the reservations, as in the invoices."
-msgstr "По броя гости в резервациите, както е във фактурите."
-
 msgid "There is no tax rate for some of the nights: enter it in the hotel."
 msgstr "За част от нощувките няма ставка на данъка: въведете я в хотела."
 
@@ -1234,3 +1225,30 @@ msgstr "отстъпки за деца"
 
 msgid "This is the age group of the adults."
 msgstr "Това е групата на възрастните."
+
+msgid "More guests have been entered than the reservation is for. Change the number of guests."
+msgstr "Въведени са повече гости, отколкото са в резервацията. Променете броя на гостите."
+
+msgid "The guest is in another room."
+msgstr "Гостът е в друга стая."
+
+msgid "Enter at least one guest who has arrived."
+msgstr "Изберете поне един гост, който е пристигнал."
+
+msgid "The arrival is on another date."
+msgstr "Пристигането е на друга дата."
+
+msgid "No room is free for the whole stay."
+msgstr "Няма стая, която да е свободна през целия престой."
+
+msgid "The room has not been checked in."
+msgstr "Стаята още не е настанена."
+
+msgid "The guest has already arrived."
+msgstr "Гостът вече е пристигнал."
+
+msgid "This is the only guest in the room. Take back the check-in."
+msgstr "Това е единственият гост в стаята. Отменете настаняването."
+
+msgid "By the guests who have come, as in the invoices. For tonight: by the reservations, more may come."
+msgstr "По пристигналите гости, както във фактурите. За тази нощ: по резервациите, защото може да дойдат още."

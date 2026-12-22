@@ -138,6 +138,22 @@ def distribute(total: Decimal, weights: list[Decimal | None]) -> list[Decimal]:
     return parts
 
 
+def price_new_nights(reserved: ReservedRoom, days: list[date]) -> list[ReservedNight]:
+    """By the price list, to be added to a stay whose other nights do not change."""
+    offer = calculate_nights(
+        reserved.room_type,
+        reserved.rate_plan,
+        days,
+        adults=reserved.adults,
+        children_ages=reserved.children_ages,
+    )
+    if offer.problems:
+        raise ValidationError({"rate_plan": " ".join(offer.problems)})
+    return [
+        ReservedNight(day=night.day, calculated=night.total, amount=night.total) for night in offer.nights
+    ]
+
+
 def _price_nights(reserved: ReservedRoom, previous: ReservedRoom | None) -> list[ReservedNight]:
     """Nights agreed earlier keep their price, unless the room type, the plan or the guests change.
 

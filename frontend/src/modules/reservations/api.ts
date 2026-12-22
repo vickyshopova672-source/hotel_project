@@ -72,8 +72,15 @@ export const cancelCharge = (id: string, reason: string) =>
 export const reopenRoom = (id: string) =>
   unwrap(api.POST("/api/v1/reserved-rooms/{public_id}/reopen/", byId(id)));
 
-export const checkIn = (id: string) =>
-  unwrap(api.POST("/api/v1/reserved-rooms/{public_id}/check-in/", byId(id)));
+/** What happens if the stay begins today instead of on the agreed day. Saves nothing. */
+export type ArrivalToday = Schemas["ArrivalToday"];
+export const fetchArrivalToday = (id: string) =>
+  unwrap(api.GET("/api/v1/reserved-rooms/{public_id}/arrival-today/", byId(id)));
+export const checkIn = (id: string, body: Schemas["CheckInRequest"]) =>
+  unwrap(api.POST("/api/v1/reserved-rooms/{public_id}/check-in/", { ...byId(id), body }));
+export const guestArrives = (id: string) => unwrap(api.POST("/api/v1/guests/{public_id}/arrive/", byId(id)));
+export const undoGuestArrives = (id: string) =>
+  unwrap(api.POST("/api/v1/guests/{public_id}/undo-arrive/", byId(id)));
 export const undoCheckIn = (id: string) =>
   unwrap(api.POST("/api/v1/reserved-rooms/{public_id}/undo-check-in/", byId(id)));
 export const moveGuests = (id: string, room: string) =>

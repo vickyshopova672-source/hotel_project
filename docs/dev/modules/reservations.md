@@ -19,10 +19,16 @@ The centre of the system: reservations, room chart, guests, check-in, payments, 
 
 ## Guests and stays
 
-* Check-in: only confirmed, on or after the day of arrival, with a room number, with **all** guests entered, in an empty room.
+* Check-in: only confirmed, with a room number, with **at least one** guest who has come, in an empty room. The others are
+  expected (`arrived_at` empty) and arrive one by one. Whoever is entered during the stay has arrived.
+* On another day than agreed, `check_in(from_today=True)` moves the arrival. Earlier: the added nights are by the price list, also
+  with an agreed price. Later: the missed nights are dropped; without it they are paid. `arrival_today()` shows it in advance.
+* Who never came by the check-out is forgotten. Undoing the check-out does not bring the data back.
+* `guests_on()` says who slept here on a night, for the tax and the meals. Before the check-in, and from tonight on, it goes by the
+  reservation, because more people may come. Who comes before 6 o'clock has slept here the previous night.
 * Check-out warns about an unpaid amount but does not stop. Leaving earlier frees the rest of the nights; the user chooses
   whether they are paid. After check-in only the departure, the guests and the price can change.
-* Check-in and check-out can be taken back only on the same day.
+* Check-in, check-out and an arrival can be taken back only on the same day. A moved day of arrival stays moved.
 * `Guest` is the register by art. 116 of the Tourism Act. The data is copied for every stay, so the register shows it as it was.
   The first guest is filled in from the client of the reservation.
 * Personal and document numbers are encrypted and masked in the API. Only `reveal` gives them, with `guests.documents`, and

@@ -152,6 +152,38 @@ describe("services", () => {
     );
   });
 
+  it("says why a typed service disappears, and keeps a chosen one", async () => {
+    const { user } = open(`/reservations/${RESERVATION}?tab=charges`);
+    await user.click(await screen.findByRole("button", { name: "Добави услуга" }));
+    const dialog = within(await screen.findByRole("dialog"));
+    const service = dialog.getByRole("combobox", { name: /^Услуга/ });
+    await user.type(service, "Масаж");
+    await user.tab();
+    expect(service).toHaveValue("");
+    expect(dialog.getByText("„Масаж“ го няма в списъка. Изберете от него.")).toBeVisible();
+
+    await user.type(service, "парк");
+    await user.click(await screen.findByRole("option", { name: "Паркинг · Рецепция" }));
+    await user.tab();
+    await user.type(dialog.getByRole("textbox", { name: /^Количество/ }), "2");
+    expect(service).toHaveValue("Паркинг · Рецепция");
+    expect(dialog.queryByText(/го няма в списъка/)).toBeNull();
+  });
+
+  it("have to be entered in the hotel first", async () => {
+    const { user } = open(
+      `/reservations/${RESERVATION}?tab=charges`,
+      { "GET /api/v1/charges/services/": () => json([]) },
+      ["services.view"],
+    );
+    await user.click(await screen.findByRole("button", { name: "Добави услуга" }));
+    expect(await screen.findByText(/Този хотел още не предлага услуги/)).toBeVisible();
+    expect(screen.getByRole("link", { name: "Към услугите на хотела" })).toHaveAttribute(
+      "href",
+      `/hotels/${HOTEL}?tab=services`,
+    );
+  });
+
   it("are cancelled with a reason", async () => {
     const { requests, user } = open(`/reservations/${RESERVATION}?tab=charges`, {
       [`POST /api/v1/charges/${CHARGE}/cancel/`]: () => json({ ...parking, is_cancelled: true }),

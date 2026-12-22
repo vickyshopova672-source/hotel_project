@@ -81,16 +81,16 @@ def rooms_to_invoice(reservation: Reservation) -> list[ReservedRoom]:
         ).values_list("reserved_room_id", flat=True)
     )
     rooms = reservation.rooms.exclude(status__in=DROPPED).select_related("room_type", "room")
-    return [room for room in rooms.prefetch_related("nights") if room.pk not in done]
+    return [room for room in rooms.prefetch_related("nights", "guests") if room.pk not in done]
 
 
 def _tourist_tax(reserved: ReservedRoom, rates: list[TouristTaxRate]) -> Counter:
-    """How many person-nights there are for each amount of the tax."""
+    """How many person-nights there are for each amount of the tax. After the check-in: of those who came."""
     persons: Counter = Counter()
     for night in reserved.nights.all():
         rate = next((rate for rate in rates if rate.valid_from <= night.day), None)
         if rate and rate.amount:
-            persons[rate.amount] += reserved.expected_guests
+            persons[rate.amount] += reserved.persons_on(night.day)
     return persons
 
 

@@ -13,7 +13,7 @@ dates. The agreed prices are stored: later changes of the price list do not affe
 """
 
 from builtins import property as computed  # ``property`` is a field of Reservation
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 from django.core.validators import MinValueValidator
@@ -53,6 +53,9 @@ class Status(models.TextChoices):
 OPEN = (Status.INQUIRY, Status.CONFIRMED)
 HOSTED = (Status.CHECKED_IN, Status.CHECKED_OUT)
 DROPPED = (Status.CANCELLED, Status.NO_SHOW)
+
+# Who comes before this hour has slept here the previous night.
+NIGHT_ENDS = timedelta(hours=6)
 
 
 class Source(models.TextChoices):
@@ -237,6 +240,25 @@ class ReservedRoom(BaseModel):
     @property
     def guest_count(self) -> int:
         return len(self.guests.all())
+
+    @property
+    def present_count(self) -> int:
+        return sum(1 for guest in self.guests.all() if guest.arrived_at and not guest.left_at)
+
+    def guests_on(self, night: date) -> "list[Guest] | None":
+        """Who slept here that night, for the tourist tax and the meals.
+
+        None if it is not known yet: before the check-in, and from tonight on, when more may come.
+        """
+        if self.status not in HOSTED:
+            return None
+        if self.status == Status.CHECKED_IN and night >= timezone.localdate():
+            return None
+        return [guest for guest in self.guests.all() if guest.slept_on(night)]
+
+    def persons_on(self, night: date) -> int:
+        guests = self.guests_on(night)
+        return self.expected_guests if guests is None else len(guests)
 
 
 class ReservedNight(models.Model):
@@ -435,6 +457,16 @@ class Guest(BaseModel):
     def full_name(self) -> str:
         names = " ".join(filter(None, [self.first_name, self.middle_name, self.last_name]))
         return names or _now("Anonymized guest")
+
+    def slept_on(self, night: date) -> bool:
+        """Everyone who came stays for at least one night, as the reservation does."""
+        if self.arrived_at is None:
+            return False
+        first = timezone.localdate(self.arrived_at - NIGHT_ENDS)
+        if self.left_at is None:
+            return first <= night
+        came, left = timezone.localdate(self.arrived_at), timezone.localdate(self.left_at)
+        return first <= night < max(left, came + timedelta(days=1))
 
     @property
     def personal_number_masked(self) -> str:

@@ -96,6 +96,7 @@ class NewReservedRoomSerializer(serializers.ModelSerializer):
             "manual_price_reason",
             "nights",
             "guest_count",
+            "present_count",
             "room_stays",
             "cancellation_penalty",
             "no_show_penalty",
@@ -145,6 +146,36 @@ class FreeRoomSerializer(serializers.ModelSerializer):
 
 class MoveSerializer(serializers.Serializer):
     room = room_field()
+
+
+class CheckInSerializer(serializers.Serializer):
+    guests = PublicIdRelatedField(
+        queryset=Guest.objects.all(),
+        scope=in_scope(Guest, "reserved_room__reservation__property"),
+        many=True,
+        required=False,
+        help_text="Those who have arrived; the others are expected. Without it: all that are entered.",
+    )
+    from_today = serializers.BooleanField(
+        default=False,
+        help_text="Changes the arrival to today: adds the nights before it, or drops the missed ones.",
+    )
+    room = PublicIdRelatedField(
+        queryset=Room.objects.all(),
+        scope=in_scope(Room),
+        required=False,
+        help_text="Instead of the one given.",
+    )
+
+
+class ArrivalTodaySerializer(serializers.Serializer):
+    """What happens if the stay begins today instead of on the agreed day."""
+
+    nights = serializers.IntegerField(help_text="Added nights; below zero: missed and not paid.")
+    amount = serializers.DecimalField(max_digits=10, decimal_places=2, help_text="Change of the price.")
+    price = serializers.DecimalField(max_digits=10, decimal_places=2, help_text="The new price of the stay.")
+    problem = serializers.CharField(help_text="Why it is not possible; empty if it is.")
+    free_rooms = FreeRoomSerializer(many=True)
 
 
 class CheckOutSerializer(serializers.Serializer):
@@ -413,6 +444,9 @@ class GuestSerializer(CreateOnlyFieldsMixin, serializers.ModelSerializer):
         source="reserved_room.room.number", read_only=True, default=None, allow_null=True
     )
     departure = serializers.DateField(source="reserved_room.departure", read_only=True)
+    room_status = serializers.ChoiceField(
+        source="reserved_room.status", choices=Status.choices, read_only=True
+    )
 
     class Meta:
         model = Guest
@@ -422,6 +456,7 @@ class GuestSerializer(CreateOnlyFieldsMixin, serializers.ModelSerializer):
             "reservation",
             "reservation_number",
             "room_number",
+            "room_status",
             "departure",
             "client",
             "copy_from",

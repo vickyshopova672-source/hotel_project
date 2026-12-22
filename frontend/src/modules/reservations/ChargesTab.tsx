@@ -1,11 +1,13 @@
-import { Badge, NumberInput, Select, SimpleGrid, Text, TextInput } from "@mantine/core";
+import { Alert, Anchor, Badge, NumberInput, Select, SimpleGrid, Text, TextInput } from "@mantine/core";
 import { isNotEmpty, useForm } from "@mantine/form";
 import { IconX } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
 import { usePermissions } from "../../auth/permissions";
+import { ListSelect } from "../../components/ListSelect";
 import { FormModal } from "../../crud/FormModal";
 import { ResourcePage } from "../../crud/ResourcePage";
 import { useLabels } from "../../i18n/useLabels";
@@ -125,10 +127,11 @@ function defaultDay({ arrival, departure }: Reservation) {
 function ChargeForm({ reservation, charge, onClose }: ChargeFormProps) {
   const { t } = useTranslation();
   const { label, formatMoney } = useLabels();
-  const mayChangePrice = usePermissions()("reservations.price");
+  const can = usePermissions();
+  const mayChangePrice = can("reservations.price");
   const ageGroups = useAgeGroupOptions();
   const isPenalty = charge?.kind === "penalty";
-  const { data: offers = [] } = useQuery({
+  const { data: offers = [], isSuccess } = useQuery({
     queryKey: [charges.key, "services", reservation.property],
     queryFn: () => fetchServiceOffers(reservation.property),
     enabled: !isPenalty,
@@ -175,10 +178,25 @@ function ChargeForm({ reservation, charge, onClose }: ChargeFormProps) {
     >
       {!isPenalty && (
         <>
-          <Select
+          {isSuccess && offers.length === 0 && (
+            <Alert color="yellow">
+              {t("charges.noServices")}{" "}
+              {can("services.view") && (
+                <Anchor
+                  component={Link}
+                  // In a new tab: what is entered here stays.
+                  target="_blank"
+                  to={`/hotels/${reservation.property}?tab=services`}
+                  size="sm"
+                >
+                  {t("charges.openServices")}
+                </Anchor>
+              )}
+            </Alert>
+          )}
+          <ListSelect
             label={t("fields.service")}
             required
-            searchable
             data={offers.map((item) => ({
               value: item.id,
               label: `${item.name} · ${item.outlet_name}`,

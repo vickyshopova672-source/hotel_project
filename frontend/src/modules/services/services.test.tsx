@@ -109,6 +109,12 @@ describe("services", () => {
     expect(await screen.findByText(/Първо добавете обект/)).toBeInTheDocument();
   });
 
+  it("says that the shared list is empty", async () => {
+    open(`/hotels/${HOTEL}?tab=services`, { "GET /api/v1/services/options/": () => json([]) });
+    await userEvent.click(await screen.findByRole("button", { name: "Добави услуга" }));
+    expect(await screen.findByText(/Списъкът с услуги е празен/)).toBeInTheDocument();
+  });
+
   it("adds a price for an age group and shows the error of the server", async () => {
     let attempts = 0;
     const requests = open(`/hotels/${HOTEL}/services/h1`, {

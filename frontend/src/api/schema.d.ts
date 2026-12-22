@@ -1748,6 +1748,23 @@ export interface paths {
         patch: operations["guests_partial_update"];
         trace?: never;
     };
+    "/api/v1/guests/{public_id}/arrive/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description This guest comes later than the others in the room. */
+        post: operations["guests_arrive_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/guests/{public_id}/history/": {
         parameters: {
             query?: never;
@@ -1810,6 +1827,23 @@ export interface paths {
         put?: never;
         /** @description The whole personal number and document number. Every time is written in the log. */
         post: operations["guests_reveal_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guests/{public_id}/undo-arrive/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The register of guests. Whole numbers are returned only by ``reveal``. */
+        post: operations["guests_undo_arrive_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3930,6 +3964,23 @@ export interface paths {
          *     ``?deleted=true`` lists only them.
          */
         patch: operations["reserved_rooms_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/reserved-rooms/{public_id}/arrival-today/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description For guests who come earlier or later: the new price, before it is confirmed. */
+        get: operations["reserved_rooms_arrival_today_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/reserved-rooms/{public_id}/cancel/": {
@@ -6418,6 +6469,24 @@ export interface components {
             /** Format: uuid */
             category: string;
         };
+        /** @description What happens if the stay begins today instead of on the agreed day. */
+        ArrivalToday: {
+            /** @description Added nights; below zero: missed and not paid. */
+            nights: number;
+            /**
+             * Format: decimal
+             * @description Change of the price.
+             */
+            amount: string;
+            /**
+             * Format: decimal
+             * @description The new price of the stay.
+             */
+            price: string;
+            /** @description Why it is not possible; empty if it is. */
+            problem: string;
+            free_rooms: components["schemas"]["FreeRoom"][];
+        };
         AuditEvent: {
             readonly id: number;
             /** Format: date-time */
@@ -6658,6 +6727,20 @@ export interface components {
             readonly name: string;
             /** @description For every night in turn. */
             free: number[];
+        };
+        CheckInRequest: {
+            /** @description Those who have arrived; the others are expected. Without it: all that are entered. */
+            guests?: string[];
+            /**
+             * @description Changes the arrival to today: adds the nights before it, or drops the missed ones.
+             * @default false
+             */
+            from_today: boolean;
+            /**
+             * Format: uuid
+             * @description Instead of the one given.
+             */
+            room?: string;
         };
         CheckOutRequest: {
             /**
@@ -7116,6 +7199,7 @@ export interface components {
             readonly reservation: string;
             readonly reservation_number: number;
             readonly room_number: string | null;
+            readonly room_status: components["schemas"]["RoomStatusEnum"];
             /** Format: date */
             readonly departure: string;
             /** Format: uuid */
@@ -7653,6 +7737,7 @@ export interface components {
             readonly nights: components["schemas"]["ReservedNight"][];
             /** @description Entered in the register. */
             readonly guest_count: number;
+            readonly present_count: number;
             readonly room_stays: components["schemas"]["RoomStay"][];
             /**
              * Format: decimal
@@ -9791,6 +9876,7 @@ export interface components {
             readonly nights: components["schemas"]["ReservedNight"][];
             /** @description Entered in the register. */
             readonly guest_count: number;
+            readonly present_count: number;
             readonly room_stays: components["schemas"]["RoomStay"][];
             /**
              * Format: decimal
@@ -10044,6 +10130,16 @@ export interface components {
              */
             reserved_room?: string | null;
         };
+        /**
+         * @description * `inquiry` - Запитване
+         *     * `confirmed` - Потвърдена
+         *     * `checked_in` - Настанена
+         *     * `checked_out` - Напуснала
+         *     * `cancelled` - Анулирана
+         *     * `no_show` - Неявил се
+         * @enum {string}
+         */
+        RoomStatusEnum: "inquiry" | "confirmed" | "checked_in" | "checked_out" | "cancelled" | "no_show";
         RoomStay: {
             number: string;
             /**
@@ -13512,6 +13608,27 @@ export interface operations {
             };
         };
     };
+    guests_arrive_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Guest"];
+                };
+            };
+        };
+    };
     guests_history_list: {
         parameters: {
             query?: never;
@@ -13592,6 +13709,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GuestNumbers"];
+                };
+            };
+        };
+    };
+    guests_undo_arrive_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Guest"];
                 };
             };
         };
@@ -16552,6 +16690,27 @@ export interface operations {
             };
         };
     };
+    reserved_rooms_arrival_today_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArrivalToday"];
+                };
+            };
+        };
+    };
     reserved_rooms_cancel_create: {
         parameters: {
             query?: never;
@@ -16588,7 +16747,13 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CheckInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CheckInRequest"];
+                "multipart/form-data": components["schemas"]["CheckInRequest"];
+            };
+        };
         responses: {
             200: {
                 headers: {

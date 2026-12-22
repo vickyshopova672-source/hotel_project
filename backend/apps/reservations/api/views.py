@@ -39,8 +39,10 @@ from apps.reservations.models import (
 from apps.reservations.selectors import room_chart
 
 from .serializers import (
+    ArrivalTodaySerializer,
     ChargeSerializer,
     ChartPeriodSerializer,
+    CheckInSerializer,
     CheckOutSerializer,
     FreeRoomSerializer,
     GuestNumbersSerializer,
@@ -279,10 +281,18 @@ class ReservedRoomViewSet(ReservationPartViewSet):
         services.reopen_room(self.get_object())
         return self._changed()
 
-    @extend_schema(request=None, responses={200: ReservedRoomSerializer})
+    @extend_schema(responses={200: ArrivalTodaySerializer}, filters=False)
+    @action(detail=True, methods=["get"], url_path="arrival-today", pagination_class=None, filter_backends=[])
+    def arrival_today(self, request, *args, **kwargs):
+        """For guests who come earlier or later: the new price, before it is confirmed."""
+        return Response(ArrivalTodaySerializer(stays.arrival_today(self.get_object())).data)
+
+    @extend_schema(request=CheckInSerializer, responses={200: ReservedRoomSerializer})
     @action(detail=True, methods=["post"], url_path="check-in")
     def check_in(self, request, *args, **kwargs):
-        stays.check_in(self.get_object())
+        serializer = CheckInSerializer(data=request.data, context=self.get_serializer_context())
+        serializer.is_valid(raise_exception=True)
+        stays.check_in(self.get_object(), **serializer.validated_data)
         return self._changed()
 
     @extend_schema(request=None, responses={200: ReservedRoomSerializer})
@@ -407,6 +417,19 @@ class GuestViewSet(BaseModelViewSet):
     def reveal(self, request, *args, **kwargs):
         """The whole personal number and document number. Every time is written in the log."""
         return Response(guests.reveal(self.get_object(), request=request))
+
+    @extend_schema(request=None, responses={200: GuestSerializer})
+    @action(detail=True, methods=["post"])
+    def arrive(self, request, *args, **kwargs):
+        """This guest comes later than the others in the room."""
+        guests.arrive(self.get_object())
+        return Response(self.get_serializer(self.get_object()).data)
+
+    @extend_schema(request=None, responses={200: GuestSerializer})
+    @action(detail=True, methods=["post"], url_path="undo-arrive")
+    def undo_arrive(self, request, *args, **kwargs):
+        guests.undo_arrive(self.get_object())
+        return Response(self.get_serializer(self.get_object()).data)
 
     @extend_schema(request=None, responses={200: GuestSerializer})
     @action(detail=True, methods=["post"])

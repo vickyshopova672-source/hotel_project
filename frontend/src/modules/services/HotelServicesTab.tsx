@@ -2,13 +2,20 @@ import { Alert, Select, Switch } from "@mantine/core";
 import { isNotEmpty, useForm } from "@mantine/form";
 import { useTranslation } from "react-i18next";
 
+import { ListSelect } from "../../components/ListSelect";
 import { ActiveBadge } from "../../crud/ActiveBadge";
 import { FormModal } from "../../crud/FormModal";
 import { RecordLink } from "../../crud/RecordLink";
 import { ResourcePage } from "../../crud/ResourcePage";
 import { type HotelService, hotelServices } from "./api";
 import { CurrentPrice } from "./CurrentPrice";
-import { useOutletOptions, useServiceCategoryOptions, useServiceInfo, useServiceOptions } from "./options";
+import {
+  useOutletOptions,
+  useServiceCategoryOptions,
+  useServiceInfo,
+  useServiceOptions,
+  useServicesLoaded,
+} from "./options";
 
 /** What the hotel offers, where, who sells it and the price today. */
 export function HotelServicesTab({ hotelId }: { hotelId: string }) {
@@ -82,6 +89,7 @@ function HotelServiceForm({ record, hotelId, onClose }: HotelServiceFormProps) {
   const { t } = useTranslation();
   const serviceInfo = useServiceInfo();
   const services = useServiceOptions();
+  const loaded = useServicesLoaded();
   const outlets = useOutletOptions(hotelId);
   const form = useForm({
     initialValues: {
@@ -101,14 +109,8 @@ function HotelServiceForm({ record, hotelId, onClose }: HotelServiceFormProps) {
       onClose={onClose}
       onSubmit={(values) => (record ? hotelServices.update(record.id, values) : hotelServices.create(values))}
     >
-      <Select
-        label={t("fields.service")}
-        required
-        searchable
-        data={services}
-        nothingFoundMessage={t("services.noServices")}
-        {...form.getInputProps("service")}
-      />
+      {loaded && services.length === 0 && <Alert color="yellow">{t("services.noServices")}</Alert>}
+      <ListSelect label={t("fields.service")} required data={services} {...form.getInputProps("service")} />
       <Select
         label={t("fields.outlet")}
         description={t("services.outletHint")}

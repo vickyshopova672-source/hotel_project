@@ -6,6 +6,9 @@ import { outlets } from "../organizations/api";
 import { fetchServiceCategories, fetchServices, serviceCategories, services } from "./api";
 
 export const useServiceOptions = () => useOptions(services.key, fetchServices, byId);
+/** Whether an empty list means that there are no services, and not that they are still coming. */
+export const useServicesLoaded = () =>
+  useQuery({ queryKey: [services.key, "options"], queryFn: fetchServices }).isSuccess;
 export const useServiceCategoryOptions = () =>
   useOptions(serviceCategories.key, fetchServiceCategories, byId);
 

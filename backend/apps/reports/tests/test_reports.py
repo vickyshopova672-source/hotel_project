@@ -1,6 +1,6 @@
 """Reports: the numbers, the rights, the chosen period and the Excel file."""
 
-from datetime import timedelta
+from datetime import date, timedelta
 from io import BytesIO
 
 import pytest
@@ -122,15 +122,16 @@ def test_tourist_tax(boss, hotel, stay, tourist_tax):  # noqa: F811
 
     reserved.status = Status.CHECKED_OUT
     reserved.save()
-    common = {"reserved_room": reserved, "sex": "F", "arrived_at": timezone.now()}
+    common = {"reserved_room": reserved, "sex": "F", "arrived_at": timezone.now() - timedelta(days=2)}
     Guest.objects.create(first_name="Мария", last_name="Иванова", citizenship="BG", **common)
     tax, groups, countries = report(boss, "tourist-tax", hotel)
-    assert cells(tax) == [["0.77", "4", "3.08"]]  # 2 people x 2 nights
+    assert cells(tax) == [["0.77", "2", "1.54"]]  # only one has come, for 2 nights
     assert [row[1:] for row in cells(groups)] == [["1", "2"], ["0", "0"]]
-    assert "2" in groups["note"] and "4" in groups["note"]  # one of the guests is not registered
+    assert "2" in groups["note"] and "4" in groups["note"]  # was he not entered?
 
     Guest.objects.create(first_name="Hans", last_name="Muster", citizenship="DE", **common)
-    _tax, groups, countries = report(boss, "tourist-tax", hotel)
+    tax, groups, countries = report(boss, "tourist-tax", hotel)
+    assert cells(tax) == [["0.77", "4", "3.08"]]
     assert [row[1:] for row in cells(groups)] == [["1", "2"], ["1", "2"]]
     assert len(countries["rows"]) == 2
     # Only the nights of the period.
@@ -139,8 +140,29 @@ def test_tourist_tax(boss, hotel, stay, tourist_tax):  # noqa: F811
 
 def test_nights_without_a_tax_rate_are_not_hidden(boss, hotel, stay):  # noqa: F811
     ReservedRoom.objects.update(status=Status.CHECKED_OUT)
+    came = timezone.now() - timedelta(days=2)
+    Guest.objects.create(reserved_room=ReservedRoom.objects.get(), citizenship="BG", arrived_at=came)
     tax = report(boss, "tourist-tax", hotel)[0]
-    assert cells(tax) == [[None, "4", None]]
+    assert cells(tax) == [[None, "2", None]]
+
+
+def test_meals_are_for_those_who_have_come(boss, hotel, stay):  # noqa: F811
+    """Two nights for two; one of them came only for the second night."""
+    reserved = ReservedRoom.objects.get()
+    reserved.status = Status.CHECKED_OUT
+    reserved.save()
+    for number in (2, 1):
+        came = timezone.now().replace(hour=9) - timedelta(days=number)
+        Guest.objects.create(
+            reserved_room=reserved, citizenship="BG", birth_date=date(1980, 1, 1), arrived_at=came
+        )
+
+    def breakfast(start):
+        *_others, meals = report(boss, "daily", hotel, start=start)
+        return cells(meals)[0][1:]
+
+    assert breakfast(-1) == ["1", "0", "1"]
+    assert breakfast(0) == ["2", "0", "2"]
 
 
 # --------------------------------------------------------------------------

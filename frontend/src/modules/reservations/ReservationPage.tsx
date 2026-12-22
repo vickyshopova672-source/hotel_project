@@ -9,7 +9,7 @@ import { RecordPage } from "../../crud/RecordPage";
 import { useAction } from "../../crud/useAction";
 import { useLabels } from "../../i18n/useLabels";
 import { InvoicesTab } from "../invoicing/InvoicesTab";
-import { toIso } from "../pricing/dates";
+import { addDays, toIso } from "../pricing/dates";
 import {
   cancelReservation,
   confirmReservation,
@@ -126,9 +126,10 @@ function Actions({ reservation }: { reservation: Reservation }) {
   const canEnterGuests = usePermissions()("guests.manage");
   const [dialog, setDialog] = useState<"edit" | "cancel" | "checkIn" | "checkOut" | null>(null);
   const today = toIso(new Date());
-  const arriving = reservation.rooms.find(
-    ({ status, arrival }) => status === "confirmed" && arrival <= today,
-  );
+  // In the week before the arrival the guests may come earlier.
+  const soon = toIso(addDays(new Date(), 7));
+  const arriving = reservation.rooms.find(({ status, arrival }) => status === "confirmed" && arrival <= soon);
+  const isEarly = arriving !== undefined && arriving.arrival > today;
   const leaving = reservation.rooms.find(
     ({ status, departure }) => status === "checked_in" && departure <= today,
   );
@@ -148,8 +149,12 @@ function Actions({ reservation }: { reservation: Reservation }) {
         </Button>
       )}
       {arriving && canEnterGuests && (
-        <Button leftSection={<IconDoorEnter size={18} />} onClick={() => setDialog("checkIn")}>
-          {t("stays.checkIn")}
+        <Button
+          variant={isEarly ? "default" : "filled"}
+          leftSection={<IconDoorEnter size={18} />}
+          onClick={() => setDialog("checkIn")}
+        >
+          {isEarly ? t("stays.cameEarlier") : t("stays.checkIn")}
         </Button>
       )}
       {leaving && (

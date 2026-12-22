@@ -233,7 +233,7 @@ def test_check_in(boss, staying):
 
 
 def test_check_in_needs_everything(boss, book, rooms, arriving):
-    assert code(act(boss, arriving, "check-in")) == "guests_missing"
+    assert code(act(boss, arriving, "check-in")) == "no_guests"
     later = book(boss, {"room": str(rooms[1].public_id)})["rooms"][0]
     assert code(act(boss, later, "check-in")) == "arrival_in_future"
     without_room = book(boss, {"arrival": day(0), "departure": day(1)})["rooms"][0]

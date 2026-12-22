@@ -8,5 +8,6 @@ Reports on the screen and in Excel. No models of its own.
   user may see.
 * Turnover is by the day on which the service is given, not when it is paid or invoiced. Invoices are by the day of issue, and
   cancelled ones are listed, because they keep their number.
-* Tourist tax counts only nights already stayed by guests who were checked in.
+* Tourist tax counts only nights already stayed, by the guests who came. The report warns if the reservations are for more
+  people: somebody may not have been entered.
 * Do sums in the database: a hotel has many old reservations.

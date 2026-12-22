@@ -3678,6 +3678,28 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/guests/{public_id}/arrive/:
+    post:
+      operationId: guests_arrive_create
+      description: This guest comes later than the others in the room.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - guests
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Guest'
+          description: ''
   /api/v1/guests/{public_id}/history/:
     get:
       operationId: guests_history_list
@@ -3768,6 +3790,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/GuestNumbers'
+          description: ''
+  /api/v1/guests/{public_id}/undo-arrive/:
+    post:
+      operationId: guests_undo_arrive_create
+      description: The register of guests. Whole numbers are returned only by ``reveal``.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - guests
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Guest'
           description: ''
   /api/v1/guests/find/:
     post:
@@ -8005,6 +8049,29 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/reserved-rooms/{public_id}/arrival-today/:
+    get:
+      operationId: reserved_rooms_arrival_today_retrieve
+      description: 'For guests who come earlier or later: the new price, before it
+        is confirmed.'
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - reserved-rooms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArrivalToday'
+          description: ''
   /api/v1/reserved-rooms/{public_id}/cancel/:
     post:
       operationId: reserved_rooms_cancel_create
@@ -8069,6 +8136,17 @@ paths:
         required: true
       tags:
       - reserved-rooms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CheckInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CheckInRequest'
       security:
       - cookieAuth: []
       responses:
@@ -12609,6 +12687,37 @@ components:
       required:
       - category
       - name
+    ArrivalToday:
+      type: object
+      description: What happens if the stay begins today instead of on the agreed
+        day.
+      properties:
+        nights:
+          type: integer
+          description: 'Added nights; below zero: missed and not paid.'
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          description: Change of the price.
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          description: The new price of the stay.
+        problem:
+          type: string
+          description: Why it is not possible; empty if it is.
+        free_rooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/FreeRoom'
+      required:
+      - amount
+      - free_rooms
+      - nights
+      - price
+      - problem
     AuditEvent:
       type: object
       properties:
@@ -13176,6 +13285,25 @@ components:
       - free
       - id
       - name
+    CheckInRequest:
+      type: object
+      properties:
+        guests:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: 'Those who have arrived; the others are expected. Without it:
+            all that are entered.'
+        from_today:
+          type: boolean
+          default: false
+          description: 'Changes the arrival to today: adds the nights before it, or
+            drops the missed ones.'
+        room:
+          type: string
+          format: uuid
+          description: Instead of the one given.
     CheckOutRequest:
       type: object
       properties:
@@ -14200,6 +14328,10 @@ components:
           type: string
           readOnly: true
           nullable: true
+        room_status:
+          allOf:
+          - $ref: '#/components/schemas/RoomStatusEnum'
+          readOnly: true
         departure:
           type: string
           format: date
@@ -14292,6 +14424,7 @@ components:
       - reservation_number
       - reserved_room
       - room_number
+      - room_status
       - sex
     GuestNumbers:
       type: object
@@ -15334,6 +15467,9 @@ components:
           type: integer
           readOnly: true
           description: Entered in the register.
+        present_count:
+          type: integer
+          readOnly: true
         room_stays:
           type: array
           items:
@@ -15381,6 +15517,7 @@ components:
       - is_deleted
       - nights
       - no_show_penalty
+      - present_count
       - price
       - rate_plan
       - rate_plan_name
@@ -19333,6 +19470,9 @@ components:
           type: integer
           readOnly: true
           description: Entered in the register.
+        present_count:
+          type: integer
+          readOnly: true
         room_stays:
           type: array
           items:
@@ -19383,6 +19523,7 @@ components:
       - is_deleted
       - nights
       - no_show_penalty
+      - present_count
       - price
       - rate_plan
       - rate_plan_name
@@ -19965,6 +20106,22 @@ components:
       - arrival
       - departure
       - property
+    RoomStatusEnum:
+      enum:
+      - inquiry
+      - confirmed
+      - checked_in
+      - checked_out
+      - cancelled
+      - no_show
+      type: string
+      description: |-
+        * `inquiry` - Запитване
+        * `confirmed` - Потвърдена
+        * `checked_in` - Настанена
+        * `checked_out` - Напуснала
+        * `cancelled` - Анулирана
+        * `no_show` - Неявил се
     RoomStay:
       type: object
       properties:

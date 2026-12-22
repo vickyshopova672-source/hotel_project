@@ -12,8 +12,10 @@ from apps.core.exceptions import ConflictError
 from apps.core.services import save_record
 from apps.rooms.models import Room
 
-from .models import ReservedRoom, RoomStay, Status
-from .services import check_free, lock_hotel
+from .availability import free_rooms_for, nights
+from .guests import forget_guests
+from .models import Guest, ReservedNight, ReservedRoom, RoomStay, Status
+from .services import check_free, lock_hotel, price_new_nights
 
 
 def _lock(reserved: ReservedRoom, status: str, message: str) -> ReservedRoom:
@@ -35,37 +37,99 @@ def _check_empty(reserved: ReservedRoom) -> None:
         )
 
 
-def _check_guests(reserved: ReservedRoom) -> None:
-    entered, expected = reserved.guests.count(), reserved.expected_guests
-    if entered != expected:
+def _arriving(reserved: ReservedRoom, chosen: list[Guest] | None) -> list[Guest]:
+    """Who has come now. The others are expected and arrive one by one, see ``guests.arrive``."""
+    entered = list(reserved.guests.all())
+    if len(entered) > reserved.expected_guests:
         raise ConflictError(
-            _("Enter all guests: %(expected)s are expected and %(entered)s entered.")
-            % {"expected": expected, "entered": entered},
-            code="guests_missing",
+            _("More guests have been entered than the reservation is for. Change the number of guests."),
+            code="too_many_guests",
         )
+    if chosen is None:
+        chosen = entered
+    if any(guest.reserved_room_id != reserved.pk for guest in chosen):
+        raise ValidationError({"guests": _("The guest is in another room.")})
+    if not chosen:
+        raise ConflictError(_("Enter at least one guest who has arrived."), code="no_guests")
+    return chosen
+
+
+def _start_today(reserved: ReservedRoom) -> list[ReservedNight]:
+    """Moves the arrival to today, without saving. Returns the added nights.
+
+    Guests who come earlier pay the new nights by the price list. For those who come later the missed
+    nights are not paid. The other nights keep their price.
+    """
+    today, before = timezone.localdate(), reserved.arrival
+    if today < before:
+        added = price_new_nights(reserved, nights(today, before))
+        change = sum((night.amount for night in added), Decimal(0))
+    else:
+        added = []
+        change = -sum((night.amount for night in reserved.nights.all() if night.day < today), Decimal(0))
+    reserved.arrival = today
+    reserved.price += change
+    if reserved.manual_price is not None:
+        reserved.manual_price = reserved.price
+    return added
+
+
+def arrival_today(reserved: ReservedRoom) -> dict:
+    """What ``check_in(from_today=True)`` would do. Changes only the instance in memory."""
+    old_price, result = reserved.price, {"nights": 0, "problem": "", "free_rooms": []}
+    try:
+        if reserved.departure <= timezone.localdate():
+            raise ValidationError(_("The dates of the stay have passed."))
+        result["nights"] = (reserved.arrival - timezone.localdate()).days
+        _start_today(reserved)
+        reserved.room = None  # another one may be given
+        check_free(reserved)
+        rooms = free_rooms_for(reserved).select_related("room_type").prefetch_related("amenities")
+        result["free_rooms"] = rooms.order_by("floor", "number_key")
+        if not result["free_rooms"]:
+            raise ValidationError(_("No room is free for the whole stay."))
+    except ValidationError as error:
+        result["problem"] = " ".join(error.messages)
+    return {**result, "price": reserved.price, "amount": reserved.price - old_price}
 
 
 @transaction.atomic
-def check_in(reserved: ReservedRoom) -> None:
+def check_in(
+    reserved: ReservedRoom,
+    *,
+    guests: list[Guest] | None = None,
+    from_today: bool = False,
+    room: Room | None = None,
+) -> None:
+    """``guests`` are those who have come; without it, all that are entered.
+
+    ``from_today`` changes the day of arrival to today. Without it nobody can come earlier, and those
+    who come later pay the missed nights too.
+    """
     reserved = _lock(reserved, Status.CONFIRMED, _("Only a confirmed reservation can be checked in."))
     today, now = timezone.localdate(), timezone.now()
-    if reserved.arrival > today:
-        raise ConflictError(
-            _("The arrival is on another date. If the guests came earlier, change it first."),
-            code="arrival_in_future",
-        )
     if reserved.departure <= today:
         raise ConflictError(_("The dates of the stay have passed."), code="stay_is_over")
+    if reserved.arrival > today and not from_today:
+        raise ConflictError(_("The arrival is on another date."), code="arrival_in_future")
+    if room is not None:
+        reserved.room = room
     if reserved.room_id is None:
         raise ConflictError(_("Choose the room first."), code="no_room")
-    _check_guests(reserved)
+    arriving = _arriving(reserved, guests)
+    if from_today and reserved.arrival != today:
+        added = _start_today(reserved)
+        reserved.nights.filter(day__lt=today).delete()
+        for night in added:
+            night.reserved_room = reserved
+            night.save()
     check_free(reserved)
     _check_empty(reserved)
     reserved.status = Status.CHECKED_IN
     reserved.checked_in_at = now
     save_record(reserved)
     RoomStay.objects.create(reserved_room=reserved, room=reserved.room, start=now)
-    for guest in reserved.guests.all():
+    for guest in arriving:
         guest.arrived_at = now
         save_record(guest)
 
@@ -115,6 +179,7 @@ def check_out(reserved: ReservedRoom, *, charge_unused: bool = False) -> None:
     reserved.checked_out_at = now
     save_record(reserved)
     reserved.room_stays.filter(end=None).update(end=now)
+    forget_guests(reserved)  # those who never came
     for guest in reserved.guests.filter(left_at=None):
         guest.left_at = now
         save_record(guest)

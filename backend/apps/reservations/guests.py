@@ -59,8 +59,14 @@ def _check_place(guest: Guest) -> None:
             _("All guests of this room have been entered. To add one, first change the number of guests."),
             code="room_is_full",
         )
-    if reserved.status == Status.CHECKED_IN and guest.arrived_at is None:
+    # Entered during the stay: the person is at the reception. A restored one is expected again.
+    if reserved.status == Status.CHECKED_IN and guest.pk is None:
         guest.arrived_at = timezone.now()
+
+
+def _others_present(reserved: ReservedRoom, guest: Guest) -> bool:
+    present = reserved.guests.filter(left_at=None, arrived_at__isnull=False)
+    return present.exclude(pk=guest.pk).exists()
 
 
 @transaction.atomic
@@ -86,7 +92,7 @@ def delete_guest(guest: Guest) -> None:
     reserved = ReservedRoom.objects.select_for_update().get(pk=guest.reserved_room_id)
     if reserved.status == Status.CHECKED_OUT or guest.left_at:
         raise ConflictError(_("The guest has already stayed and remains in the register."), code="has_stayed")
-    if reserved.status == Status.CHECKED_IN and reserved.guests.filter(left_at=None).count() == 1:
+    if reserved.status == Status.CHECKED_IN and guest.arrived_at and not _others_present(reserved, guest):
         raise ConflictError(_("This is the only guest in the room."), code="last_guest")
     soft_delete(guest)
 
@@ -100,12 +106,42 @@ def restore_guest(guest: Guest) -> None:
 
 
 @transaction.atomic
+def arrive(guest: Guest) -> None:
+    """Comes later than the others in the room."""
+    reserved = ReservedRoom.objects.select_for_update().get(pk=guest.reserved_room_id)
+    guest.refresh_from_db()
+    if reserved.status != Status.CHECKED_IN:
+        raise ConflictError(_("The room has not been checked in."), code="not_checked_in")
+    if guest.arrived_at:
+        raise ConflictError(_("The guest has already arrived."), code="has_arrived")
+    guest.arrived_at = timezone.now()
+    save_record(guest)
+
+
+@transaction.atomic
+def undo_arrive(guest: Guest) -> None:
+    """Marked by mistake. Only on the same day: later the register has been reported."""
+    reserved = ReservedRoom.objects.select_for_update().get(pk=guest.reserved_room_id)
+    guest.refresh_from_db()
+    if reserved.status != Status.CHECKED_IN or guest.left_at or not guest.arrived_at:
+        raise ConflictError(_("The guest is not in the hotel."), code="not_checked_in")
+    if timezone.localdate(guest.arrived_at) != timezone.localdate():
+        raise ConflictError(_("This can be taken back only on the same day."), code="too_late")
+    if not _others_present(reserved, guest):
+        raise ConflictError(
+            _("This is the only guest in the room. Take back the check-in."), code="last_guest"
+        )
+    guest.arrived_at = None
+    save_record(guest)
+
+
+@transaction.atomic
 def leave(guest: Guest) -> None:
     """One of the guests leaves earlier than the others."""
     reserved = ReservedRoom.objects.select_for_update().get(pk=guest.reserved_room_id)
-    if reserved.status != Status.CHECKED_IN or guest.left_at:
+    if reserved.status != Status.CHECKED_IN or guest.left_at or not guest.arrived_at:
         raise ConflictError(_("The guest is not in the hotel."), code="not_checked_in")
-    if not reserved.guests.filter(left_at=None).exclude(pk=guest.pk).exists():
+    if not _others_present(reserved, guest):
         raise ConflictError(_("This is the only guest in the room. Check out the room."), code="last_guest")
     guest.left_at = timezone.now()
     save_record(guest)
