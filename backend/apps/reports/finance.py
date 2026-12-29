@@ -11,7 +11,15 @@ from django.utils.translation import gettext as _
 
 from apps.core.models import ALIVE
 from apps.invoicing.models import Invoice, InvoiceLine, Kind, State
-from apps.reservations.models import Charge, ChargeKind, Payment, Reservation, ReservedRoom, Source
+from apps.reservations.models import (
+    Charge,
+    ChargeKind,
+    Payment,
+    Reservation,
+    ReservedRoom,
+    Source,
+    not_released,
+)
 
 from .operations import SOLD, sold_nights
 from .table import LinkTo, Query, Row, Table, day, money, number, percent, text, total_of
@@ -182,7 +190,7 @@ def balances(query: Query) -> list[Table]:
         for reservation, amount in ours.order_by().values_list("reservation").annotate(sum=Sum(column)):
             target[reservation] += sign * amount
 
-    add(due, ReservedRoom.objects.filter(status__in=SOLD), "price")
+    add(due, ReservedRoom.objects.filter(not_released(), status__in=SOLD), "price")
     add(due, Charge.objects.filter(is_cancelled=False), "amount")
     add(paid, Payment.objects.filter(is_refund=False), "amount")
     add(paid, Payment.objects.filter(is_refund=True), "amount", -1)

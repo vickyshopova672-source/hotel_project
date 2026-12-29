@@ -27,6 +27,8 @@ by age group. Day x type x plan is also how channel managers work.
   default; a new hotel gets three ready policies (`create_ready_policies`).
 * A cancellation later than `days` days before the arrival costs the step with the fewest such days. The day itself is still free.
 * The earlier of the two terms for the prepayment counts. If it has passed when booking, the prepayment is paid on arrival.
+* `release_unpaid`: the reservation is given up when the prepayment is late. Off in the ready policies, so that no room is freed
+  before the owner has chosen it. `rest_days_before` is only a reminder.
 * `is_refundable`, `free_cancellation_days` and `late_penalty` of `RatePlan` are **not used** any more. They are kept only
   until the owner agrees to delete the columns.
 * Reservations store the agreed price. Changing prices does not change them.

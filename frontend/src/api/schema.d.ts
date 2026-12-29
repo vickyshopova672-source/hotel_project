@@ -4071,6 +4071,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reservations/{public_id}/take-back/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The rooms were given up because the prepayment was not paid. Takes them again, if they are free. */
+        post: operations["reservations_take_back_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reservations/awaited-payments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description For the dashboard: payments that are late or due soon, before the guests come. */
+        get: operations["reservations_awaited_payments_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reserved-rooms/": {
         parameters: {
             query?: never;
@@ -6695,6 +6729,32 @@ export interface components {
             readonly user_agent: string;
             readonly data: unknown;
         };
+        /** @description A payment that is late or due soon. */
+        Awaited: {
+            /** Format: uuid */
+            reservation: string;
+            number: number;
+            client_name: string;
+            property_name: string;
+            /** Format: date */
+            arrival: string;
+            kind: components["schemas"]["AwaitedKindEnum"];
+            /** Format: date */
+            due: string;
+            /** Format: decimal */
+            amount: string;
+            /** Format: decimal */
+            paid: string;
+            is_late: boolean;
+        };
+        /**
+         * @description * `released` - Given up
+         *     * `releases` - Will be given up
+         *     * `deposit` - Prepayment
+         *     * `rest` - The rest
+         * @enum {string}
+         */
+        AwaitedKindEnum: "released" | "releases" | "deposit" | "rest";
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         BankAccount: {
             /** Format: uuid */
@@ -9268,6 +9328,10 @@ export interface components {
             prepay_days_after?: number | null;
             /** Due, days before the arrival */
             prepay_days_before?: number | null;
+            /** Given up if the prepayment is not paid in time */
+            release_unpaid?: boolean;
+            /** The rest is due, days before the arrival */
+            rest_days_before?: number | null;
             /** Refundable */
             is_refundable?: boolean;
             steps?: components["schemas"]["PolicyStepRequest"][];
@@ -9391,6 +9455,8 @@ export interface components {
             deposit_manual?: boolean;
             /** Reason for the other deposit */
             deposit_reason?: string;
+            /** Given up if the deposit is not paid in time */
+            release_unpaid?: boolean;
             notes?: string;
             rooms?: components["schemas"]["NewReservedRoomRequest"][];
         };
@@ -9721,6 +9787,10 @@ export interface components {
             prepay_days_after?: number | null;
             /** Due, days before the arrival */
             prepay_days_before?: number | null;
+            /** Given up if the prepayment is not paid in time */
+            release_unpaid?: boolean;
+            /** The rest is due, days before the arrival */
+            rest_days_before?: number | null;
             /** Refundable */
             is_refundable?: boolean;
             steps?: components["schemas"]["PolicyStep"][];
@@ -9752,6 +9822,10 @@ export interface components {
             prepay_days_after?: number | null;
             /** Due, days before the arrival */
             prepay_days_before?: number | null;
+            /** Given up if the prepayment is not paid in time */
+            release_unpaid?: boolean;
+            /** The rest is due, days before the arrival */
+            rest_days_before?: number | null;
             /** Refundable */
             is_refundable?: boolean;
             steps?: components["schemas"]["PolicyStepRequest"][];
@@ -9839,6 +9913,10 @@ export interface components {
             prepay_days_after?: number | null;
             /** Due, days before the arrival */
             prepay_days_before?: number | null;
+            /** Given up if the prepayment is not paid in time */
+            release_unpaid?: boolean;
+            /** The rest is due, days before the arrival */
+            rest_days_before?: number | null;
             /** Refundable */
             is_refundable?: boolean;
             steps?: components["schemas"]["PolicyStepRequest"][];
@@ -10169,6 +10247,7 @@ export interface components {
              * Format: date
              */
             hold_until?: string | null;
+            /** @description The rooms are free again: an inquiry without an answer, or a deposit that was not paid. */
             readonly is_expired: boolean;
             /**
              * Deposit
@@ -10181,6 +10260,8 @@ export interface components {
             deposit_manual?: boolean;
             /** Reason for the other deposit */
             deposit_reason?: string;
+            /** Given up if the deposit is not paid in time */
+            release_unpaid?: boolean;
             /** @description What the client has to pay and until when. */
             readonly deposit_text: string;
             notes?: string;
@@ -10240,6 +10321,8 @@ export interface components {
             deposit_manual?: boolean;
             /** Reason for the other deposit */
             deposit_reason?: string;
+            /** Given up if the deposit is not paid in time */
+            release_unpaid?: boolean;
             notes?: string;
             rooms: components["schemas"]["NewReservedRoomRequest"][];
         };
@@ -17249,6 +17332,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
+    reservations_take_back_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
+    reservations_awaited_payments_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Awaited"][];
                 };
             };
         };

@@ -8185,6 +8185,47 @@ paths:
               schema:
                 $ref: '#/components/schemas/Reservation'
           description: ''
+  /api/v1/reservations/{public_id}/take-back/:
+    post:
+      operationId: reservations_take_back_create
+      description: The rooms were given up because the prepayment was not paid. Takes
+        them again, if they are free.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - reservations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+          description: ''
+  /api/v1/reservations/awaited-payments/:
+    get:
+      operationId: reservations_awaited_payments_list
+      description: 'For the dashboard: payments that are late or due soon, before
+        the guests come.'
+      tags:
+      - reservations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Awaited'
+          description: ''
   /api/v1/reserved-rooms/:
     get:
       operationId: reserved_rooms_list
@@ -13095,6 +13136,60 @@ components:
       - target_id
       - target_type
       - user_agent
+    Awaited:
+      type: object
+      description: A payment that is late or due soon.
+      properties:
+        reservation:
+          type: string
+          format: uuid
+        number:
+          type: integer
+        client_name:
+          type: string
+        property_name:
+          type: string
+        arrival:
+          type: string
+          format: date
+        kind:
+          $ref: '#/components/schemas/AwaitedKindEnum'
+        due:
+          type: string
+          format: date
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        paid:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        is_late:
+          type: boolean
+      required:
+      - amount
+      - arrival
+      - client_name
+      - due
+      - is_late
+      - kind
+      - number
+      - paid
+      - property_name
+      - reservation
+    AwaitedKindEnum:
+      enum:
+      - released
+      - releases
+      - deposit
+      - rest
+      type: string
+      description: |-
+        * `released` - Given up
+        * `releases` - Will be given up
+        * `deposit` - Prepayment
+        * `rest` - The rest
     BankAccount:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -18186,6 +18281,15 @@ components:
           minimum: 0
           nullable: true
           title: Due, days before the arrival
+        release_unpaid:
+          type: boolean
+          title: Given up if the prepayment is not paid in time
+        rest_days_before:
+          type: integer
+          maximum: 365
+          minimum: 0
+          nullable: true
+          title: The rest is due, days before the arrival
         is_refundable:
           type: boolean
           title: Refundable
@@ -18398,6 +18502,9 @@ components:
           type: string
           title: Reason for the other deposit
           maxLength: 200
+        release_unpaid:
+          type: boolean
+          title: Given up if the deposit is not paid in time
         notes:
           type: string
         rooms:
@@ -19045,6 +19152,15 @@ components:
           minimum: 0
           nullable: true
           title: Due, days before the arrival
+        release_unpaid:
+          type: boolean
+          title: Given up if the prepayment is not paid in time
+        rest_days_before:
+          type: integer
+          maximum: 365
+          minimum: 0
+          nullable: true
+          title: The rest is due, days before the arrival
         is_refundable:
           type: boolean
           title: Refundable
@@ -19118,6 +19234,15 @@ components:
           minimum: 0
           nullable: true
           title: Due, days before the arrival
+        release_unpaid:
+          type: boolean
+          title: Given up if the prepayment is not paid in time
+        rest_days_before:
+          type: integer
+          maximum: 365
+          minimum: 0
+          nullable: true
+          title: The rest is due, days before the arrival
         is_refundable:
           type: boolean
           title: Refundable
@@ -19311,6 +19436,15 @@ components:
           minimum: 0
           nullable: true
           title: Due, days before the arrival
+        release_unpaid:
+          type: boolean
+          title: Given up if the prepayment is not paid in time
+        rest_days_before:
+          type: integer
+          maximum: 365
+          minimum: 0
+          nullable: true
+          title: The rest is due, days before the arrival
         is_refundable:
           type: boolean
           title: Refundable
@@ -20020,6 +20154,8 @@ components:
           title: Kept until
         is_expired:
           type: boolean
+          description: 'The rooms are free again: an inquiry without an answer, or
+            a deposit that was not paid.'
           readOnly: true
         deposit_amount:
           type: string
@@ -20037,6 +20173,9 @@ components:
           type: string
           title: Reason for the other deposit
           maxLength: 200
+        release_unpaid:
+          type: boolean
+          title: Given up if the deposit is not paid in time
         deposit_text:
           type: string
           readOnly: true
@@ -20164,6 +20303,9 @@ components:
           type: string
           title: Reason for the other deposit
           maxLength: 200
+        release_unpaid:
+          type: boolean
+          title: Given up if the deposit is not paid in time
         notes:
           type: string
         rooms:

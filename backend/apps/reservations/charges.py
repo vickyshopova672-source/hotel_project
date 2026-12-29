@@ -122,8 +122,8 @@ def cancel_charge(charge: Charge, *, reason: str) -> None:
 # Penalties
 # --------------------------------------------------------------------------
 def proposed_penalty(reserved: ReservedRoom, *, no_show: bool = False, on: date | None = None) -> Decimal:
-    """By the agreed terms. An inquiry was never confirmed and costs nothing."""
-    if reserved.status != Status.CONFIRMED or reserved.price <= 0:
+    """By the agreed terms. An inquiry, and a reservation that was given up unpaid, cost nothing."""
+    if reserved.status != Status.CONFIRMED or reserved.price <= 0 or reserved.reservation.is_expired:
         return Decimal(0)
     return Terms.from_dict(reserved.terms).penalty(
         reserved.night_amounts, arrival=reserved.arrival, on=on or timezone.localdate(), no_show=no_show

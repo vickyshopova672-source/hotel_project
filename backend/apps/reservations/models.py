@@ -85,13 +85,17 @@ class Reservation(BaseModel):
     )
     source = models.CharField(_("source"), max_length=20, choices=Source.choices, default=Source.PHONE)
     external_reference = models.CharField(_("number at the agency"), max_length=50, blank=True)
-    # The last day on which an inquiry still keeps its rooms.
+    # The last day on which the rooms are kept. For an inquiry somebody chooses it; for a confirmed
+    # reservation it is the term of an unpaid deposit, see ``services.update_deposit``.
     hold_until = models.DateField(_("kept until"), null=True, blank=True)
     deposit_amount = PriceField(_("deposit"), default=0, validators=[MinValueValidator(0)])
     deposit_due = models.DateField(_("deposit due"), null=True, blank=True)
     # The deposit follows the policies of the rooms, unless something else was agreed with the client.
     deposit_manual = models.BooleanField(_("another deposit was agreed"), default=False)
     deposit_reason = models.CharField(_("reason for the other deposit"), max_length=200, blank=True)
+    release_unpaid = models.BooleanField(_("given up if the deposit is not paid in time"), default=False)
+    # When the rest of the price is due; empty: on arrival. Only for reminding.
+    rest_due = models.DateField(_("the rest is due"), null=True, blank=True, editable=False)
     # From this day the term for the deposit is counted.
     confirmed_on = models.DateField(_("confirmed on"), null=True, blank=True, editable=False)
     notes = models.TextField(_("notes"), blank=True)
@@ -115,6 +119,7 @@ class Reservation(BaseModel):
     # Summed in Python: there are few rooms and lists prefetch them.
     @computed
     def is_expired(self) -> bool:
+        """The rooms are free again: an inquiry without an answer, or a deposit that was not paid."""
         return self.hold_until is not None and self.hold_until < timezone.localdate()
 
     @computed
@@ -162,10 +167,24 @@ class Reservation(BaseModel):
         return self.total - self.paid
 
 
+def not_released(prefix: str = "") -> Q:
+    """Leaves out the confirmed rooms that were given up because the deposit was not paid in time.
+
+    ``prefix`` leads to the reserved room. The day decides it, so no job has to run at midnight.
+    """
+    hold_until = f"{prefix}reservation__hold_until"
+    return (
+        ~Q(**{f"{prefix}status": Status.CONFIRMED})
+        | Q(**{f"{hold_until}__isnull": True})
+        | Q(**{f"{hold_until}__gte": timezone.localdate()})
+    )
+
+
 class ReservedRoomQuerySet(SoftDeleteQuerySet):
     def keeping_rooms(self) -> "ReservedRoomQuerySet":
-        """Those that take a room. An inquiry stops by itself after the last day of its term."""
+        """Those that take a room. After the last day of its term a reservation stops by itself."""
         return self.alive().filter(
+            not_released(),
             Q(status__in=(Status.CONFIRMED, Status.CHECKED_IN, Status.CHECKED_OUT))
             | Q(status=Status.INQUIRY, reservation__hold_until__gte=timezone.localdate()),
             reservation__deleted_marker=ALIVE,

@@ -38,10 +38,11 @@ from apps.reservations.models import (
     ReservedRoom,
     Status,
 )
-from apps.reservations.selectors import room_chart
+from apps.reservations.selectors import awaited_payments, room_chart
 
 from .serializers import (
     ArrivalTodaySerializer,
+    AwaitedSerializer,
     ChargeSerializer,
     ChartPeriodSerializer,
     CheckInSerializer,
@@ -84,7 +85,7 @@ def check_may_agree_deposit(user, reservation: Reservation, previous: Reservatio
     """After saving: a reason is kept only when the policies ask for another deposit."""
     if not reservation.deposit_reason or user.has_permission("reservations.price"):
         return
-    fields = ("deposit_manual", "deposit_amount", "deposit_due")
+    fields = ("deposit_manual", "deposit_amount", "deposit_due", "release_unpaid")
     if previous is None or any(getattr(previous, name) != getattr(reservation, name) for name in fields):
         raise ForbiddenError(_("You are not allowed to agree another deposit."))
 
@@ -202,6 +203,21 @@ class ReservationViewSet(BaseModelViewSet):
     def confirm(self, request, *args, **kwargs):
         services.confirm(self.get_object())
         return self._changed()
+
+    @extend_schema(request=None, responses={200: ReservationSerializer})
+    @action(detail=True, methods=["post"], url_path="take-back")
+    def take_back(self, request, *args, **kwargs):
+        """The rooms were given up because the prepayment was not paid. Takes them again, if they are free."""
+        services.take_back(self.get_object())
+        return self._changed()
+
+    @extend_schema(responses={200: AwaitedSerializer(many=True)}, filters=False)
+    @action(detail=False, url_path="awaited-payments", pagination_class=None, filter_backends=[])
+    def awaited_payments(self, request, *args, **kwargs):
+        """For the dashboard: payments that are late or due soon, before the guests come."""
+        return Response(
+            AwaitedSerializer(awaited_payments(accessible_properties(request.user)), many=True).data
+        )
 
     @extend_schema(responses={200: FolioSerializer})
     @action(detail=True)

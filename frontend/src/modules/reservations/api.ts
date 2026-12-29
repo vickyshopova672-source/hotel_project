@@ -31,6 +31,14 @@ export const folioKey = (id: string) => [reservations.key, "folio", id];
 export const fetchFolio = (id: string) =>
   unwrap(api.GET("/api/v1/reservations/{public_id}/folio/", byId(id)));
 
+/** Payments that are late or due soon, for the dashboard. */
+export type AwaitedPayment = Schemas["Awaited"];
+export const AWAITED_KEY = [reservations.key, "awaited"];
+export const fetchAwaitedPayments = () => unwrap(api.GET("/api/v1/reservations/awaited-payments/"));
+
+/** The rooms were given up because the prepayment was not paid. */
+export const takeBack = (id: string) =>
+  unwrap(api.POST("/api/v1/reservations/{public_id}/take-back/", byId(id)));
 export const confirmReservation = (id: string) =>
   unwrap(api.POST("/api/v1/reservations/{public_id}/confirm/", byId(id)));
 /** ``penalties``: only those that differ from the proposed ones, by reserved room. */

@@ -49,6 +49,8 @@ TERMS_FIELDS = [
     "prepay_value",
     "prepay_days_after",
     "prepay_days_before",
+    "release_unpaid",
+    "rest_days_before",
     "is_refundable",
     "steps",
     "no_show_kind",

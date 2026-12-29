@@ -13,7 +13,7 @@ from apps.core.models import ALIVE
 from apps.invoicing.models import TouristTaxRate
 from apps.nomenclatures.models import Country
 from apps.reservations.availability import nights, outages_in
-from apps.reservations.models import HOSTED, ReservedNight, ReservedRoom, Status
+from apps.reservations.models import HOSTED, ReservedNight, ReservedRoom, Status, not_released
 from apps.rooms.models import Room
 
 from .table import (
@@ -39,6 +39,7 @@ SOLD = (Status.CONFIRMED, *HOSTED)
 def sold_nights(query: Query):
     """The nights of the period, of reservations that count."""
     return ReservedNight.objects.filter(
+        not_released("reserved_room__"),
         day__range=(query.start, query.end),
         reserved_room__status__in=SOLD,
         reserved_room__deleted_marker=ALIVE,

@@ -1,5 +1,13 @@
 import { Button } from "@mantine/core";
-import { IconCash, IconCheck, IconDoorEnter, IconDoorExit, IconPencil, IconX } from "@tabler/icons-react";
+import {
+  IconArrowBackUp,
+  IconCash,
+  IconCheck,
+  IconDoorEnter,
+  IconDoorExit,
+  IconPencil,
+  IconX,
+} from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -18,6 +26,7 @@ import {
   type Reservation,
   type ReservedRoom,
   reservations,
+  takeBack,
 } from "./api";
 import { CancelForm, penaltyRoom } from "./CancelForm";
 import { ChargesTab } from "./ChargesTab";
@@ -39,8 +48,9 @@ export function ReservationPage() {
     return can("clients.view") ? <RecordLink to={`/clients/${id}`}>{text}</RecordLink> : text;
   };
   /** What was agreed with the client, in words. Rooms with the same conditions are told once. */
-  const conditions = ({ deposit_text, deposit_reason, rooms }: Reservation) => {
+  const conditions = ({ status, is_expired, deposit_text, deposit_reason, rooms }: Reservation) => {
     const open = rooms.filter((room) => room.conditions.length > 0);
+    if (status === "confirmed" && is_expired) return deposit_text; // no cancellation costs any more
     if (open.length === 0) return null;
     const texts = new Set(open.map((room) => room.conditions.join(" ")));
     return (
@@ -71,7 +81,9 @@ export function ReservationPage() {
         { label: t("fields.arrival"), value: formatDate(row.arrival) },
         { label: t("fields.departure"), value: formatDate(row.departure) },
         { label: t("fields.external_reference"), value: row.external_reference },
-        ...(row.hold_until ? [{ label: t("fields.hold_until"), value: formatDate(row.hold_until) }] : []),
+        ...(row.status === "inquiry" && row.hold_until
+          ? [{ label: t("fields.hold_until"), value: formatDate(row.hold_until) }]
+          : []),
         { label: t("reservations.total"), value: formatMoney(row.total) },
         { label: t("reservations.paid"), value: formatMoney(row.paid) },
         ...(Number(row.charged) ? [{ label: t("charges.title"), value: formatMoney(row.charged) }] : []),
@@ -141,7 +153,10 @@ function Actions({ reservation }: { reservation: Reservation }) {
   const today = toIso(new Date());
   // In the week before the arrival the guests may come earlier.
   const soon = toIso(addDays(new Date(), 7));
-  const arriving = reservation.rooms.find(({ status, arrival }) => status === "confirmed" && arrival <= soon);
+  const isReleased = reservation.status === "confirmed" && reservation.is_expired;
+  const arriving = isReleased
+    ? undefined
+    : reservation.rooms.find(({ status, arrival }) => status === "confirmed" && arrival <= soon);
   const isEarly = arriving !== undefined && arriving.arrival > today;
   const leaving = reservation.rooms.find(
     ({ status, departure }) => status === "checked_in" && departure <= today,
@@ -150,8 +165,18 @@ function Actions({ reservation }: { reservation: Reservation }) {
   const confirm = useAction(() => confirmReservation(reservation.id), {
     successMessage: t("reservations.confirmed"),
   });
+  const back = useAction(() => takeBack(reservation.id), { successMessage: t("reservations.takenBack") });
   return (
     <>
+      {isReleased && (
+        <Button
+          leftSection={<IconArrowBackUp size={18} />}
+          loading={back.isPending}
+          onClick={() => back.mutate(undefined)}
+        >
+          {t("reservations.takeBack")}
+        </Button>
+      )}
       {reservation.status === "inquiry" && (
         <Button
           leftSection={<IconCheck size={18} />}

@@ -119,6 +119,24 @@ def test_description_has_no_dates():
     assert "до 1 ден след резервацията" in describe(NON_REFUNDABLE)[0]
 
 
+def test_words_for_giving_up_and_for_the_rest():
+    terms = Terms(prepay=FIRST, days_before=7, release_unpaid=True, rest_days_before=2)
+    assert describe(terms)[:3] == [
+        "Предплащане: първата нощувка, до 7 дни преди пристигането.",
+        "Ако не се плати навреме, резервацията изгаря и стаята се освобождава.",
+        "Остатъкът се плаща до 2 дни преди пристигането.",
+    ]
+    assert conditions(terms, NIGHTS, arrival=ARRIVAL, booked_on=BOOKED)[:2] == [
+        "Платете 75 € до 18.03.2027, иначе резервацията изгаря.",
+        "Платете остатъка до 23.03.2027.",
+    ]
+    # From the street: everything is paid on arrival and nothing is given up.
+    assert (
+        conditions(terms, NIGHTS, arrival=ARRIVAL, booked_on=ARRIVAL)[0] == "Платете 75 € при настаняването."
+    )
+    assert Terms.from_dict(terms.to_dict()) == terms
+
+
 # --------------------------------------------------------------------------
 # The list of a hotel
 # --------------------------------------------------------------------------
@@ -259,3 +277,16 @@ def test_policy_rights(hotel, other_hotel, ready, policy_data, make_manager):
     assert len(nobody.get(f"{API}payment-policies/options/").json()) == 3
     assert stranger.get(f"{API}payment-policies/{ready['Standard'].public_id}/").status_code == 404
     assert "property" in errors(stranger, "payment-policies", policy_data)
+
+
+def test_giving_up_and_the_rest_need_a_prepayment(boss, policy_data):
+    data = {**policy_data, "release_unpaid": True, "rest_days_before": 2}
+    body = post(boss, "payment-policies", data)
+    assert (body["release_unpaid"], body["rest_days_before"]) == (True, 2)
+    path = f"payment-policies/{body['id']}"
+    response = boss.patch(f"{API}{path}/", {"prepay_kind": "whole"}, format="json").json()
+    assert (response["release_unpaid"], response["rest_days_before"]) == (True, None)
+    response = boss.patch(f"{API}{path}/", {"prepay_kind": "none"}, format="json").json()
+    assert (response["release_unpaid"], response["prepay_days_after"]) == (False, None)
+    wrong = {**data, "name": "Обратно", "prepay_days_before": 5, "rest_days_before": 9}
+    assert "rest_days_before" in errors(boss, "payment-policies", wrong)

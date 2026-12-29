@@ -45,6 +45,8 @@ follow from the decisions are in `AGENTS.md` and in the module files.
 * **A guest does not have to pay before leaving.** The program warns, the reception decides.
 * **Payment and invoice are separate.** They often do not match one to one (advances, several companies).
 * **Services and penalties are never deleted**, only cancelled with a reason.
+* **An unpaid reservation is given up by the day, not by a job, and only if the hotel has chosen it.** Any received money stops it:
+  a program must not decide what happens with the money of a client.
 * **The terms are copied into the reservation**, because what the client was told must not change with the policy.
 * **The policy is apart from the rate plan and explained by the server in words**, so that it is set once and everybody understands
   it. One text for all screens cannot say different things.

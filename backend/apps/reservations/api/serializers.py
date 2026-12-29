@@ -17,7 +17,14 @@ from apps.pricing.api.serializers import (
     price_field,
 )
 from apps.pricing.models import RatePlan
-from apps.pricing.policies import Prepayment, Terms, cancellation_text, conditions, prepayment_text
+from apps.pricing.policies import (
+    Prepayment,
+    Terms,
+    cancellation_text,
+    conditions,
+    prepayment_text,
+    rest_text,
+)
 from apps.reservations.charges import invoiced_ids, proposed_penalty
 from apps.reservations.folio import Line, LineState
 from apps.reservations.models import (
@@ -31,6 +38,7 @@ from apps.reservations.models import (
     RoomStay,
     Status,
 )
+from apps.reservations.selectors import AwaitedKind
 from apps.rooms.api.serializers import room_field, room_type_field
 from apps.rooms.models import MAX_GUESTS, Room, RoomOutage
 
@@ -287,6 +295,7 @@ class ReservationSerializer(CreateOnlyFieldsMixin, serializers.ModelSerializer):
             "deposit_due",
             "deposit_manual",
             "deposit_reason",
+            "release_unpaid",
             "deposit_text",
             "notes",
             "rooms",
@@ -305,14 +314,35 @@ class ReservationSerializer(CreateOnlyFieldsMixin, serializers.ModelSerializer):
     def get_deposit_text(self, reservation: Reservation) -> str:
         if reservation.status == Status.INQUIRY and not reservation.deposit_amount:
             return ""  # the conditions of the rooms say what will be asked for
-        deposit = Prepayment(reservation.deposit_amount, reservation.deposit_due)
-        return prepayment_text(deposit, reservation.arrival, paid=reservation.paid)
+        # It is given up only while it has a term: not after a payment, nor when it was taken back.
+        deposit = Prepayment(
+            reservation.deposit_amount, reservation.deposit_due, release=reservation.hold_until is not None
+        )
+        text = prepayment_text(deposit, reservation.arrival, paid=reservation.paid, on=timezone.localdate())
+        if reservation.rest_due and reservation.balance > 0:
+            return f"{text} {rest_text(reservation.rest_due)}"
+        return text
 
     def get_fields(self):
         fields = super().get_fields()
         if fields["confirmed"].read_only:
             del fields["confirmed"]
         return fields
+
+
+class AwaitedSerializer(serializers.Serializer):
+    """A payment that is late or due soon."""
+
+    reservation = serializers.UUIDField(source="reservation.public_id")
+    number = serializers.IntegerField(source="reservation.number")
+    client_name = serializers.CharField(source="reservation.client.display_name")
+    property_name = serializers.CharField(source="reservation.property.name")
+    arrival = serializers.DateField(source="reservation.arrival")
+    kind = serializers.ChoiceField(choices=AwaitedKind.choices)
+    due = serializers.DateField()
+    amount = price_field()
+    paid = price_field(source="reservation.paid")
+    is_late = serializers.BooleanField()
 
 
 class RoomSearchSerializer(StaySerializer):

@@ -72,6 +72,8 @@ describe("payment and cancellation policies", () => {
     await click("radio", "Част предварително, останалото на място");
     expect(dialog().getByLabelText("Най-късно преди пристигането")).toHaveValue("7 дни");
     expect(await dialog().findByText("Платете 75 € до 18.03.2027.")).toBeInTheDocument();
+    await click("radio", /^Резервацията изгаря/);
+    await userEvent.type(dialog().getByLabelText(/^Остатъкът се плаща/), "2");
     await click("button", "Още едно правило за по-късен отказ");
     await save();
     await waitFor(() =>
@@ -83,6 +85,8 @@ describe("payment and cancellation policies", () => {
           prepay_value: 1,
           prepay_days_before: 7,
           prepay_days_after: null,
+          release_unpaid: true,
+          rest_days_before: 2,
           is_refundable: true,
           steps: [
             { days: 7, kind: "nights", value: 1 },

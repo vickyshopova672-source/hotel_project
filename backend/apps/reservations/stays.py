@@ -15,7 +15,7 @@ from apps.rooms.models import Room
 from .availability import free_rooms_for, nights
 from .guests import forget_guests
 from .models import Guest, ReservedNight, ReservedRoom, RoomStay, Status
-from .services import check_free, lock_hotel, price_new_nights
+from .services import check_free, check_not_released, lock_hotel, price_new_nights, update_deposit
 
 
 def _lock(reserved: ReservedRoom, status: str, message: str) -> ReservedRoom:
@@ -107,6 +107,7 @@ def check_in(
     who come later pay the missed nights too.
     """
     reserved = _lock(reserved, Status.CONFIRMED, _("Only a confirmed reservation can be checked in."))
+    check_not_released(reserved)
     today, now = timezone.localdate(), timezone.now()
     if reserved.departure <= today:
         raise ConflictError(_("The dates of the stay have passed."), code="stay_is_over")
@@ -132,6 +133,7 @@ def check_in(
     for guest in arriving:
         guest.arrived_at = now
         save_record(guest)
+    update_deposit(reserved.reservation)
 
 
 @transaction.atomic
@@ -206,6 +208,7 @@ def undo_check_in(reserved: ReservedRoom) -> None:
     for guest in reserved.guests.all():
         guest.arrived_at = None
         save_record(guest)
+    update_deposit(reserved.reservation)
 
 
 @transaction.atomic

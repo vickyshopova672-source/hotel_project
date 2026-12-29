@@ -63,6 +63,15 @@ class PaymentPolicy(Nomenclature):
         _("due, days before the arrival"), null=True, blank=True, validators=[MaxValueValidator(MAX_DAYS)]
     )
 
+    release_unpaid = models.BooleanField(_("given up if the prepayment is not paid in time"), default=False)
+    # The rest of the price; empty: on arrival. Nothing follows if it is late, the system only reminds.
+    rest_days_before = models.PositiveSmallIntegerField(
+        _("the rest is due, days before the arrival"),
+        null=True,
+        blank=True,
+        validators=[MaxValueValidator(MAX_DAYS)],
+    )
+
     is_refundable = models.BooleanField(_("refundable"), default=True)
     # [{"days": 7, "kind": "nights", "value": 1}]: the cost of a cancellation later than 7 days before.
     steps = models.JSONField(_("cost of a late cancellation"), default=list, blank=True)
@@ -82,6 +91,8 @@ class PaymentPolicy(Nomenclature):
             prepay=Share(self.prepay_kind, self.prepay_value),
             days_after=self.prepay_days_after,
             days_before=self.prepay_days_before,
+            release_unpaid=self.release_unpaid,
+            rest_days_before=self.rest_days_before,
             is_refundable=self.is_refundable,
             steps=tuple(Step(step["days"], Share(step["kind"], step["value"])) for step in self.steps),
             no_show=Share(self.no_show_kind, self.no_show_value),

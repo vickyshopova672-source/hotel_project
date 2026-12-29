@@ -53,7 +53,15 @@ The centre of the system: reservations, room chart, guests, check-in, payments, 
 * `deposit_amount` and `deposit_due` follow the terms of the rooms (`_update_deposit`): the sum, by the earliest day. With
   `deposit_manual` they stay as agreed; a reason and the right are needed only if the terms ask for something else.
 * An inquiry is asked for a prepayment when it is confirmed; the term is counted from `confirmed_on`.
-* An unpaid prepayment has no consequence yet: see the specification.
+* **Giving up** (`release_unpaid`): `hold_until` of a confirmed reservation is the last day for the deposit. After it the rooms are
+  free, by the query (`not_released`, `keeping_rooms`) and not by a job. The status stays "confirmed" and `is_expired` tells it, so
+  **every new query for sold or arriving rooms must use one of the two**.
+* Only `_follow_term()` sets that day. There is none when any money was received, when a guest is in, when the prepayment is due on
+  arrival, or when not every room would be given up. A day that is already in the past is never set.
+* A given up reservation takes its rooms again by `take_back()`, by a payment, or by another agreed term, if there still are rooms.
+  Money that came too late is recorded in any case; the reservation then waits on the dashboard for a decision.
+* It costs no penalty. The data of guests entered in advance stays until somebody cancels it.
+* `awaited_payments()` is the list of the dashboard: up to 14 days ahead.
 
 ## Connections
 

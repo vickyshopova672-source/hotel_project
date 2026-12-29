@@ -69,6 +69,8 @@ class Step:
 class Prepayment:
     amount: Decimal
     due: date | None
+    # Not paid until the end of that day: the room is free again.
+    release: bool = False
 
 
 @dataclass(frozen=True)
@@ -78,6 +80,8 @@ class Terms:
     prepay: Share = Share()
     days_after: int | None = None  # after the reservation
     days_before: int | None = None  # before the arrival; of the two the earlier day counts
+    release_unpaid: bool = False  # the reservation is given up if the prepayment is not paid in time
+    rest_days_before: int | None = None  # the rest of the price; None: on arrival. Only a reminder
     is_refundable: bool = True
     steps: tuple[Step, ...] = field(default=(Step(0, FIRST_NIGHT),))  # the earliest first
     no_show: Share = FIRST_NIGHT
@@ -90,6 +94,8 @@ class Terms:
             prepay=Share(**data["prepay"]),
             days_after=data["days_after"],
             days_before=data["days_before"],
+            release_unpaid=data.get("release_unpaid", False),  # not in the first reservations with terms
+            rest_days_before=data.get("rest_days_before"),
             is_refundable=data["is_refundable"],
             steps=tuple(Step(step["days"], Share(step["kind"], step["value"])) for step in data["steps"]),
             no_show=Share(**data["no_show"]),
@@ -103,6 +109,8 @@ class Terms:
             "prepay": share(self.prepay),
             "days_after": self.days_after,
             "days_before": self.days_before,
+            "release_unpaid": self.release_unpaid,
+            "rest_days_before": self.rest_days_before,
             "is_refundable": self.is_refundable,
             "steps": [{"days": step.days, **share(step.share)} for step in self.steps],
             "no_show": share(self.no_show),
@@ -122,7 +130,16 @@ class Terms:
         if self.days_before is not None:
             days.append(arrival - timedelta(days=self.days_before))
         due = min(days, default=arrival)
-        return Prepayment(amount, due if booked_on <= due < arrival else arrival)
+        if booked_on <= due < arrival:
+            return Prepayment(amount, due, self.release_unpaid)
+        return Prepayment(amount, arrival)
+
+    def rest_due(self, *, arrival: date, booked_on: date) -> date | None:
+        """None if the rest is paid on arrival."""
+        if self.rest_days_before is None or self.prepay.kind not in (ShareKind.NIGHTS, ShareKind.PERCENT):
+            return None
+        due = arrival - timedelta(days=self.rest_days_before)
+        return due if booked_on <= due < arrival else None
 
     def penalty(self, nights: list[Decimal], *, arrival: date, on: date, no_show: bool = False) -> Decimal:
         if not self.is_refundable:
@@ -177,6 +194,14 @@ def describe(terms: Terms) -> list[str]:
     else:
         text = _("Prepayment: %(share)s, %(when)s.")
         lines = [text % {"share": terms.prepay, "when": _prepay_terms(terms)}]
+        if terms.release_unpaid:
+            lines.append(
+                _("If it is not paid in time, the reservation is given up and the room is free again.")
+            )
+        if terms.rest_days_before is not None:
+            lines.append(
+                _("The rest is paid up to %(when)s.") % {"when": _before_arrival(terms.rest_days_before)}
+            )
     if not terms.is_refundable:
         return [*lines, _("Non-refundable: a cancellation or a no-show costs the whole stay.")]
     if terms.steps:
@@ -189,7 +214,10 @@ def describe(terms: Terms) -> list[str]:
     return [*lines, _("A no-show costs: %(share)s.") % {"share": terms.no_show}]
 
 
-def prepayment_text(prepayment: Prepayment, arrival: date | None, *, paid: Decimal = Decimal(0)) -> str:
+def prepayment_text(
+    prepayment: Prepayment, arrival: date | None, *, paid: Decimal = Decimal(0), on: date | None = None
+) -> str:
+    """``on`` is today, to say that the term has passed."""
     if not prepayment.amount:
         return _("No prepayment: the stay is paid at the hotel.")
     amount = _money(prepayment.amount)
@@ -197,7 +225,18 @@ def prepayment_text(prepayment: Prepayment, arrival: date | None, *, paid: Decim
         return _("The prepayment of %(amount)s is paid.") % {"amount": amount}
     if prepayment.due is None or prepayment.due == arrival:
         return _("Pay %(amount)s on arrival.") % {"amount": amount}
-    return _("Pay %(amount)s by %(day)s.") % {"amount": amount, "day": _day(prepayment.due)}
+    values = {"amount": amount, "day": _day(prepayment.due)}
+    if on and prepayment.due < on:
+        if prepayment.release:
+            return _("%(amount)s were not paid by %(day)s: the rooms are free again.") % values
+        return _("%(amount)s had to be paid by %(day)s.") % values
+    if prepayment.release:
+        return _("Pay %(amount)s by %(day)s, otherwise the reservation is given up.") % values
+    return _("Pay %(amount)s by %(day)s.") % values
+
+
+def rest_text(due: date) -> str:
+    return _("Pay the rest by %(day)s.") % {"day": _day(due)}
 
 
 def cancellation_text(terms: Terms, nights: list[Decimal], *, arrival: date, on: date) -> list[str]:
@@ -228,7 +267,9 @@ def cancellation_text(terms: Terms, nights: list[Decimal], *, arrival: date, on:
 def conditions(terms: Terms, nights: list[Decimal], *, arrival: date, booked_on: date) -> list[str]:
     """Everything for a stay that is about to be booked."""
     prepayment = terms.prepayment(nights, arrival=arrival, booked_on=booked_on)
+    rest_due = terms.rest_due(arrival=arrival, booked_on=booked_on)
     return [
         prepayment_text(prepayment, arrival),
+        *([rest_text(rest_due)] if rest_due else []),
         *cancellation_text(terms, nights, arrival=arrival, on=booked_on),
     ]

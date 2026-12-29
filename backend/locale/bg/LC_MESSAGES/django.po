@@ -1417,3 +1417,59 @@ msgstr "Частично платена"
 
 msgid "Not paid"
 msgstr "Неплатена"
+
+msgid "given up if the prepayment is not paid in time"
+msgstr "изгаря, ако предплащането не дойде навреме"
+
+msgid "the rest is due, days before the arrival"
+msgstr "остатъкът се плаща до, дни преди пристигането"
+
+msgid "given up if the deposit is not paid in time"
+msgstr "изгаря, ако предплащането не дойде навреме"
+
+msgid "the rest is due"
+msgstr "остатъкът се плаща до"
+
+msgid "If it is not paid in time, the reservation is given up and the room is free again."
+msgstr "Ако не се плати навреме, резервацията изгаря и стаята се освобождава."
+
+#, python-format
+msgid "The rest is paid up to %(when)s."
+msgstr "Остатъкът се плаща до %(when)s."
+
+#, python-format
+msgid "%(amount)s were not paid by %(day)s: the rooms are free again."
+msgstr "Не са платени %(amount)s до %(day)s: резервацията е изгоряла и стаите са свободни."
+
+#, python-format
+msgid "%(amount)s had to be paid by %(day)s."
+msgstr "Срокът за плащане на %(amount)s мина на %(day)s."
+
+#, python-format
+msgid "Pay %(amount)s by %(day)s, otherwise the reservation is given up."
+msgstr "Платете %(amount)s до %(day)s, иначе резервацията изгаря."
+
+#, python-format
+msgid "Pay the rest by %(day)s."
+msgstr "Платете остатъка до %(day)s."
+
+msgid "The rest cannot be due before the prepayment."
+msgstr "Остатъкът не може да се плаща преди предплащането."
+
+msgid "The prepayment was not paid in time and the rooms are free again. Take it back first."
+msgstr "Предплащането не е дошло навреме и резервацията е изгоряла. Първо я върнете."
+
+msgid "The rooms of this reservation are not given up."
+msgstr "Резервацията не е изгоряла."
+
+msgid "Given up"
+msgstr "Изгоряла"
+
+msgid "Will be given up"
+msgstr "Ще изгори"
+
+msgid "Prepayment"
+msgstr "Предплащане"
+
+msgid "The rest"
+msgstr "Остатък"

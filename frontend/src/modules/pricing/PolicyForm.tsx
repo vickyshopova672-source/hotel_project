@@ -41,6 +41,8 @@ const startValues = (policy: PaymentPolicy | null) => ({
   prepay_value: (policy?.prepay_value || 1) as number | string,
   prepay_days_before: (policy?.prepay_days_before ?? (policy ? "" : 7)) as number | string,
   prepay_days_after: (policy?.prepay_days_after ?? "") as number | string,
+  release_unpaid: policy?.release_unpaid ?? false,
+  rest_days_before: (policy?.rest_days_before ?? "") as number | string,
   is_refundable: policy?.is_refundable ?? true,
   steps: (policy?.steps?.length
     ? policy.steps.map(({ days, kind, value = 1 }) => ({ days, kind, value: value || 1 }))
@@ -58,6 +60,8 @@ const termsInput = (values: PolicyValues) => ({
   prepay_value: Number(values.prepay_value),
   prepay_days_before: orNull(values.prepay_days_before),
   prepay_days_after: orNull(values.prepay_days_after),
+  release_unpaid: values.release_unpaid,
+  rest_days_before: orNull(values.rest_days_before),
   is_refundable: values.is_refundable,
   steps: values.steps.map(({ days, kind, value }) => ({ days: Number(days), kind, value: Number(value) })),
   no_show_kind: values.no_show_kind,
@@ -125,6 +129,30 @@ function Questions({ form, wasDefault }: { form: Form; wasDefault: boolean }) {
             {t("policies.dueHint")}
           </Text>
         </div>
+      )}
+      {when !== "none" && (
+        <Radio.Group
+          label={t("policies.ifUnpaid")}
+          value={values.release_unpaid ? "release" : "remind"}
+          onChange={(answer) => form.setFieldValue("release_unpaid", answer === "release")}
+        >
+          <Stack gap="xs" mt="xs">
+            <Radio value="remind" label={t("policies.onlyRemind")} />
+            <Radio
+              value="release"
+              label={t("policies.release")}
+              description={values.release_unpaid && t("policies.releaseHint")}
+            />
+          </Stack>
+        </Radio.Group>
+      )}
+      {when === "part" && (
+        <Days
+          form={form}
+          label={t("fields.rest_days_before")}
+          description={t("policies.restHint")}
+          name="rest_days_before"
+        />
       )}
       <Divider />
       <Radio.Group
@@ -195,11 +223,13 @@ function Questions({ form, wasDefault }: { form: Form; wasDefault: boolean }) {
   );
 }
 
-function Days({ form, label, name }: { form: Form; label: string; name: string }) {
+function Days(props: { form: Form; label: string; description?: string; name: string }) {
+  const { form, label, description, name } = props;
   const { t } = useTranslation();
   return (
     <NumberInput
       label={label}
+      description={description}
       min={0}
       max={365}
       allowDecimal={false}

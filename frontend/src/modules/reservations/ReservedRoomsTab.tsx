@@ -92,6 +92,13 @@ export function ReservedRoomsTab({ reservation }: { reservation: Reservation }) 
         ...(isToday(room.checked_in_at) ? [undoAction(t("stays.undoCheckIn"))] : []),
       ];
     }
+    const cancelAction: RowAction = {
+      label: t("reservations.cancelRoom"),
+      icon: <IconX size={16} />,
+      onClick: () => setDialog({ type: "cancel", room }),
+    };
+    // Given up because the prepayment was not paid: first the reservation has to be taken back.
+    if (room.status === "confirmed" && reservation.is_expired) return [cancelAction];
     const isDue = room.status === "confirmed" && room.arrival <= toIso(new Date());
     return [
       ...(room.status === "confirmed" && canEnterGuests
@@ -117,11 +124,7 @@ export function ReservedRoomsTab({ reservation }: { reservation: Reservation }) 
             },
           ]
         : []),
-      {
-        label: t("reservations.cancelRoom"),
-        icon: <IconX size={16} />,
-        onClick: () => setDialog({ type: "cancel", room }),
-      },
+      cancelAction,
     ];
   };
 

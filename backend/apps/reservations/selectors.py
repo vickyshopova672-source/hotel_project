@@ -1,16 +1,18 @@
-"""Data for the room chart: rooms by days, with who stays where."""
+"""Data for the room chart (rooms by days, with who stays where) and for the dashboard."""
 
 from dataclasses import dataclass
 from datetime import date, timedelta
+from decimal import Decimal
 
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q, TextChoices
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from apps.organizations.models import Property
 from apps.rooms.models import Room, RoomOutage, RoomType
 
 from .availability import free_by_night, outages_in
-from .models import ReservedRoom
+from .models import Reservation, ReservedRoom, Status
 
 
 @dataclass
@@ -70,3 +72,63 @@ def room_chart(hotel: Property, start: date, days: int) -> RoomChart:
     ]
     outages = list(outages_in(start, end).filter(room__in=rooms).select_related("room"))
     return RoomChart(types, rooms, stays, outages)
+
+
+# --------------------------------------------------------------------------
+# The dashboard
+# --------------------------------------------------------------------------
+AWAITED_DAYS = 14  # what is due later does not need attention yet
+
+
+class AwaitedKind(TextChoices):
+    RELEASED = "released", _("Given up")
+    RELEASES = "releases", _("Will be given up")
+    DEPOSIT = "deposit", _("Prepayment")
+    REST = "rest", _("The rest")
+
+
+@dataclass
+class Awaited:
+    """Money that a client who has not come yet had to pay or has to pay soon."""
+
+    reservation: Reservation
+    kind: AwaitedKind
+    due: date
+    amount: Decimal
+    is_late: bool
+
+
+def _awaited(reservation: Reservation, today: date) -> Awaited | None:
+    """Nothing for whoever pays on arrival."""
+    if reservation.status != Status.CONFIRMED:
+        return None
+    left = min(reservation.deposit_amount - reservation.paid, reservation.balance)
+    if reservation.is_expired:
+        kind, due, amount = AwaitedKind.RELEASED, reservation.hold_until, max(left, Decimal(0))
+    elif left > 0 and reservation.deposit_due and reservation.deposit_due < reservation.arrival:
+        kind = AwaitedKind.RELEASES if reservation.hold_until else AwaitedKind.DEPOSIT
+        due, amount = reservation.deposit_due, left
+    elif reservation.rest_due and reservation.balance > 0:
+        kind, due, amount = AwaitedKind.REST, reservation.rest_due, reservation.balance
+    else:
+        return None
+    if due > today + timedelta(days=AWAITED_DAYS):
+        return None
+    return Awaited(reservation, kind, due, amount, due < today)
+
+
+def awaited_payments(hotels) -> list[Awaited]:
+    """The earliest first. A reservation that was given up is shown until the day of departure."""
+    today = timezone.localdate()
+    until = today + timedelta(days=AWAITED_DAYS)
+    ahead = ReservedRoom.objects.filter(
+        reservation=OuterRef("pk"), status=Status.CONFIRMED, departure__gt=today
+    )
+    found = (
+        Reservation.objects.filter(Exists(ahead), property__in=hotels)
+        .filter(Q(deposit_due__lte=until) | Q(rest_due__lte=until) | Q(hold_until__lt=today))
+        .select_related("client", "property")
+        .prefetch_related("rooms", "payments", "charges")
+    )
+    items = [item for item in (_awaited(reservation, today) for reservation in found) if item]
+    return sorted(items, key=lambda item: (item.due, item.reservation.number))

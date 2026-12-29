@@ -84,8 +84,14 @@ def check_terms(policy: PaymentPolicy) -> None:
     policy.prepay_value = _check_share(policy.prepay_kind, policy.prepay_value, "prepay_value")
     if policy.prepay_kind == ShareKind.NONE:
         policy.prepay_days_after = policy.prepay_days_before = None
+        policy.release_unpaid = False
     elif policy.prepay_days_after is None and policy.prepay_days_before is None:
         raise ValidationError({"prepay_days_before": _("Enter until when the prepayment is due.")})
+    if policy.prepay_kind not in (ShareKind.NIGHTS, ShareKind.PERCENT):
+        policy.rest_days_before = None
+    elif None not in (policy.rest_days_before, policy.prepay_days_before):
+        if policy.rest_days_before > policy.prepay_days_before:
+            raise ValidationError({"rest_days_before": _("The rest cannot be due before the prepayment.")})
 
     if not policy.is_refundable:
         policy.steps = []

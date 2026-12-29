@@ -77,6 +77,13 @@ export function DetailsFields<V extends DetailsValues>(props: DetailsFieldsProps
               {...form.getInputProps("deposit_due")}
             />
           </SimpleGrid>
+          {form.values.deposit_amount && form.values.deposit_due && (
+            <Switch
+              label={t("fields.release_unpaid")}
+              description={t("reservations.releaseHint")}
+              {...form.getInputProps("release_unpaid", { type: "checkbox" })}
+            />
+          )}
           <TextInput
             label={t("fields.deposit_reason")}
             description={t("reservations.depositReasonHint")}

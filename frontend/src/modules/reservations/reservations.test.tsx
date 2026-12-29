@@ -485,3 +485,90 @@ describe("account", () => {
     expect(screen.queryByRole("button", { name: "Приеми плащане" })).not.toBeInTheDocument();
   });
 });
+
+describe("a reservation without the prepayment", () => {
+  const released = {
+    ...reservation,
+    is_expired: true,
+    hold_until: "2026-01-01",
+    paid: "0.00",
+    deposit_text: "Не са платени 75 €.",
+  };
+
+  it("is shown as given up and can be taken back", async () => {
+    const requests = open(`/reservations/${RESERVATION}`, {
+      [`GET ${ONE}`]: () => json(released),
+      [`POST ${ONE}take-back/`]: () => json(reservation),
+    });
+    expect((await screen.findAllByText("Изгоряла")).length).toBeGreaterThan(0);
+    expect(screen.getByText("Не са платени 75 €.")).toBeInTheDocument();
+    expect(screen.queryByText("Безплатен отказ до 18.03.2027.")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Настани" })).not.toBeInTheDocument();
+    await click("Върни резервацията");
+    await waitFor(() => expect(bodies(requests, "POST", `${ONE}take-back/`)).toHaveLength(1));
+  });
+
+  it("can be agreed to stay for one client", async () => {
+    const agreed = {
+      ...reservation,
+      deposit_manual: true,
+      deposit_amount: "75.00",
+      deposit_due: tomorrow,
+      deposit_reason: "Редовен",
+      release_unpaid: true,
+    };
+    const requests = open(`/reservations/${RESERVATION}`, {
+      [`GET ${ONE}`]: () => json(agreed),
+      [`PATCH ${ONE}`]: () => json(agreed),
+    });
+    await userEvent.click(await screen.findByRole("button", { name: "Промени" }));
+    await userEvent.click(await dialog().findByRole("switch", { name: /^Изгаря, ако не се плати навреме/ }));
+    await save();
+    await waitFor(() => expect(bodies(requests, "PATCH", ONE)).toMatchObject([{ release_unpaid: false }]));
+  });
+});
+
+describe("dashboard", () => {
+  const item = {
+    reservation: RESERVATION,
+    number: 17,
+    client_name: "Мария Иванова",
+    property_name: "Хотел Море",
+    arrival: "2027-03-25",
+    kind: "releases",
+    due: "2027-03-18",
+    amount: "75.00",
+    paid: "0.00",
+    is_late: false,
+  };
+  const AWAITED = "GET /api/v1/reservations/awaited-payments/";
+
+  it("shows who has to pay and what was given up", async () => {
+    open("/", {
+      [AWAITED]: () =>
+        json([
+          { ...item, reservation: id(20), number: 9, kind: "released", paid: "30.00", is_late: true },
+          { ...item, reservation: id(21), number: 12, kind: "deposit", is_late: true },
+          item,
+        ]),
+    });
+    expect(await screen.findByRole("link", { name: "№ 17 · Мария Иванова" })).toHaveAttribute(
+      "href",
+      `/reservations/${RESERVATION}?tab=payments`,
+    );
+    expect(screen.getByText("изгаря след този ден")).toBeInTheDocument();
+    expect(screen.getByText(/^платени 30,00.€, решете какво да стане$/)).toBeInTheDocument();
+    expect(screen.getAllByText("просрочено")).toHaveLength(1);
+  });
+
+  it("says when nothing is waiting", async () => {
+    open("/", { [AWAITED]: () => json([]) });
+    expect(await screen.findByText("Няма резервации, които чакат плащане.")).toBeInTheDocument();
+  });
+
+  it("asks nothing without the right for reservations", async () => {
+    const requests = open("/", {}, ["guests.view"]);
+    expect(await screen.findByText(/^Изберете от менюто/)).toBeInTheDocument();
+    expect(requests.some(({ path }) => path.includes("awaited"))).toBe(false);
+  });
+});

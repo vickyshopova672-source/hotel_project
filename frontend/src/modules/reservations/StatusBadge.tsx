@@ -3,13 +3,14 @@ import { useTranslation } from "react-i18next";
 
 import { type Status, STATUS_COLORS } from "./api";
 
-/** An inquiry whose term has passed no longer keeps its rooms. */
+/** After its term an inquiry, or a reservation without the prepayment, no longer keeps its rooms. */
 export function StatusBadge({ status, expired = false }: { status: Status; expired?: boolean }) {
   const { t } = useTranslation();
-  const lapsed = expired && status === "inquiry";
+  const lapsed = expired && (status === "inquiry" || status === "confirmed");
+  const text = status === "inquiry" ? t("reservations.expired") : t("reservations.released");
   return (
     <Badge variant="light" color={lapsed ? "gray" : STATUS_COLORS[status]} tt="none" miw="max-content">
-      {lapsed ? t("reservations.expired") : t(`choices.status.${status}`)}
+      {lapsed ? text : t(`choices.status.${status}`)}
     </Badge>
   );
 }
