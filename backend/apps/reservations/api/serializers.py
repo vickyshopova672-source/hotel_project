@@ -1,4 +1,5 @@
 from django.utils import timezone
+from django.utils.translation import get_language
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -18,6 +19,7 @@ from apps.pricing.api.serializers import (
 from apps.pricing.models import RatePlan
 from apps.pricing.policies import Prepayment, Terms, cancellation_text, conditions, prepayment_text
 from apps.reservations.charges import invoiced_ids, proposed_penalty
+from apps.reservations.folio import Line, LineState
 from apps.reservations.models import (
     OPEN,
     Charge,
@@ -325,6 +327,40 @@ class RoomSearchSerializer(StaySerializer):
 
 class RoomOfferSerializer(OfferSerializer):
     free = serializers.IntegerField(help_text="Free rooms of the type for the whole stay.")
+
+
+class FolioLineSerializer(serializers.Serializer):
+    day = serializers.DateField()
+    description = serializers.SerializerMethodField(help_text="The room type, or the service.")
+    room_number = serializers.CharField(
+        source="reserved_room.room.number", default=None, allow_null=True, read_only=True
+    )
+    amount = price_field()
+    paid = price_field(help_text="The part covered by the payments.")
+    state = serializers.ChoiceField(choices=LineState.choices)
+
+    def get_description(self, line: Line) -> str:
+        if line.charge:
+            return line.charge.description_in(get_language())
+        return line.reserved_room.room_type.name_in(get_language())
+
+
+class NextNightsSerializer(serializers.Serializer):
+    nights = serializers.IntegerField()
+    until = serializers.DateField(help_text="The last night that will be covered.")
+    amount = price_field()
+
+
+class FolioSerializer(serializers.Serializer):
+    """What is paid, night by night, and what may be asked for now."""
+
+    total = price_field()
+    paid = price_field()
+    balance = price_field()
+    nights = FolioLineSerializer(many=True)
+    charges = FolioLineSerializer(many=True)
+    deposit = price_field(allow_null=True, help_text="What is left of the prepayment.")
+    next_nights = NextNightsSerializer(many=True, help_text="For one more night, for two and so on.")
 
 
 class PaymentSerializer(CreateOnlyFieldsMixin, serializers.ModelSerializer):

@@ -1,6 +1,11 @@
-import pytest
+from datetime import timedelta
 
-from apps.nomenclatures.models import MealPlan
+import pytest
+from django.utils import timezone
+
+from apps.catalog.models import HotelService, Service, ServiceCategory, ServicePrice
+from apps.nomenclatures.models import AgeGroup, MealPlan, VatCategory
+from apps.organizations.models import Outlet
 from apps.parties.models import Client
 from apps.pricing.models import RatePlan
 from apps.rooms.models import Room, RoomType
@@ -60,3 +65,23 @@ def book(hotel, double, plan, rooms, maria):
         return response.json()
 
     return _book
+
+
+@pytest.fixture
+def parking(hotel, alpha):
+    """5 € a day, 2 € for children, from the hotel company."""
+    service = Service.objects.create(
+        name="Паркинг",
+        translations={"en": "Parking"},
+        unit="day",
+        category=ServiceCategory.objects.first(),
+        vat_category=VatCategory.objects.get(name="Стандартна ставка"),
+    )
+    outlet = Outlet.objects.create(property=hotel, company=alpha, name="Рецепция", outlet_type="other")
+    offer = HotelService.objects.create(service=service, outlet=outlet)
+    since = timezone.localdate() - timedelta(days=30)
+    ServicePrice.objects.create(hotel_service=offer, price=5, valid_from=since)
+    ServicePrice.objects.create(
+        hotel_service=offer, price=2, valid_from=since, age_group=AgeGroup.objects.get(name="Дете")
+    )
+    return offer

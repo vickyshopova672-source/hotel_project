@@ -8099,6 +8099,28 @@ paths:
               schema:
                 $ref: '#/components/schemas/Reservation'
           description: ''
+  /api/v1/reservations/{public_id}/folio/:
+    get:
+      operationId: reservations_folio_retrieve
+      description: 'The account: which nights and services are paid.'
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - reservations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Folio'
+          description: ''
   /api/v1/reservations/{public_id}/history/:
     get:
       operationId: reservations_history_list
@@ -14554,6 +14576,91 @@ components:
       - mode
       - rate_plan
       - value
+    Folio:
+      type: object
+      description: What is paid, night by night, and what may be asked for now.
+      properties:
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        paid:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        balance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        nights:
+          type: array
+          items:
+            $ref: '#/components/schemas/FolioLine'
+        charges:
+          type: array
+          items:
+            $ref: '#/components/schemas/FolioLine'
+        deposit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: What is left of the prepayment.
+        next_nights:
+          type: array
+          items:
+            $ref: '#/components/schemas/NextNights'
+          description: For one more night, for two and so on.
+      required:
+      - balance
+      - charges
+      - deposit
+      - next_nights
+      - nights
+      - paid
+      - total
+    FolioLine:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        description:
+          type: string
+          readOnly: true
+          description: The room type, or the service.
+        room_number:
+          type: string
+          readOnly: true
+          nullable: true
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        paid:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          description: The part covered by the payments.
+        state:
+          $ref: '#/components/schemas/FolioLineStateEnum'
+      required:
+      - amount
+      - day
+      - description
+      - paid
+      - room_number
+      - state
+    FolioLineStateEnum:
+      enum:
+      - paid
+      - partial
+      - unpaid
+      type: string
+      description: |-
+        * `paid` - Платено
+        * `partial` - Частично платена
+        * `unpaid` - Неплатена
     FreeRoom:
       type: object
       properties:
@@ -15923,6 +16030,23 @@ components:
       - floor
       - number
       - room_type
+    NextNights:
+      type: object
+      properties:
+        nights:
+          type: integer
+        until:
+          type: string
+          format: date
+          description: The last night that will be covered.
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - amount
+      - nights
+      - until
     NoteKindEnum:
       enum:
       - credit_note

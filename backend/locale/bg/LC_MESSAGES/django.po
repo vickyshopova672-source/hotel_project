@@ -1411,3 +1411,9 @@ msgstr[1] "до %(days)s дни след резервацията"
 #, python-format
 msgid "The prepayment of %(amount)s is paid."
 msgstr "Предплащането от %(amount)s е платено."
+
+msgid "Partly paid"
+msgstr "Частично платена"
+
+msgid "Not paid"
+msgstr "Неплатена"

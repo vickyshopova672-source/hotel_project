@@ -37,6 +37,8 @@ The centre of the system: reservations, room chart, guests, check-in, payments, 
 
 ## Money
 
+* `folio.py` is the only place that says what is paid. Payments belong to the reservation and cover the nights in order (by day, then
+  by room), after them the services and penalties. Nothing is stored: a night cannot be marked as paid without a payment.
 * `Payment` is only a note that money was received or returned. It issues no invoice and no receipt.
 * `Charge` is a service or a penalty. The service takes its price from the list; another one needs the right and a reason. It is
   never deleted: it is cancelled with a reason, and once invoiced only a credit note corrects it.

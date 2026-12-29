@@ -372,26 +372,116 @@ describe("reserved room", () => {
   });
 });
 
-it("records a payment", async () => {
-  const requests = open(`/reservations/${RESERVATION}`, {
-    "POST /api/v1/payments/": () => json({}, 201),
+describe("account", () => {
+  const night = (day: string, paid: string, state: string) => ({
+    day,
+    description: "Двойна",
+    room_number: "101",
+    amount: "75.00",
+    paid,
+    state,
   });
-  await userEvent.click(await screen.findByRole("tab", { name: "Плащания" }));
-  await userEvent.click(await screen.findByRole("button", { name: "Ново плащане" }));
-  await userEvent.type(await dialog().findByLabelText(/^Сума/), "70");
-  await userEvent.click(dialog().getByRole("combobox", { name: /^Начин на плащане/ }));
-  await userEvent.click(await screen.findByRole("option", { name: "В брой" }));
-  await save();
-  await waitFor(() =>
-    expect(bodies(requests, "POST", "/api/v1/payments/")).toEqual([
-      {
-        reservation: RESERVATION,
-        paid_on: today,
-        amount: "70",
-        is_refund: false,
-        method: CASH,
-        notes: "",
-      },
-    ]),
-  );
+  const folio = {
+    total: "225.00",
+    paid: "30.00",
+    balance: "195.00",
+    nights: [
+      night("2027-03-25", "30.00", "partial"),
+      night("2027-03-26", "0.00", "unpaid"),
+      night("2027-03-27", "0.00", "unpaid"),
+    ],
+    charges: [],
+    deposit: "45.00",
+    next_nights: [
+      { nights: 1, until: "2027-03-25", amount: "45.00" },
+      { nights: 2, until: "2027-03-26", amount: "120.00" },
+      { nights: 3, until: "2027-03-27", amount: "195.00" },
+    ],
+  };
+  const handlers = {
+    [`GET ${ONE}folio/`]: () => json(folio),
+    "POST /api/v1/payments/": () => json({}, 201),
+  };
+  const sent = (requests: ReturnType<typeof mockApi>) => bodies(requests, "POST", "/api/v1/payments/");
+  const inCash = async () => {
+    await userEvent.click(dialog().getByRole("combobox", { name: /^Начин на плащане/ }));
+    await userEvent.click(await screen.findByRole("option", { name: "В брой" }));
+  };
+  const accept = async (extra = {}) => {
+    const requests = open(`/reservations/${RESERVATION}`, { ...handlers, ...extra });
+    await userEvent.click(await screen.findByRole("button", { name: "Приеми плащане" }));
+    await screen.findByRole("dialog", { name: "Приеми плащане" });
+    return requests;
+  };
+  const submit = () => userEvent.click(dialog().getByRole("button", { name: "Запиши плащането" }));
+
+  it("shows which nights are paid", async () => {
+    open(`/reservations/${RESERVATION}?tab=payments`, handlers);
+    expect(await screen.findByText(/^платени 30,00.€ от 75,00.€$/)).toBeInTheDocument();
+    expect(screen.getAllByText("неплатено")).toHaveLength(2);
+    expect(screen.getAllByText("Нощувка · 101 · Двойна")).toHaveLength(3);
+  });
+
+  it("proposes the prepayment", async () => {
+    const requests = await accept();
+    expect(await dialog().findByRole("radio", { name: /^Предплащането – 45,00/ })).toBeChecked();
+    await inCash();
+    await submit();
+    await waitFor(() =>
+      expect(sent(requests)).toEqual([
+        {
+          reservation: RESERVATION,
+          paid_on: today,
+          amount: "45.00",
+          is_refund: false,
+          method: CASH,
+          notes: "",
+        },
+      ]),
+    );
+  });
+
+  it("fills in the amount for the next nights", async () => {
+    const requests = await accept();
+    await userEvent.click(await dialog().findByRole("radio", { name: "Следващите нощувки" }));
+    await userEvent.click(dialog().getByRole("combobox", { name: "Колко нощувки" }));
+    await userEvent.click(await screen.findByRole("option", { name: /^2 нощувки/ }));
+    expect(dialog().getByRole("radio", { name: "Следващите нощувки" })).toBeChecked();
+    await inCash();
+    await submit();
+    await waitFor(() => expect(sent(requests)).toMatchObject([{ amount: "120.00" }]));
+  });
+
+  it("takes another amount and warns when it is too much", async () => {
+    const requests = await accept();
+    const amount = await dialog().findByLabelText(/^Сума/);
+    await userEvent.clear(amount);
+    await userEvent.type(amount, "200");
+    expect(dialog().getByRole("radio", { name: "Друга сума" })).toBeChecked();
+    expect(dialog().getByText(/^С 5,00.€ повече от дължимото/)).toBeInTheDocument();
+    await inCash();
+    await submit();
+    await waitFor(() => expect(sent(requests)).toMatchObject([{ amount: "200" }]));
+  });
+
+  it("proposes everything when the guests are here", async () => {
+    const here = { ...reservation, status: "checked_in" };
+    await accept({ [`GET ${ONE}`]: () => json(here) });
+    expect(await dialog().findByRole("radio", { name: /^Всичко, което остава – 195,00/ })).toBeChecked();
+  });
+
+  it("returns money", async () => {
+    const requests = open(`/reservations/${RESERVATION}?tab=payments`, handlers);
+    await userEvent.click(await screen.findByRole("button", { name: "Върни пари" }));
+    await userEvent.type(await dialog().findByLabelText(/^Сума/), "30");
+    await inCash();
+    await save();
+    await waitFor(() => expect(sent(requests)).toMatchObject([{ amount: "30", is_refund: true }]));
+  });
+
+  it("does not ask for money when everything is paid", async () => {
+    open(`/reservations/${RESERVATION}`, { [`GET ${ONE}`]: () => json({ ...reservation, balance: "0.00" }) });
+    expect(await screen.findByRole("tab", { name: "Сметка" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Приеми плащане" })).not.toBeInTheDocument();
+  });
 });

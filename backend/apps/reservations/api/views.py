@@ -27,6 +27,7 @@ from apps.pricing.services import policy_of
 from apps.reservations import charges, guests, services, stays
 from apps.reservations.availability import free_by_night, free_rooms_for
 from apps.reservations.charges import proposed_penalty
+from apps.reservations.folio import folio_of
 from apps.reservations.models import (
     DROPPED,
     Charge,
@@ -45,6 +46,7 @@ from .serializers import (
     ChartPeriodSerializer,
     CheckInSerializer,
     CheckOutSerializer,
+    FolioSerializer,
     FreeRoomSerializer,
     GuestNumbersSerializer,
     GuestQuerySerializer,
@@ -200,6 +202,12 @@ class ReservationViewSet(BaseModelViewSet):
     def confirm(self, request, *args, **kwargs):
         services.confirm(self.get_object())
         return self._changed()
+
+    @extend_schema(responses={200: FolioSerializer})
+    @action(detail=True)
+    def folio(self, request, *args, **kwargs):
+        """The account: which nights and services are paid."""
+        return Response(FolioSerializer(folio_of(self.get_object())).data)
 
     @extend_schema(request=ReservationCancelSerializer, responses={200: ReservationSerializer})
     @action(detail=True, methods=["post"])

@@ -4,6 +4,8 @@ import { makeResource } from "../../crud/resource";
 export type Reservation = Schemas["Reservation"];
 export type ReservedRoom = Schemas["ReservedRoom"];
 export type Payment = Schemas["Payment"];
+export type Folio = Schemas["Folio"];
+export type FolioLine = Schemas["FolioLine"];
 export type Charge = Schemas["Charge"];
 export type Guest = Schemas["Guest"];
 export type GuestInput = Schemas["GuestRequest"];
@@ -23,6 +25,11 @@ const byId = (id: string) => ({ params: { path: { public_id: id } } });
 /** What can be reserved, with the price and the number of free rooms. Saves nothing. */
 export const ROOM_OFFERS_KEY = "/api/v1/room-offers/";
 export const findRooms = (body: Schemas["RoomSearchRequest"]) => unwrap(api.POST(ROOM_OFFERS_KEY, { body }));
+
+/** Which nights and services are paid, and what may be asked for now. */
+export const folioKey = (id: string) => [reservations.key, "folio", id];
+export const fetchFolio = (id: string) =>
+  unwrap(api.GET("/api/v1/reservations/{public_id}/folio/", byId(id)));
 
 export const confirmReservation = (id: string) =>
   unwrap(api.POST("/api/v1/reservations/{public_id}/confirm/", byId(id)));

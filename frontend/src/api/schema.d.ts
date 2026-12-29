@@ -4000,6 +4000,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reservations/{public_id}/folio/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The account: which nights and services are paid. */
+        get: operations["reservations_folio_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reservations/{public_id}/history/": {
         parameters: {
             query?: never;
@@ -7333,6 +7350,46 @@ export interface components {
             /** Format: uuid */
             age_group: string;
         };
+        /** @description What is paid, night by night, and what may be asked for now. */
+        Folio: {
+            /** Format: decimal */
+            total: string;
+            /** Format: decimal */
+            paid: string;
+            /** Format: decimal */
+            balance: string;
+            nights: components["schemas"]["FolioLine"][];
+            charges: components["schemas"]["FolioLine"][];
+            /**
+             * Format: decimal
+             * @description What is left of the prepayment.
+             */
+            deposit: string | null;
+            /** @description For one more night, for two and so on. */
+            next_nights: components["schemas"]["NextNights"][];
+        };
+        FolioLine: {
+            /** Format: date */
+            day: string;
+            /** @description The room type, or the service. */
+            readonly description: string;
+            readonly room_number: string | null;
+            /** Format: decimal */
+            amount: string;
+            /**
+             * Format: decimal
+             * @description The part covered by the payments.
+             */
+            paid: string;
+            state: components["schemas"]["FolioLineStateEnum"];
+        };
+        /**
+         * @description * `paid` - Платено
+         *     * `partial` - Частично платена
+         *     * `unpaid` - Неплатена
+         * @enum {string}
+         */
+        FolioLineStateEnum: "paid" | "partial" | "unpaid";
         FreeRoom: {
             /** Format: uuid */
             id: string;
@@ -7970,6 +8027,16 @@ export interface components {
             building?: string | null;
             /** Format: uuid */
             room_type: string;
+        };
+        NextNights: {
+            nights: number;
+            /**
+             * Format: date
+             * @description The last night that will be covered.
+             */
+            until: string;
+            /** Format: decimal */
+            amount: string;
         };
         /**
          * @description * `credit_note` - credit_note
@@ -17119,6 +17186,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
+    reservations_folio_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Folio"];
                 };
             };
         };

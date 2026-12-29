@@ -1,5 +1,5 @@
 import { Button } from "@mantine/core";
-import { IconCheck, IconDoorEnter, IconDoorExit, IconPencil, IconX } from "@tabler/icons-react";
+import { IconCash, IconCheck, IconDoorEnter, IconDoorExit, IconPencil, IconX } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -23,6 +23,7 @@ import { CancelForm, penaltyRoom } from "./CancelForm";
 import { ChargesTab } from "./ChargesTab";
 import { CheckInModal } from "./CheckInModal";
 import { GuestList } from "./GuestList";
+import { AcceptPaymentForm } from "./PaymentForms";
 import { PaymentsTab } from "./PaymentsTab";
 import { ReservationForm } from "./ReservationForm";
 import { ReservedRoomsTab } from "./ReservedRoomsTab";
@@ -96,7 +97,7 @@ export function ReservationPage() {
         },
         {
           key: "payments",
-          label: t("reservations.payments"),
+          label: t("folio.tab"),
           render: (row) => <PaymentsTab reservation={row} />,
         },
         ...(can("invoices.view")
@@ -136,7 +137,7 @@ function Guests({ row }: { row: Reservation }) {
 function Actions({ reservation }: { reservation: Reservation }) {
   const { t } = useTranslation();
   const canEnterGuests = usePermissions()("guests.manage");
-  const [dialog, setDialog] = useState<"edit" | "cancel" | "checkIn" | "checkOut" | null>(null);
+  const [dialog, setDialog] = useState<"edit" | "cancel" | "pay" | "checkIn" | "checkOut" | null>(null);
   const today = toIso(new Date());
   // In the week before the arrival the guests may come earlier.
   const soon = toIso(addDays(new Date(), 7));
@@ -174,6 +175,11 @@ function Actions({ reservation }: { reservation: Reservation }) {
           {t("stays.checkOut")}
         </Button>
       )}
+      {Number(reservation.balance) > 0 && (
+        <Button variant="light" leftSection={<IconCash size={18} />} onClick={() => setDialog("pay")}>
+          {t("folio.accept")}
+        </Button>
+      )}
       <Button variant="default" leftSection={<IconPencil size={18} />} onClick={() => setDialog("edit")}>
         {t("crud.edit")}
       </Button>
@@ -188,6 +194,7 @@ function Actions({ reservation }: { reservation: Reservation }) {
         </Button>
       )}
       {dialog === "edit" && <ReservationForm reservation={reservation} onClose={close} />}
+      {dialog === "pay" && <AcceptPaymentForm reservation={reservation} onClose={close} />}
       {dialog === "checkIn" && arriving && (
         <CheckInModal roomId={arriving.id} client={reservation.client} onClose={close} />
       )}

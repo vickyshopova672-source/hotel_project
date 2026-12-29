@@ -1,39 +1,14 @@
 """Services and penalties of a reservation."""
 
-from datetime import timedelta
-
 import pytest
-from django.utils import timezone
 
-from apps.catalog.models import HotelService, Service, ServiceCategory, ServicePrice
 from apps.conftest import client_for
-from apps.nomenclatures.models import AgeGroup, VatCategory
-from apps.organizations.models import Outlet
+from apps.nomenclatures.models import AgeGroup
 from apps.reservations.models import Charge, ReservedRoom
 
 from .helpers import API, TWO_WEEKS, D, code, day, errors, patch, post, set_policy
 
 pytestmark = pytest.mark.django_db
-
-
-@pytest.fixture
-def parking(hotel, alpha):
-    """5 € a day, 2 € for children, from the hotel company."""
-    service = Service.objects.create(
-        name="Паркинг",
-        translations={"en": "Parking"},
-        unit="day",
-        category=ServiceCategory.objects.first(),
-        vat_category=VatCategory.objects.get(name="Стандартна ставка"),
-    )
-    outlet = Outlet.objects.create(property=hotel, company=alpha, name="Рецепция", outlet_type="other")
-    offer = HotelService.objects.create(service=service, outlet=outlet)
-    since = timezone.localdate() - timedelta(days=30)
-    ServicePrice.objects.create(hotel_service=offer, price=5, valid_from=since)
-    ServicePrice.objects.create(
-        hotel_service=offer, price=2, valid_from=since, age_group=AgeGroup.objects.get(name="Дете")
-    )
-    return offer
 
 
 def add(client, reservation, offer, status=201, **extra):
