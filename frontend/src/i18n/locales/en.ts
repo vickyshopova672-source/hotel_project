@@ -103,7 +103,8 @@ const en: Messages = {
     title: "Welcome, {{name}}",
     intro: "Choose from the menu what you want to work with.",
     awaited: "Waiting for a payment",
-    awaitedHint: "The late ones, and those due within 14 days.",
+    awaitedHint:
+      "The late ones, those due within 14 days, those arriving today and guests in the hotel who have not paid everything.",
     nothingAwaited: "No reservations are waiting for a payment.",
     amountDue: "To pay",
     deadline: "Due",
@@ -112,6 +113,8 @@ const en: Messages = {
       releases: "given up after that day",
       deposit: "prepayment",
       rest: "the rest",
+      arrival: "pays on arrival",
+      in_house: "in the hotel",
     },
     late: "late",
     paidAnyway: "{{amount}} paid, decide what happens",
@@ -311,6 +314,7 @@ const en: Messages = {
     manual_price: "Agreed price",
     manual_price_reason: "Reason for the price",
     cancellation_reason: "Cancellation reason",
+    free_guests: "How many of them are free",
     paid_on: "Date",
     release_unpaid: "Given up if it is not paid in time",
     rest_days_before: "The rest is due before the arrival",
@@ -730,6 +734,10 @@ const en: Messages = {
     editCharge: "Edit charge",
     extraChargesHint:
       "Paid for every guest above the regular places. Without a charge for an age group the room cannot be sold with such an extra guest.",
+    freeGuestsHint:
+      "For example 1: the first extra guest of this age does not pay, the next ones do. 0 = everybody pays.",
+    firstFree_one: "the first one is free",
+    firstFree_other: "the first {{count}} are free",
     freeHint: "0 for children means that they are free and are not counted when the price is calculated.",
     discounts: "Fewer guests",
     createDiscount: "New discount",

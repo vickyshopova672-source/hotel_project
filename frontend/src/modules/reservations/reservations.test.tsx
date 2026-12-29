@@ -550,6 +550,7 @@ describe("dashboard", () => {
           { ...item, reservation: id(20), number: 9, kind: "released", paid: "30.00", is_late: true },
           { ...item, reservation: id(21), number: 12, kind: "deposit", is_late: true },
           item,
+          { ...item, reservation: id(22), number: 5, kind: "arrival", due: today },
         ]),
     });
     expect(await screen.findByRole("link", { name: "№ 17 · Мария Иванова" })).toHaveAttribute(
@@ -557,6 +558,7 @@ describe("dashboard", () => {
       `/reservations/${RESERVATION}?tab=payments`,
     );
     expect(screen.getByText("изгаря след този ден")).toBeInTheDocument();
+    expect(screen.getByText("плаща при настаняването")).toBeInTheDocument();
     expect(screen.getByText(/^платени 30,00.€, решете какво да стане$/)).toBeInTheDocument();
     expect(screen.getAllByText("просрочено")).toHaveLength(1);
   });

@@ -26,7 +26,7 @@ from apps.core.context import get_current_user
 from apps.core.models import BaseModel, PublicIdModel, unique_alive
 from apps.nomenclatures.models import AgeGroup, MealPlan, Nomenclature
 from apps.organizations.models import Property
-from apps.rooms.models import RoomType
+from apps.rooms.models import MAX_GUESTS, RoomType
 
 from .policies import CENT, Share, ShareKind, Step, Terms
 
@@ -279,6 +279,10 @@ class ExtraPersonCharge(Adjustment):
     )
     age_group = models.ForeignKey(
         AgeGroup, models.PROTECT, verbose_name=_("age group"), related_name="extra_person_charges"
+    )
+    # So many extra guests of the age group are included in the price, the next ones pay.
+    free_guests = models.PositiveSmallIntegerField(
+        _("the first extra guests are free"), default=0, validators=[MaxValueValidator(MAX_GUESTS)]
     )
 
     subject_field = "age_group"

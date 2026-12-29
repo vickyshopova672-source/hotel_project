@@ -126,12 +126,15 @@ describe("rate plans", () => {
     await userEvent.click(await screen.findByRole("option", { name: "Дете" }));
     await userEvent.click(dialog().getByText("Процент от стаята"));
     await userEvent.type(dialog().getByLabelText(/^Процент от цената на стаята/), "50");
+    await userEvent.clear(dialog().getByLabelText(/^Колко от тях са безплатни/));
+    await userEvent.type(dialog().getByLabelText(/^Колко от тях са безплатни/), "1");
     await save();
     await waitFor(() =>
       expect(posted(requests)).toEqual({
         rate_plan: PLAN,
         room_type: null,
         age_group: "a1",
+        free_guests: 1,
         mode: "percent",
         value: "50",
         valid_from: null,

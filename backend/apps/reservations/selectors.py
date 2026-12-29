@@ -85,11 +85,13 @@ class AwaitedKind(TextChoices):
     RELEASES = "releases", _("Will be given up")
     DEPOSIT = "deposit", _("Prepayment")
     REST = "rest", _("The rest")
+    ARRIVAL = "arrival", _("On arrival")
+    IN_HOUSE = "in_house", _("In the hotel")
 
 
 @dataclass
 class Awaited:
-    """Money that a client who has not come yet had to pay or has to pay soon."""
+    """Money that a client had to pay, or has to pay soon. Not of those who have left: see the reports."""
 
     reservation: Reservation
     kind: AwaitedKind
@@ -99,12 +101,18 @@ class Awaited:
 
 
 def _awaited(reservation: Reservation, today: date) -> Awaited | None:
-    """Nothing for whoever pays on arrival."""
+    if reservation.status == Status.CHECKED_IN:
+        if reservation.balance <= 0:
+            return None
+        due = reservation.departure
+        return Awaited(reservation, AwaitedKind.IN_HOUSE, due, reservation.balance, due < today)
     if reservation.status != Status.CONFIRMED:
         return None
     left = min(reservation.deposit_amount - reservation.paid, reservation.balance)
     if reservation.is_expired:
         kind, due, amount = AwaitedKind.RELEASED, reservation.hold_until, max(left, Decimal(0))
+    elif reservation.arrival <= today and reservation.balance > 0:
+        kind, due, amount = AwaitedKind.ARRIVAL, reservation.arrival, reservation.balance
     elif left > 0 and reservation.deposit_due and reservation.deposit_due < reservation.arrival:
         kind = AwaitedKind.RELEASES if reservation.hold_until else AwaitedKind.DEPOSIT
         due, amount = reservation.deposit_due, left
@@ -118,15 +126,22 @@ def _awaited(reservation: Reservation, today: date) -> Awaited | None:
 
 
 def awaited_payments(hotels) -> list[Awaited]:
-    """The earliest first. A reservation that was given up is shown until the day of departure."""
+    """The earliest first. A reservation that was given up is shown until the day of departure.
+
+    Whoever pays on arrival appears on that day, and guests in the hotel until everything is paid.
+    """
     today = timezone.localdate()
     until = today + timedelta(days=AWAITED_DAYS)
-    ahead = ReservedRoom.objects.filter(
-        reservation=OuterRef("pk"), status=Status.CONFIRMED, departure__gt=today
-    )
+    rooms = ReservedRoom.objects.filter(reservation=OuterRef("pk"))
+    ahead = rooms.filter(status=Status.CONFIRMED, departure__gt=today)
+    has_term = Q(deposit_due__lte=until) | Q(rest_due__lte=until) | Q(hold_until__lt=today)
     found = (
-        Reservation.objects.filter(Exists(ahead), property__in=hotels)
-        .filter(Q(deposit_due__lte=until) | Q(rest_due__lte=until) | Q(hold_until__lt=today))
+        Reservation.objects.filter(property__in=hotels)
+        .filter(
+            Exists(rooms.filter(status=Status.CHECKED_IN))
+            | Exists(ahead.filter(arrival__lte=today))
+            | (Exists(ahead) & has_term)
+        )
         .select_related("client", "property")
         .prefetch_related("rooms", "payments", "charges")
     )

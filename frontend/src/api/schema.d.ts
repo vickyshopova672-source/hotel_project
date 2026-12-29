@@ -6748,13 +6748,15 @@ export interface components {
             is_late: boolean;
         };
         /**
-         * @description * `released` - Given up
-         *     * `releases` - Will be given up
-         *     * `deposit` - Prepayment
-         *     * `rest` - The rest
+         * @description * `released` - Изгоряла
+         *     * `releases` - Ще изгори
+         *     * `deposit` - Предплащане
+         *     * `rest` - Остатък
+         *     * `arrival` - При настаняване
+         *     * `in_house` - В хотела
          * @enum {string}
          */
-        AwaitedKindEnum: "released" | "releases" | "deposit" | "rest";
+        AwaitedKindEnum: "released" | "releases" | "deposit" | "rest" | "arrival" | "in_house";
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         BankAccount: {
             /** Format: uuid */
@@ -7386,6 +7388,8 @@ export interface components {
             readonly is_deleted: boolean;
             /** Format: uuid */
             age_group: string;
+            /** Първите допълнителни гости са безплатни */
+            free_guests?: number;
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         ExtraPersonChargeRequest: {
@@ -7409,6 +7413,8 @@ export interface components {
             valid_to?: string | null;
             /** Format: uuid */
             age_group: string;
+            /** Първите допълнителни гости са безплатни */
+            free_guests?: number;
         };
         /** @description What is paid, night by night, and what may be asked for now. */
         Folio: {
@@ -9143,6 +9149,8 @@ export interface components {
             valid_to?: string | null;
             /** Format: uuid */
             age_group?: string;
+            /** Първите допълнителни гости са безплатни */
+            free_guests?: number;
         };
         /** @description Whole numbers are only accepted, never returned; see the action ``reveal``. */
         PatchedGuestRequest: {
@@ -9328,9 +9336,9 @@ export interface components {
             prepay_days_after?: number | null;
             /** Due, days before the arrival */
             prepay_days_before?: number | null;
-            /** Given up if the prepayment is not paid in time */
+            /** Изгаря, ако предплащането не дойде навреме */
             release_unpaid?: boolean;
-            /** The rest is due, days before the arrival */
+            /** Остатъкът се плаща до, дни преди пристигането */
             rest_days_before?: number | null;
             /** Refundable */
             is_refundable?: boolean;
@@ -9455,7 +9463,7 @@ export interface components {
             deposit_manual?: boolean;
             /** Reason for the other deposit */
             deposit_reason?: string;
-            /** Given up if the deposit is not paid in time */
+            /** Изгаря, ако предплащането не дойде навреме */
             release_unpaid?: boolean;
             notes?: string;
             rooms?: components["schemas"]["NewReservedRoomRequest"][];
@@ -9787,9 +9795,9 @@ export interface components {
             prepay_days_after?: number | null;
             /** Due, days before the arrival */
             prepay_days_before?: number | null;
-            /** Given up if the prepayment is not paid in time */
+            /** Изгаря, ако предплащането не дойде навреме */
             release_unpaid?: boolean;
-            /** The rest is due, days before the arrival */
+            /** Остатъкът се плаща до, дни преди пристигането */
             rest_days_before?: number | null;
             /** Refundable */
             is_refundable?: boolean;
@@ -9822,9 +9830,9 @@ export interface components {
             prepay_days_after?: number | null;
             /** Due, days before the arrival */
             prepay_days_before?: number | null;
-            /** Given up if the prepayment is not paid in time */
+            /** Изгаря, ако предплащането не дойде навреме */
             release_unpaid?: boolean;
-            /** The rest is due, days before the arrival */
+            /** Остатъкът се плаща до, дни преди пристигането */
             rest_days_before?: number | null;
             /** Refundable */
             is_refundable?: boolean;
@@ -9913,9 +9921,9 @@ export interface components {
             prepay_days_after?: number | null;
             /** Due, days before the arrival */
             prepay_days_before?: number | null;
-            /** Given up if the prepayment is not paid in time */
+            /** Изгаря, ако предплащането не дойде навреме */
             release_unpaid?: boolean;
-            /** The rest is due, days before the arrival */
+            /** Остатъкът се плаща до, дни преди пристигането */
             rest_days_before?: number | null;
             /** Refundable */
             is_refundable?: boolean;
@@ -10260,7 +10268,7 @@ export interface components {
             deposit_manual?: boolean;
             /** Reason for the other deposit */
             deposit_reason?: string;
-            /** Given up if the deposit is not paid in time */
+            /** Изгаря, ако предплащането не дойде навреме */
             release_unpaid?: boolean;
             /** @description What the client has to pay and until when. */
             readonly deposit_text: string;
@@ -10321,7 +10329,7 @@ export interface components {
             deposit_manual?: boolean;
             /** Reason for the other deposit */
             deposit_reason?: string;
-            /** Given up if the deposit is not paid in time */
+            /** Изгаря, ако предплащането не дойде навреме */
             release_unpaid?: boolean;
             notes?: string;
             rooms: components["schemas"]["NewReservedRoomRequest"][];
@@ -14031,7 +14039,7 @@ export interface operations {
                 search?: string;
                 /**
                  * @description * `expected` - Expected
-                 *     * `in_house` - In the hotel
+                 *     * `in_house` - В хотела
                  *     * `left` - Left
                  */
                 state?: "expected" | "in_house" | "left";

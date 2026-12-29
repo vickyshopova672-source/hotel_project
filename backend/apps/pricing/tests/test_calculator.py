@@ -110,6 +110,27 @@ def test_guests_above_the_regular_places(plan, ages):
     assert total(plan, adults=1, children=[5, 12]) == D("125.00")
 
 
+def test_first_extra_guests_are_free(plan, double, ages):
+    double.max_adults, double.max_children, double.max_occupancy = 5, 3, 8
+    double.save()
+    charge(plan, ages["Възрастен"], D("30"), free_guests=1)
+    charge(plan, ages["Дете"], D("0"))
+    assert [total(plan, adults=count) for count in (2, 3, 4, 5)] == [100, 100, 130, 160]
+    assert total(plan, adults=2, children=[5, 8]) == 100
+    assert total(plan, adults=3, children=[5]) == 100
+    assert total(plan, adults=4, children=[5, 8]) == 130  # the children do not use up the free place
+    (night,) = offer(plan, adults=4).nights
+    assert [(line.kind, line.amount) for line in night.lines] == [("room", 100), ("extra", 0), ("extra", 30)]
+
+
+def test_free_guests_are_counted_by_age_group(plan, double, ages):
+    double.max_adults, double.max_occupancy = 4, 6
+    double.save()
+    charge(plan, ages["Възрастен"], D("30"), free_guests=1)
+    charge(plan, ages["Дете"], D("20"), "percent", free_guests=1)
+    assert total(plan, adults=4, children=[5, 8]) == 150  # one adult 30 and one child 20
+
+
 def test_free_children_do_not_count(plan, ages):
     charge(plan, ages["Бебе"], D("0"))
     charge(plan, ages["Дете"], D("25"))

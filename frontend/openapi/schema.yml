@@ -3568,7 +3568,7 @@ paths:
           - left
         description: |-
           * `expected` - Expected
-          * `in_house` - In the hotel
+          * `in_house` - В хотела
           * `left` - Left
       tags:
       - guests
@@ -13184,12 +13184,16 @@ components:
       - releases
       - deposit
       - rest
+      - arrival
+      - in_house
       type: string
       description: |-
-        * `released` - Given up
-        * `releases` - Will be given up
-        * `deposit` - Prepayment
-        * `rest` - The rest
+        * `released` - Изгоряла
+        * `releases` - Ще изгори
+        * `deposit` - Предплащане
+        * `rest` - Остатък
+        * `arrival` - При настаняване
+        * `in_house` - В хотела
     BankAccount:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -14626,6 +14630,11 @@ components:
         age_group:
           type: string
           format: uuid
+        free_guests:
+          type: integer
+          maximum: 50
+          minimum: 0
+          title: Първите допълнителни гости са безплатни
       required:
       - age_group
       - id
@@ -14666,6 +14675,11 @@ components:
         age_group:
           type: string
           format: uuid
+        free_guests:
+          type: integer
+          maximum: 50
+          minimum: 0
+          title: Първите допълнителни гости са безплатни
       required:
       - age_group
       - mode
@@ -17952,6 +17966,11 @@ components:
         age_group:
           type: string
           format: uuid
+        free_guests:
+          type: integer
+          maximum: 50
+          minimum: 0
+          title: Първите допълнителни гости са безплатни
     PatchedGuestRequest:
       type: object
       description: Whole numbers are only accepted, never returned; see the action
@@ -18283,13 +18302,13 @@ components:
           title: Due, days before the arrival
         release_unpaid:
           type: boolean
-          title: Given up if the prepayment is not paid in time
+          title: Изгаря, ако предплащането не дойде навреме
         rest_days_before:
           type: integer
           maximum: 365
           minimum: 0
           nullable: true
-          title: The rest is due, days before the arrival
+          title: Остатъкът се плаща до, дни преди пристигането
         is_refundable:
           type: boolean
           title: Refundable
@@ -18504,7 +18523,7 @@ components:
           maxLength: 200
         release_unpaid:
           type: boolean
-          title: Given up if the deposit is not paid in time
+          title: Изгаря, ако предплащането не дойде навреме
         notes:
           type: string
         rooms:
@@ -19154,13 +19173,13 @@ components:
           title: Due, days before the arrival
         release_unpaid:
           type: boolean
-          title: Given up if the prepayment is not paid in time
+          title: Изгаря, ако предплащането не дойде навреме
         rest_days_before:
           type: integer
           maximum: 365
           minimum: 0
           nullable: true
-          title: The rest is due, days before the arrival
+          title: Остатъкът се плаща до, дни преди пристигането
         is_refundable:
           type: boolean
           title: Refundable
@@ -19236,13 +19255,13 @@ components:
           title: Due, days before the arrival
         release_unpaid:
           type: boolean
-          title: Given up if the prepayment is not paid in time
+          title: Изгаря, ако предплащането не дойде навреме
         rest_days_before:
           type: integer
           maximum: 365
           minimum: 0
           nullable: true
-          title: The rest is due, days before the arrival
+          title: Остатъкът се плаща до, дни преди пристигането
         is_refundable:
           type: boolean
           title: Refundable
@@ -19438,13 +19457,13 @@ components:
           title: Due, days before the arrival
         release_unpaid:
           type: boolean
-          title: Given up if the prepayment is not paid in time
+          title: Изгаря, ако предплащането не дойде навреме
         rest_days_before:
           type: integer
           maximum: 365
           minimum: 0
           nullable: true
-          title: The rest is due, days before the arrival
+          title: Остатъкът се плаща до, дни преди пристигането
         is_refundable:
           type: boolean
           title: Refundable
@@ -20175,7 +20194,7 @@ components:
           maxLength: 200
         release_unpaid:
           type: boolean
-          title: Given up if the deposit is not paid in time
+          title: Изгаря, ако предплащането не дойде навреме
         deposit_text:
           type: string
           readOnly: true
@@ -20305,7 +20324,7 @@ components:
           maxLength: 200
         release_unpaid:
           type: boolean
-          title: Given up if the deposit is not paid in time
+          title: Изгаря, ако предплащането не дойде навреме
         notes:
           type: string
         rooms:

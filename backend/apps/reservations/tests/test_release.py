@@ -299,6 +299,29 @@ def test_dashboard_lists_what_needs_attention(boss, book, plan, releasing, later
     assert awaited(boss) == [(1, "released", "100.00", True), (2, "deposit", "70.00", True)]
 
 
+def test_dashboard_shows_who_pays_on_arrival_on_that_day(boss, book, rooms, later):
+    created = book(boss, {"arrival": day(1), "departure": day(3), "room": str(rooms[0].public_id)})
+    assert awaited(boss) == []
+    later(1)
+    assert awaited(boss) == [(1, "arrival", "200.00", False)]
+    later(2)
+    assert awaited(boss) == [(1, "arrival", "200.00", True)]  # neither came nor was marked as a no-show
+    pay(boss, created, "200")
+    assert awaited(boss) == []
+
+
+def test_dashboard_shows_guests_in_the_hotel_until_all_is_paid(boss, book, rooms, later):
+    created = book(boss, {"arrival": day(0), "departure": day(2), "room": str(rooms[0].public_id)})
+    assert awaited(boss) == [(1, "arrival", "200.00", False)]
+    ReservedRoom.objects.update(status="checked_in")
+    pay(boss, created, "150")
+    assert awaited(boss) == [(1, "in_house", "50.00", False)]
+    later(3)
+    assert awaited(boss) == [(1, "in_house", "50.00", True)]
+    pay(boss, created, "50")
+    assert awaited(boss) == []
+
+
 def test_dashboard_shows_only_the_own_hotels(boss, book, releasing, make_manager, other_hotel):
     book(boss)
     stranger = make_manager("s@example.com", properties=[other_hotel], codes=["reservations.view"])

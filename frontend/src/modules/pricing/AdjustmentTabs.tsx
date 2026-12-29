@@ -153,7 +153,16 @@ export function ExtraChargesTab({ planId, hotelId }: TabProps) {
             key: "age",
             header: t("fields.age_group"),
             sortBy: "age_group__from_age",
-            render: ageGroupName,
+            render: (record) => (
+              <>
+                {ageGroupName(record)}
+                {!!record.free_guests && Number(record.value) > 0 && (
+                  <Text size="xs" c="dimmed">
+                    {t("prices.firstFree", { count: record.free_guests })}
+                  </Text>
+                )}
+              </>
+            ),
           },
           ...last,
         ]}
@@ -174,7 +183,11 @@ function ChargeForm(props: TabProps & { charge: ExtraPersonCharge | null; onClos
   const { charge, planId, hotelId, onClose } = props;
   const ageGroups = useAgeGroupOptions();
   const form = useForm({
-    initialValues: { age_group: charge?.age_group ?? (null as string | null), ...commonValues(charge) },
+    initialValues: {
+      age_group: charge?.age_group ?? (null as string | null),
+      free_guests: (charge?.free_guests ?? 0) as number | string,
+      ...commonValues(charge),
+    },
     validate: {
       age_group: isNotEmpty(t("validation.required")),
       value: isNotEmpty(t("validation.required")),
@@ -186,7 +199,11 @@ function ChargeForm(props: TabProps & { charge: ExtraPersonCharge | null; onClos
       form={form}
       onClose={onClose}
       onSubmit={(values) => {
-        const input = { ...commonInput(values), age_group: values.age_group ?? "" };
+        const input = {
+          ...commonInput(values),
+          age_group: values.age_group ?? "",
+          free_guests: Number(values.free_guests),
+        };
         return charge
           ? extraPersonCharges.update(charge.id, input)
           : extraPersonCharges.create({ ...input, rate_plan: planId });
@@ -198,6 +215,15 @@ function ChargeForm(props: TabProps & { charge: ExtraPersonCharge | null; onClos
         required
         data={ageGroups}
         {...form.getInputProps("age_group")}
+      />
+      <NumberInput
+        label={t("fields.free_guests")}
+        description={t("prices.freeGuestsHint")}
+        min={0}
+        max={50}
+        allowDecimal={false}
+        allowNegative={false}
+        {...form.getInputProps("free_guests")}
       />
       <CommonFields form={form} hotelId={hotelId} />
     </FormModal>

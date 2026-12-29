@@ -15,6 +15,8 @@ by age group. Day x type x plan is also how channel managers work.
 * Daily prices are written only by `set_prices()`, which also writes `RateChange`. There is no other history for them.
 * No price for a night means that it is not sold. A discount never makes a price negative.
 * Of several discounts or charges the more precise wins: by room type first, then by dates.
+* `ExtraPersonCharge.free_guests`: so many extra guests **of that age group** are included, the next ones pay. For free children
+  use a charge of 0 instead: then they do not take the free places either.
 * Children with a charge of 0 are free and take no place in the calculation. Adults always count.
 * A child on a regular place gets `ChildDiscount`: a percent of the price of **one place** (room / regular places), rounded once
   to a whole euro. **A stay with children never costs less than for the adults alone**, so without an `OccupancyDiscount` for

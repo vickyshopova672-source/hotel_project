@@ -1473,3 +1473,12 @@ msgstr "Предплащане"
 
 msgid "The rest"
 msgstr "Остатък"
+
+msgid "On arrival"
+msgstr "При настаняване"
+
+msgid "In the hotel"
+msgstr "В хотела"
+
+msgid "the first extra guests are free"
+msgstr "първите допълнителни гости са безплатни"

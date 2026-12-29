@@ -206,7 +206,7 @@ class ExtraPersonChargeSerializer(AdjustmentSerializer):
 
     class Meta(AdjustmentSerializer.Meta):
         model = ExtraPersonCharge
-        fields = [*AdjustmentSerializer.Meta.fields, "age_group"]
+        fields = [*AdjustmentSerializer.Meta.fields, "age_group", "free_guests"]
 
 
 class ChildDiscountSerializer(AdjustmentSerializer):

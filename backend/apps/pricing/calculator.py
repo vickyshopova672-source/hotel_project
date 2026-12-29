@@ -7,12 +7,14 @@ For every night:
 3. If there are free regular places, the discount for that number of guests is taken off, if there is one.
 4. Children on regular places get the discount of their age group, but the stay never costs less than
    for the adults alone.
-5. Every guest above the regular places pays the charge of the age group.
+5. Every guest above the regular places pays the charge of the age group. The first ones of the group are
+   free, if the charge says so.
 
 Percents are of the daily price of the room, and those for children on regular places are of the price of
 one such place. Whether a room is free is not checked here.
 """
 
+from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import date, timedelta
@@ -217,12 +219,17 @@ def price_night(day: date, room_price: Decimal, room_type: RoomType, party: Part
             lines.append(Line("discount", -amount, guests=len(paying)))
     lines += _child_lines(day, room_price, room_type, paying, party.adults, rules)
 
+    extra: Counter = Counter()
     for group in paying[room_type.standard_occupancy :]:
         charge = charges[group.pk]
+        extra[group.pk] += 1
         if charge is None:
             name = group.name_in(get_language())
             raise PriceError(_("There is no charge for an extra guest “%(name)s”.") % {"name": name})
-        lines.append(Line("extra", charge.amount_of(room_price), age_group=group))
+        is_included = extra[group.pk] <= charge.free_guests
+        lines.append(
+            Line("extra", Decimal(0) if is_included else charge.amount_of(room_price), age_group=group)
+        )
     return Night(day, lines, full_price_for)
 
 

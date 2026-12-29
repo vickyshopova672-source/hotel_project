@@ -12,6 +12,8 @@ const COLORS: Record<AwaitedPayment["kind"], string> = {
   releases: "orange",
   deposit: "blue",
   rest: "gray",
+  arrival: "teal",
+  in_house: "violet",
 };
 
 /** For the dashboard: which clients have to pay before they come, and what is given up. */

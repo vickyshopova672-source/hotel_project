@@ -61,7 +61,8 @@ The centre of the system: reservations, room chart, guests, check-in, payments, 
 * A given up reservation takes its rooms again by `take_back()`, by a payment, or by another agreed term, if there still are rooms.
   Money that came too late is recorded in any case; the reservation then waits on the dashboard for a decision.
 * It costs no penalty. The data of guests entered in advance stays until somebody cancels it.
-* `awaited_payments()` is the list of the dashboard: up to 14 days ahead.
+* `awaited_payments()` is the list of the dashboard: terms up to 14 days ahead, whoever pays on arrival from that day on, and
+  guests in the hotel with something unpaid. Debts of those who have left are in the reports.
 
 ## Connections
 
