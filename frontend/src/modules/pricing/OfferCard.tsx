@@ -6,6 +6,7 @@ import { Link } from "react-router";
 import { usePermissions } from "../../auth/permissions";
 import { useLabels } from "../../i18n/useLabels";
 import type { Offer } from "./api";
+import { Conditions } from "./Conditions";
 
 interface OfferCardProps {
   offer: Offer;
@@ -53,6 +54,11 @@ export function OfferCard({ offer, hotelId, children }: OfferCardProps) {
           </Group>
         )}
       </Group>
+      {offer.conditions.length > 0 && (
+        <Text component="div" c="dimmed" mt="xs">
+          <Conditions lines={offer.conditions} size="xs" />
+        </Text>
+      )}
       {offer.problems.map((problem) => (
         <Text key={problem} size="sm" c="orange.8" mt="xs">
           {problem}

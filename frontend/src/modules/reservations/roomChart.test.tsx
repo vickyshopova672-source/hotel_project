@@ -123,6 +123,7 @@ describe("room chart", () => {
       problems: [],
       amenities: [],
       full_price_for: null,
+      conditions: [],
       nights: [],
       free: 2,
     };

@@ -5,6 +5,7 @@ and validate it before saving. Rules that compare several rows first lock the
 parent row, so that two simultaneous requests cannot both pass the check.
 """
 
+from collections.abc import Callable
 from datetime import date
 
 from django.core.exceptions import ValidationError
@@ -222,13 +223,25 @@ def restore_invoice_book(book: InvoiceBook) -> None:
 # --------------------------------------------------------------------------
 # Hotels
 # --------------------------------------------------------------------------
+# Other modules that prepare something for a new hotel.
+_created_listeners: list[Callable[[Property], None]] = []
+
+
+def on_property_created(listener: Callable[[Property], None]) -> None:
+    _created_listeners.append(listener)
+
+
 @transaction.atomic
 def save_property(hotel: Property, *, actor: User) -> None:
-    if hotel.pk is None:
+    is_new = hotel.pk is None
+    if is_new:
         require_full_access(actor)
     require_listed(Country, hotel, "country")
     ensure_unique(Property, "name", hotel.name, exclude_pk=hotel.pk)
     save_record(hotel)
+    if is_new:
+        for listener in _created_listeners:
+            listener(hotel)
 
 
 def _check_operator_overlap(operator: PropertyOperator) -> None:

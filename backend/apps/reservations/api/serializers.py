@@ -1,3 +1,4 @@
+from django.utils import timezone
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -11,9 +12,11 @@ from apps.pricing.api.serializers import (
     LocalNamesField,
     OfferSerializer,
     StaySerializer,
+    policy_field,
     price_field,
 )
 from apps.pricing.models import RatePlan
+from apps.pricing.policies import Prepayment, Terms, cancellation_text, conditions, prepayment_text
 from apps.reservations.charges import invoiced_ids, proposed_penalty
 from apps.reservations.models import (
     OPEN,
@@ -62,6 +65,11 @@ class NewReservedRoomSerializer(serializers.ModelSerializer):
     room_type_name = LocalNameField(source="room_type")
     rate_plan = PublicIdRelatedField(queryset=RatePlan.objects.all(), scope=in_scope(RatePlan))
     rate_plan_name = LocalNameField(source="rate_plan")
+    policy = policy_field(help_text="Null: that of the rate plan. Another one needs a reason.")
+    policy_name = LocalNameField(source="policy", default=None, allow_null=True)
+    conditions = serializers.SerializerMethodField(
+        help_text="What a cancellation costs; for an inquiry also when it is paid."
+    )
     room = room_field(allow_null=True, required=False)
     room_number = serializers.CharField(source="room.number", read_only=True, default=None, allow_null=True)
     children_ages = child_ages_field(required=False)
@@ -82,6 +90,10 @@ class NewReservedRoomSerializer(serializers.ModelSerializer):
             "room_type_name",
             "rate_plan",
             "rate_plan_name",
+            "policy",
+            "policy_name",
+            "policy_reason",
+            "conditions",
             "room",
             "room_number",
             "arrival",
@@ -112,6 +124,14 @@ class NewReservedRoomSerializer(serializers.ModelSerializer):
             "checked_out_at",
             "is_deleted",
         ]
+
+    def get_conditions(self, reserved: ReservedRoom) -> list[str]:
+        if reserved.status not in OPEN:
+            return []
+        terms, today = Terms.from_dict(reserved.terms), timezone.localdate()
+        if reserved.status == Status.INQUIRY:
+            return conditions(terms, reserved.night_amounts, arrival=reserved.arrival, booked_on=today)
+        return cancellation_text(terms, reserved.night_amounts, arrival=reserved.arrival, on=today)
 
     @extend_schema_field(price_field(allow_null=True))
     def get_cancellation_penalty(self, reserved: ReservedRoom):
@@ -235,6 +255,7 @@ class ReservationSerializer(CreateOnlyFieldsMixin, serializers.ModelSerializer):
         required=False,
         help_text="Only when creating; true by default. An inquiry needs hold_until.",
     )
+    deposit_text = serializers.SerializerMethodField(help_text="What the client has to pay and until when.")
     rooms = NewReservedRoomSerializer(many=True)
     status = serializers.ChoiceField(choices=Status.choices, read_only=True)
     arrival = serializers.DateField(read_only=True)
@@ -262,6 +283,9 @@ class ReservationSerializer(CreateOnlyFieldsMixin, serializers.ModelSerializer):
             "is_expired",
             "deposit_amount",
             "deposit_due",
+            "deposit_manual",
+            "deposit_reason",
+            "deposit_text",
             "notes",
             "rooms",
             "status",
@@ -275,6 +299,12 @@ class ReservationSerializer(CreateOnlyFieldsMixin, serializers.ModelSerializer):
         ]
         read_only_fields = ["number", "is_expired", "is_deleted"]
         create_only_fields = ["property", "rooms", "confirmed"]
+
+    def get_deposit_text(self, reservation: Reservation) -> str:
+        if reservation.status == Status.INQUIRY and not reservation.deposit_amount:
+            return ""  # the conditions of the rooms say what will be asked for
+        deposit = Prepayment(reservation.deposit_amount, reservation.deposit_due)
+        return prepayment_text(deposit, reservation.arrival, paid=reservation.paid)
 
     def get_fields(self):
         fields = super().get_fields()

@@ -23,6 +23,7 @@ from apps.core.exceptions import ConflictError, ForbiddenError
 from apps.core.models import ALIVE
 from apps.organizations.access import accessible_properties
 from apps.pricing.calculator import calculate_offers
+from apps.pricing.services import policy_of
 from apps.reservations import charges, guests, services, stays
 from apps.reservations.availability import free_by_night, free_rooms_for
 from apps.reservations.charges import proposed_penalty
@@ -69,6 +70,21 @@ def check_may_set_price(user, values: dict, instance: ReservedRoom | None = None
     agreed = instance.manual_price if instance else None
     if values.get("manual_price", agreed) != agreed and not user.has_permission("reservations.price"):
         raise ForbiddenError(_("You are not allowed to change the calculated price."))
+    policy = values.get("policy")
+    if policy is None or user.has_permission("reservations.price"):
+        return
+    plan = values.get("rate_plan") or instance.rate_plan
+    if policy not in (instance and instance.policy, policy_of(plan)):
+        raise ForbiddenError(_("You are not allowed to choose another policy."))
+
+
+def check_may_agree_deposit(user, reservation: Reservation, previous: Reservation | None = None) -> None:
+    """After saving: a reason is kept only when the policies ask for another deposit."""
+    if not reservation.deposit_reason or user.has_permission("reservations.price"):
+        return
+    fields = ("deposit_manual", "deposit_amount", "deposit_due")
+    if previous is None or any(getattr(previous, name) != getattr(reservation, name) for name in fields):
+        raise ForbiddenError(_("You are not allowed to agree another deposit."))
 
 
 def _penalty_right(user, reserved: ReservedRoom, amount, *, no_show: bool = False) -> None:
@@ -131,6 +147,7 @@ class ReservationViewSet(BaseModelViewSet):
     queryset = Reservation.all_objects.select_related("property", "client", "payer").prefetch_related(
         "rooms__room_type",
         "rooms__rate_plan",
+        "rooms__policy",
         "rooms__room",
         "rooms__nights",
         "rooms__guests",
@@ -161,10 +178,13 @@ class ReservationViewSet(BaseModelViewSet):
         reservation = Reservation(**values)
         rooms = [ReservedRoom(**room) for room in rooms]
         services.create_reservation(reservation, rooms, confirmed=confirmed)
+        check_may_agree_deposit(self.request.user, reservation)
         serializer.instance = reservation
 
     def save_record(self, instance) -> None:
+        previous = Reservation.objects.get(pk=instance.pk)
         services.save_reservation(instance)
+        check_may_agree_deposit(self.request.user, instance, previous)
 
     def perform_soft_delete(self, instance) -> None:
         services.delete_reservation(instance)
@@ -217,7 +237,7 @@ class ReservationPartViewSet(BaseModelViewSet):
 
 class ReservedRoomViewSet(ReservationPartViewSet):
     queryset = ReservedRoom.all_objects.select_related(
-        "reservation__property", "room_type", "rate_plan", "room"
+        "reservation__property", "room_type", "rate_plan", "policy", "room"
     ).prefetch_related("nights", "guests", "room_stays__room")
     serializer_class = ReservedRoomSerializer
     search_fields = ["room_type__search_text", "room__number"]

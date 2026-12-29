@@ -9,7 +9,7 @@ from rest_framework.response import Response
 from rest_framework.settings import api_settings
 from rest_framework.viewsets import GenericViewSet
 
-from apps.core.api.permissions import ModulePermission
+from apps.core.api.permissions import ANY_USER, ModulePermission
 from apps.core.api.viewsets import BaseModelViewSet
 from apps.core.models import ALIVE
 from apps.organizations.access import accessible_properties
@@ -20,6 +20,7 @@ from apps.pricing.models import (
     DailyRate,
     ExtraPersonCharge,
     OccupancyDiscount,
+    PaymentPolicy,
     RateChange,
     RatePlan,
 )
@@ -30,7 +31,10 @@ from .serializers import (
     ExtraPersonChargeSerializer,
     OccupancyDiscountSerializer,
     OfferSerializer,
+    PaymentPolicySerializer,
     PeriodSerializer,
+    PolicyPreviewSerializer,
+    PolicyTermsSerializer,
     RateChangeSerializer,
     RatePlanSerializer,
     SetPricesResultSerializer,
@@ -43,8 +47,53 @@ class RatePlanFilter(filters.FilterSet):
     property = filters.UUIDFilter(field_name="property__public_id")
 
 
+class PaymentPolicyViewSet(BaseModelViewSet):
+    queryset = PaymentPolicy.all_objects.select_related("property")
+    serializer_class = PaymentPolicySerializer
+    permission_module = "prices"
+    action_permissions = {"preview": "prices.view", "options": ANY_USER}
+    filterset_class = RatePlanFilter
+    search_fields = ["search_text"]
+    ordering_fields = ["name", "is_default", "is_active"]
+    ordering = ["-is_default", "name", "id"]
+
+    def scope_queryset(self, queryset):
+        return queryset.filter(property__in=accessible_properties(self.request.user))
+
+    def save_record(self, instance) -> None:
+        services.save_policy(instance)
+
+    def perform_soft_delete(self, instance) -> None:
+        services.delete_policy(instance)
+
+    def perform_restore(self, instance) -> None:
+        services.restore_policy(instance)
+
+    @extend_schema(responses={200: PaymentPolicySerializer(many=True)}, filters=True)
+    @action(
+        detail=False,
+        methods=["get"],
+        pagination_class=None,
+        filter_backends=[filters.DjangoFilterBackend],
+    )
+    def options(self, request, *args, **kwargs):
+        """For drop-down lists: all policies (of one hotel with ``?property=``), for every user."""
+        records = self.filter_queryset(self.get_queryset()).order_by("-is_default", "name")
+        return Response(self.get_serializer(records, many=True).data)
+
+    @extend_schema(request=PolicyTermsSerializer, responses={200: PolicyPreviewSerializer})
+    @action(detail=False, methods=["post"])
+    def preview(self, request, *args, **kwargs):
+        """The conditions in words and with an example. Saves nothing."""
+        serializer = PolicyTermsSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        policy = PaymentPolicy(**serializer.validated_data)
+        services.check_terms(policy)
+        return Response(PolicyPreviewSerializer(services.preview(policy.terms())).data)
+
+
 class RatePlanViewSet(BaseModelViewSet):
-    queryset = RatePlan.all_objects.select_related("property", "meal_plan")
+    queryset = RatePlan.all_objects.select_related("property", "meal_plan", "policy")
     serializer_class = RatePlanSerializer
     permission_module = "prices"
     filterset_class = RatePlanFilter

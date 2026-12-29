@@ -24,6 +24,7 @@ const room = {
   nights: [],
   guest_count: 0,
   room_stays: [],
+  conditions: [],
   cancellation_penalty: "100.00",
   no_show_penalty: "100.00",
   is_deleted: false,

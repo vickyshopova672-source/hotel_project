@@ -7,13 +7,17 @@ from apps.nomenclatures.models import AgeGroup, MealPlan
 from apps.organizations.api.serializers import in_scope, property_field
 from apps.pricing.models import (
     CENT,
+    MAX_DAYS,
     ChildDiscount,
     DailyRate,
     ExtraPersonCharge,
     OccupancyDiscount,
+    PaymentPolicy,
     RateChange,
     RatePlan,
 )
+from apps.pricing.policies import MAX_STEPS, ShareKind, describe
+from apps.pricing.services import default_policy, terms_of
 from apps.rooms.api.serializers import room_type_field
 from apps.rooms.models import MAX_GUESTS
 
@@ -22,9 +26,85 @@ def price_field(**kwargs):
     return serializers.DecimalField(max_digits=10, decimal_places=2, **kwargs)
 
 
+def policy_field(**kwargs):
+    return PublicIdRelatedField(
+        queryset=PaymentPolicy.objects.all(),
+        scope=in_scope(PaymentPolicy),
+        allow_null=True,
+        required=False,
+        **kwargs,
+    )
+
+
+class PolicyStepSerializer(serializers.Serializer):
+    """The cost of a cancellation later than ``days`` days before the arrival."""
+
+    days = serializers.IntegerField(min_value=0, max_value=MAX_DAYS)
+    kind = serializers.ChoiceField(choices=ShareKind.choices)
+    value = serializers.IntegerField(min_value=0, max_value=100, default=0, help_text="Nights or percent.")
+
+
+TERMS_FIELDS = [
+    "prepay_kind",
+    "prepay_value",
+    "prepay_days_after",
+    "prepay_days_before",
+    "is_refundable",
+    "steps",
+    "no_show_kind",
+    "no_show_value",
+]
+
+
+class PolicyTermsSerializer(serializers.ModelSerializer):
+    """Only the conditions, to be explained before they are saved."""
+
+    steps = PolicyStepSerializer(many=True, required=False, max_length=MAX_STEPS)
+
+    class Meta:
+        model = PaymentPolicy
+        fields = TERMS_FIELDS
+
+
+class PolicyExampleSerializer(serializers.Serializer):
+    arrival = serializers.DateField()
+    departure = serializers.DateField()
+    night_price = price_field()
+    total = price_field()
+    conditions = serializers.ListField(child=serializers.CharField())
+
+
+class PolicyPreviewSerializer(serializers.Serializer):
+    description = serializers.ListField(child=serializers.CharField())
+    example = PolicyExampleSerializer(help_text="A stay that is booked today.")
+
+
+class PaymentPolicySerializer(NomenclatureSerializer):
+    property = property_field()
+    steps = PolicyStepSerializer(many=True, required=False, max_length=MAX_STEPS)
+    description = serializers.SerializerMethodField(help_text="The conditions in words.")
+
+    class Meta(NomenclatureSerializer.Meta):
+        model = PaymentPolicy
+        fields = [
+            *NomenclatureSerializer.Meta.fields,
+            "property",
+            "is_default",
+            *TERMS_FIELDS,
+            "description",
+        ]
+        create_only_fields = ["property"]
+
+    def get_description(self, policy: PaymentPolicy) -> list[str]:
+        return describe(policy.terms())
+
+
 class RatePlanSerializer(NomenclatureSerializer):
     property = property_field()
     meal_plan = PublicIdRelatedField(queryset=MealPlan.objects.all())
+    policy = policy_field(help_text="Null: the default one of the hotel.")
+    policy_name = serializers.SerializerMethodField(help_text="The one that is used.")
+    conditions = serializers.SerializerMethodField(help_text="Payment and cancellation in words.")
 
     class Meta(NomenclatureSerializer.Meta):
         model = RatePlan
@@ -33,12 +113,27 @@ class RatePlanSerializer(NomenclatureSerializer):
             "property",
             "code",
             "meal_plan",
-            "is_refundable",
-            "free_cancellation_days",
-            "late_penalty",
+            "policy",
+            "policy_name",
+            "conditions",
             "description",
         ]
         create_only_fields = ["property"]
+
+    def _policy(self, plan: RatePlan) -> PaymentPolicy | None:
+        if plan.policy:
+            return plan.policy
+        defaults = self.context.setdefault("default_policies", {})
+        if plan.property_id not in defaults:
+            defaults[plan.property_id] = default_policy(plan.property_id)
+        return defaults[plan.property_id]
+
+    def get_policy_name(self, plan: RatePlan) -> str:
+        policy = self._policy(plan)
+        return policy.name_in(get_language()) if policy else ""
+
+    def get_conditions(self, plan: RatePlan) -> list[str]:
+        return describe(terms_of(self._policy(plan)))
 
 
 # --------------------------------------------------------------------------
@@ -177,6 +272,9 @@ class OfferSerializer(serializers.Serializer):
     total = price_field(allow_null=True)
     nights = PriceNightSerializer(many=True)
     problems = serializers.ListField(child=serializers.CharField())
+    conditions = serializers.ListField(
+        child=serializers.CharField(), help_text="When it is paid and what a cancellation costs."
+    )
     full_price_for = serializers.IntegerField(
         allow_null=True,
         help_text="So few guests pay the price of the whole room, because the plan has no discount for them.",

@@ -3006,6 +3006,181 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/payment-policies/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["payment_policies_list"];
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["payment_policies_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payment-policies/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["payment_policies_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        delete: operations["payment_policies_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        patch: operations["payment_policies_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/payment-policies/{public_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        get: operations["payment_policies_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payment-policies/{public_id}/restore/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description List / create / read / update / soft delete / restore / history.
+         *
+         *     Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+         *     ``permission_module`` and ``search_fields``. Business rules go in services,
+         *     called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+         *     limits the records to those the user may work with.
+         *
+         *     Deleted records are visible only to users with ``<module>.manage``;
+         *     ``?deleted=true`` lists only them.
+         */
+        post: operations["payment_policies_restore_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payment-policies/options/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description For drop-down lists: all policies (of one hotel with ``?property=``), for every user. */
+        get: operations["payment_policies_options_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payment-policies/preview/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The conditions in words and with an example. Saves nothing. */
+        post: operations["payment_policies_preview_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/payments/": {
         parameters: {
             query?: never;
@@ -6719,7 +6894,7 @@ export interface components {
             readonly departure: string;
             readonly adults: number;
             children_ages: number[];
-            readonly status: components["schemas"]["StatusEnum"];
+            readonly status: components["schemas"]["ReservedRoomStatusEnum"];
         };
         ChartType: {
             /** Format: uuid */
@@ -7199,7 +7374,7 @@ export interface components {
             readonly reservation: string;
             readonly reservation_number: number;
             readonly room_number: string | null;
-            readonly room_status: components["schemas"]["RoomStatusEnum"];
+            readonly room_status: components["schemas"]["ReservedRoomStatusEnum"];
             /** Format: date */
             readonly departure: string;
             /** Format: uuid */
@@ -7622,12 +7797,6 @@ export interface components {
          */
         LanguageEnum: "bg" | "en";
         /**
-         * @description * `first_night` - The first night
-         *     * `whole_stay` - The whole stay
-         * @enum {string}
-         */
-        LatePenaltyEnum: "first_night" | "whole_stay";
-        /**
          * @description * `reservation` - Reservation
          *     * `invoice` - Invoice
          * @enum {string}
@@ -7711,6 +7880,16 @@ export interface components {
             /** Format: uuid */
             rate_plan: string;
             readonly rate_plan_name: string;
+            /**
+             * Format: uuid
+             * @description Null: that of the rate plan. Another one needs a reason.
+             */
+            policy?: string | null;
+            readonly policy_name: string | null;
+            /** Reason for the other policy */
+            policy_reason?: string;
+            /** @description What a cancellation costs; for an inquiry also when it is paid. */
+            readonly conditions: string[];
             /** Format: uuid */
             room?: string | null;
             readonly room_number: string | null;
@@ -7720,7 +7899,7 @@ export interface components {
             departure: string;
             adults: number;
             children_ages?: number[];
-            readonly status: components["schemas"]["StatusEnum"];
+            readonly status: components["schemas"]["ReservedRoomStatusEnum"];
             /** Reason for the cancellation */
             readonly cancellation_reason: string;
             /** Format: decimal */
@@ -7761,6 +7940,13 @@ export interface components {
             room_type: string;
             /** Format: uuid */
             rate_plan: string;
+            /**
+             * Format: uuid
+             * @description Null: that of the rate plan. Another one needs a reason.
+             */
+            policy?: string | null;
+            /** Reason for the other policy */
+            policy_reason?: string;
             /** Format: uuid */
             room?: string | null;
             /** Format: date */
@@ -7856,6 +8042,8 @@ export interface components {
             total: string | null;
             nights: components["schemas"]["PriceNight"][];
             problems: string[];
+            /** @description When it is paid and what a cancellation costs. */
+            conditions: string[];
             /** @description So few guests pay the price of the whole room, because the plan has no discount for them. */
             full_price_for: number | null;
         };
@@ -8265,6 +8453,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["PaymentMethod"][];
+        };
+        PaginatedPaymentPolicyList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["PaymentPolicy"][];
         };
         PaginatedPropertyList: {
             /** @example 123 */
@@ -8978,6 +9181,35 @@ export interface components {
             kind?: components["schemas"]["PaymentKindEnum"];
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PatchedPaymentPolicyRequest: {
+            /** Име */
+            name?: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+            /** Format: uuid */
+            property?: string;
+            /** Used by default */
+            is_default?: boolean;
+            /** Prepayment */
+            prepay_kind?: components["schemas"]["ShareKindEnum"];
+            /** Nights or percent */
+            prepay_value?: number;
+            /** Due, days after the reservation */
+            prepay_days_after?: number | null;
+            /** Due, days before the arrival */
+            prepay_days_before?: number | null;
+            /** Refundable */
+            is_refundable?: boolean;
+            steps?: components["schemas"]["PolicyStepRequest"][];
+            /** Cost of a no-show */
+            no_show_kind?: components["schemas"]["ShareKindEnum"];
+            /** Nights or percent */
+            no_show_value?: number;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         PatchedPaymentRequest: {
             /** Format: uuid */
             reservation?: string;
@@ -9056,12 +9288,11 @@ export interface components {
             code?: string;
             /** Format: uuid */
             meal_plan?: string;
-            /** Refundable */
-            is_refundable?: boolean;
-            /** Free cancellation, days before arrival */
-            free_cancellation_days?: number;
-            /** Penalty for a late cancellation */
-            late_penalty?: components["schemas"]["LatePenaltyEnum"];
+            /**
+             * Format: uuid
+             * @description Null: the default one of the hotel.
+             */
+            policy?: string | null;
             description?: string;
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
@@ -9089,6 +9320,10 @@ export interface components {
             deposit_amount?: string;
             /** Format: date */
             deposit_due?: string | null;
+            /** Another deposit was agreed */
+            deposit_manual?: boolean;
+            /** Reason for the other deposit */
+            deposit_reason?: string;
             notes?: string;
             rooms?: components["schemas"]["NewReservedRoomRequest"][];
         };
@@ -9098,6 +9333,13 @@ export interface components {
             room_type?: string;
             /** Format: uuid */
             rate_plan?: string;
+            /**
+             * Format: uuid
+             * @description Null: that of the rate plan. Another one needs a reason.
+             */
+            policy?: string | null;
+            /** Reason for the other policy */
+            policy_reason?: string;
             /** Format: uuid */
             room?: string | null;
             /** Format: date */
@@ -9389,6 +9631,69 @@ export interface components {
             kind: components["schemas"]["PaymentKindEnum"];
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PaymentPolicy: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Име */
+            name: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+            readonly is_deleted: boolean;
+            /** Format: uuid */
+            property: string;
+            /** Used by default */
+            is_default?: boolean;
+            /** Prepayment */
+            prepay_kind?: components["schemas"]["ShareKindEnum"];
+            /** Nights or percent */
+            prepay_value?: number;
+            /** Due, days after the reservation */
+            prepay_days_after?: number | null;
+            /** Due, days before the arrival */
+            prepay_days_before?: number | null;
+            /** Refundable */
+            is_refundable?: boolean;
+            steps?: components["schemas"]["PolicyStep"][];
+            /** Cost of a no-show */
+            no_show_kind?: components["schemas"]["ShareKindEnum"];
+            /** Nights or percent */
+            no_show_value?: number;
+            /** @description The conditions in words. */
+            readonly description: string[];
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
+        PaymentPolicyRequest: {
+            /** Име */
+            name: string;
+            translations?: {
+                [key: string]: string;
+            };
+            /** Активен */
+            is_active?: boolean;
+            /** Format: uuid */
+            property: string;
+            /** Used by default */
+            is_default?: boolean;
+            /** Prepayment */
+            prepay_kind?: components["schemas"]["ShareKindEnum"];
+            /** Nights or percent */
+            prepay_value?: number;
+            /** Due, days after the reservation */
+            prepay_days_after?: number | null;
+            /** Due, days before the arrival */
+            prepay_days_before?: number | null;
+            /** Refundable */
+            is_refundable?: boolean;
+            steps?: components["schemas"]["PolicyStepRequest"][];
+            /** Cost of a no-show */
+            no_show_kind?: components["schemas"]["ShareKindEnum"];
+            /** Nights or percent */
+            no_show_value?: number;
+        };
+        /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         PaymentRequest: {
             /** Format: uuid */
             reservation: string;
@@ -9420,6 +9725,60 @@ export interface components {
             /** Format: uuid */
             id: string;
             readonly name: string;
+        };
+        PolicyExample: {
+            /** Format: date */
+            arrival: string;
+            /** Format: date */
+            departure: string;
+            /** Format: decimal */
+            night_price: string;
+            /** Format: decimal */
+            total: string;
+            conditions: string[];
+        };
+        PolicyPreview: {
+            description: string[];
+            /** @description A stay that is booked today. */
+            example: components["schemas"]["PolicyExample"];
+        };
+        /** @description The cost of a cancellation later than ``days`` days before the arrival. */
+        PolicyStep: {
+            days: number;
+            kind: components["schemas"]["ShareKindEnum"];
+            /**
+             * @description Nights or percent.
+             * @default 0
+             */
+            value: number;
+        };
+        /** @description The cost of a cancellation later than ``days`` days before the arrival. */
+        PolicyStepRequest: {
+            days: number;
+            kind: components["schemas"]["ShareKindEnum"];
+            /**
+             * @description Nights or percent.
+             * @default 0
+             */
+            value: number;
+        };
+        /** @description Only the conditions, to be explained before they are saved. */
+        PolicyTermsRequest: {
+            /** Prepayment */
+            prepay_kind?: components["schemas"]["ShareKindEnum"];
+            /** Nights or percent */
+            prepay_value?: number;
+            /** Due, days after the reservation */
+            prepay_days_after?: number | null;
+            /** Due, days before the arrival */
+            prepay_days_before?: number | null;
+            /** Refundable */
+            is_refundable?: boolean;
+            steps?: components["schemas"]["PolicyStepRequest"][];
+            /** Cost of a no-show */
+            no_show_kind?: components["schemas"]["ShareKindEnum"];
+            /** Nights or percent */
+            no_show_value?: number;
         };
         PriceLine: {
             kind: components["schemas"]["PriceLineKindEnum"];
@@ -9585,9 +9944,8 @@ export interface components {
             /** Format: uuid */
             rate_plan: string;
             readonly rate_plan_name: string;
-            is_refundable: boolean;
-            free_cancellation_days: number;
-            late_penalty: components["schemas"]["LatePenaltyEnum"];
+            /** @description When it is paid and what a cancellation costs. */
+            conditions: string[];
             /** Format: decimal */
             total: string;
         };
@@ -9638,12 +9996,15 @@ export interface components {
             code: string;
             /** Format: uuid */
             meal_plan: string;
-            /** Refundable */
-            is_refundable?: boolean;
-            /** Free cancellation, days before arrival */
-            free_cancellation_days?: number;
-            /** Penalty for a late cancellation */
-            late_penalty?: components["schemas"]["LatePenaltyEnum"];
+            /**
+             * Format: uuid
+             * @description Null: the default one of the hotel.
+             */
+            policy?: string | null;
+            /** @description The one that is used. */
+            readonly policy_name: string;
+            /** @description Payment and cancellation in words. */
+            readonly conditions: string[];
             description?: string;
         };
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
@@ -9660,12 +10021,11 @@ export interface components {
             code: string;
             /** Format: uuid */
             meal_plan: string;
-            /** Refundable */
-            is_refundable?: boolean;
-            /** Free cancellation, days before arrival */
-            free_cancellation_days?: number;
-            /** Penalty for a late cancellation */
-            late_penalty?: components["schemas"]["LatePenaltyEnum"];
+            /**
+             * Format: uuid
+             * @description Null: the default one of the hotel.
+             */
+            policy?: string | null;
             description?: string;
         };
         ReasonRequest: {
@@ -9750,9 +10110,15 @@ export interface components {
             deposit_amount?: string;
             /** Format: date */
             deposit_due?: string | null;
+            /** Another deposit was agreed */
+            deposit_manual?: boolean;
+            /** Reason for the other deposit */
+            deposit_reason?: string;
+            /** @description What the client has to pay and until when. */
+            readonly deposit_text: string;
             notes?: string;
             rooms: components["schemas"]["NewReservedRoom"][];
-            readonly status: components["schemas"]["StatusEnum"];
+            readonly status: components["schemas"]["ReservedRoomStatusEnum"];
             /** Format: date */
             readonly arrival: string;
             /** Format: date */
@@ -9803,6 +10169,10 @@ export interface components {
             deposit_amount?: string;
             /** Format: date */
             deposit_due?: string | null;
+            /** Another deposit was agreed */
+            deposit_manual?: boolean;
+            /** Reason for the other deposit */
+            deposit_reason?: string;
             notes?: string;
             rooms: components["schemas"]["NewReservedRoomRequest"][];
         };
@@ -9850,6 +10220,16 @@ export interface components {
             /** Format: uuid */
             rate_plan: string;
             readonly rate_plan_name: string;
+            /**
+             * Format: uuid
+             * @description Null: that of the rate plan. Another one needs a reason.
+             */
+            policy?: string | null;
+            readonly policy_name: string | null;
+            /** Reason for the other policy */
+            policy_reason?: string;
+            /** @description What a cancellation costs; for an inquiry also when it is paid. */
+            readonly conditions: string[];
             /** Format: uuid */
             room?: string | null;
             readonly room_number: string | null;
@@ -9859,7 +10239,7 @@ export interface components {
             departure: string;
             adults: number;
             children_ages?: number[];
-            readonly status: components["schemas"]["StatusEnum"];
+            readonly status: components["schemas"]["ReservedRoomStatusEnum"];
             /** Reason for the cancellation */
             readonly cancellation_reason: string;
             /** Format: decimal */
@@ -9902,6 +10282,13 @@ export interface components {
             room_type: string;
             /** Format: uuid */
             rate_plan: string;
+            /**
+             * Format: uuid
+             * @description Null: that of the rate plan. Another one needs a reason.
+             */
+            policy?: string | null;
+            /** Reason for the other policy */
+            policy_reason?: string;
             /** Format: uuid */
             room?: string | null;
             /** Format: date */
@@ -9920,6 +10307,16 @@ export interface components {
             /** Format: uuid */
             reservation: string;
         };
+        /**
+         * @description * `inquiry` - Запитване
+         *     * `confirmed` - Потвърдена
+         *     * `checked_in` - Настанена
+         *     * `checked_out` - Напуснала
+         *     * `cancelled` - Анулирана
+         *     * `no_show` - Неявил се
+         * @enum {string}
+         */
+        ReservedRoomStatusEnum: "inquiry" | "confirmed" | "checked_in" | "checked_out" | "cancelled" | "no_show";
         ResetPasswordRequest: {
             password: string;
         };
@@ -10022,6 +10419,8 @@ export interface components {
             total: string | null;
             nights: components["schemas"]["PriceNight"][];
             problems: string[];
+            /** @description When it is paid and what a cancellation costs. */
+            conditions: string[];
             /** @description So few guests pay the price of the whole room, because the plan has no discount for them. */
             full_price_for: number | null;
             /** @description Free rooms of the type for the whole stay. */
@@ -10130,16 +10529,6 @@ export interface components {
              */
             reserved_room?: string | null;
         };
-        /**
-         * @description * `inquiry` - Запитване
-         *     * `confirmed` - Потвърдена
-         *     * `checked_in` - Настанена
-         *     * `checked_out` - Напуснала
-         *     * `cancelled` - Анулирана
-         *     * `no_show` - Неявил се
-         * @enum {string}
-         */
-        RoomStatusEnum: "inquiry" | "confirmed" | "checked_in" | "checked_out" | "cancelled" | "no_show";
         RoomStay: {
             number: string;
             /**
@@ -10342,6 +10731,14 @@ export interface components {
          */
         SexEnum: "M" | "F";
         /**
+         * @description * `none` - Нищо
+         *     * `nights` - Първите нощувки
+         *     * `percent` - Процент от престоя
+         *     * `whole` - Целият престой
+         * @enum {string}
+         */
+        ShareKindEnum: "none" | "nights" | "percent" | "whole";
+        /**
          * @description * `phone` - Телефон
          *     * `email` - Имейл
          *     * `walk_in` - На рецепция
@@ -10359,16 +10756,6 @@ export interface components {
          * @enum {string}
          */
         StateEnum: "draft" | "issued" | "cancelled";
-        /**
-         * @description * `inquiry` - Запитване
-         *     * `confirmed` - Потвърдена
-         *     * `checked_in` - Настанена
-         *     * `checked_out` - Напуснала
-         *     * `cancelled` - Анулирана
-         *     * `no_show` - Неявил се
-         * @enum {string}
-         */
-        StatusEnum: "inquiry" | "confirmed" | "checked_in" | "checked_out" | "cancelled" | "no_show";
         StayRequest: {
             /** Format: uuid */
             property: string;
@@ -15354,6 +15741,218 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaymentMethod"][];
+                };
+            };
+        };
+    };
+    payment_policies_list: {
+        parameters: {
+            query?: {
+                /** @description List only deleted records. */
+                deleted?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                property?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPaymentPolicyList"];
+                };
+            };
+        };
+    };
+    payment_policies_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentPolicyRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PaymentPolicyRequest"];
+                "multipart/form-data": components["schemas"]["PaymentPolicyRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentPolicy"];
+                };
+            };
+        };
+    };
+    payment_policies_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentPolicy"];
+                };
+            };
+        };
+    };
+    payment_policies_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    payment_policies_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPaymentPolicyRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPaymentPolicyRequest"];
+                "multipart/form-data": components["schemas"]["PatchedPaymentPolicyRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentPolicy"];
+                };
+            };
+        };
+    };
+    payment_policies_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+        };
+    };
+    payment_policies_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentPolicy"];
+                };
+            };
+        };
+    };
+    payment_policies_options_list: {
+        parameters: {
+            query?: {
+                property?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentPolicy"][];
+                };
+            };
+        };
+    };
+    payment_policies_preview_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PolicyTermsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PolicyTermsRequest"];
+                "multipart/form-data": components["schemas"]["PolicyTermsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyPreview"];
                 };
             };
         };

@@ -11,7 +11,7 @@ from apps.nomenclatures.models import AgeGroup, VatCategory
 from apps.organizations.models import Outlet
 from apps.reservations.models import Charge, ReservedRoom
 
-from .helpers import API, D, code, day, errors, patch, post
+from .helpers import API, TWO_WEEKS, D, code, day, errors, patch, post, set_policy
 
 pytestmark = pytest.mark.django_db
 
@@ -177,25 +177,24 @@ def test_cancelled_service_is_not_charged_and_is_not_deleted(boss, book, parking
         (False, 0, "first_night", "200.00", "200.00"),
     ],
 )
-def test_penalty_is_proposed_by_the_rate_plan(
+def test_penalty_is_proposed_by_the_policy(
     boss, book, plan, refundable, free_days, late_penalty, cancellation, no_show
 ):
-    plan.is_refundable, plan.free_cancellation_days, plan.late_penalty = refundable, free_days, late_penalty
-    plan.save()
+    kind, value = ("whole", 0) if late_penalty == "whole_stay" else ("nights", 1)
+    step = {"days": free_days, "kind": kind, "value": value}
+    set_policy(plan, is_refundable=refundable, steps=[step], no_show_kind=kind, no_show_value=value)
     (room,) = book(boss)["rooms"]
     assert (room["cancellation_penalty"], room["no_show_penalty"]) == (cancellation, no_show)
 
 
 def test_an_inquiry_costs_nothing(boss, book, plan):
-    plan.is_refundable = False
-    plan.save()
+    set_policy(plan, is_refundable=False)
     (room,) = book(boss, confirmed=False, hold_until=day(3))["rooms"]
     assert (room["cancellation_penalty"], room["no_show_penalty"]) == ("0.00", None)
 
 
 def test_cancelling_late_charges_the_penalty(boss, book, plan):
-    plan.free_cancellation_days = 14
-    plan.save()
+    set_policy(plan, steps=[TWO_WEEKS])
     reservation = book(boss)
     response = post(boss, f"reservations/{reservation['id']}/cancel", {"reason": "Болест"})
     assert response.status_code == 200, response.json()
@@ -207,8 +206,7 @@ def test_cancelling_late_charges_the_penalty(boss, book, plan):
 
 
 def test_lower_penalty_needs_a_reason_and_the_right(boss, book, plan, make_manager, hotel):
-    plan.free_cancellation_days = 14
-    plan.save()
+    set_policy(plan, steps=[TWO_WEEKS])
     reservation = book(boss)
     room = reservation["rooms"][0]["id"]
     url = f"reservations/{reservation['id']}/cancel"
@@ -227,8 +225,7 @@ def test_lower_penalty_needs_a_reason_and_the_right(boss, book, plan, make_manag
 
 
 def test_waived_penalty_charges_nothing(boss, book, plan):
-    plan.is_refundable = False
-    plan.save()
+    set_policy(plan, is_refundable=False)
     (room,) = book(boss)["rooms"]
     data = {"reason": "Грешка", "penalty": "0", "penalty_reason": "Наша грешка"}
     assert post(boss, f"reserved-rooms/{room['id']}/cancel", data).status_code == 200
@@ -250,8 +247,7 @@ def test_no_show_is_charged_and_reopening_takes_it_back(boss, book):
 
 
 def test_penalty_amount_can_be_changed_later(boss, book, plan):
-    plan.free_cancellation_days = 14
-    plan.save()
+    set_policy(plan, steps=[TWO_WEEKS])
     reservation = book(boss)
     post(boss, f"reservations/{reservation['id']}/cancel", {"reason": ""})
     penalty = Charge.objects.get()

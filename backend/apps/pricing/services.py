@@ -7,22 +7,174 @@ from decimal import Decimal
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Q
+from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from apps.core.services import ensure_unique, restore, save_record
+from apps.core.exceptions import ProtectedError
+from apps.core.services import ensure_unique, restore, save_record, soft_delete
+from apps.organizations.models import Property
 from apps.rooms.models import RoomType
 
 from .models import (
+    MAX_DAYS,
     Adjustment,
     AdjustmentMode,
     ChildDiscount,
     DailyRate,
     OccupancyDiscount,
+    PaymentPolicy,
     RateChange,
     RatePlan,
 )
+from .policies import MAX_STEPS, ShareKind, Terms, conditions, describe
 
 MAX_PERIOD_DAYS = 731
+MAX_POLICY_NIGHTS = 30
+EXAMPLE_NIGHTS = 3
+EXAMPLE_PRICE = Decimal(75)
+
+
+# --------------------------------------------------------------------------
+# Payment and cancellation policies
+# --------------------------------------------------------------------------
+# What a new hotel starts with. The first one is the default: it asks for nothing in advance.
+READY_POLICIES = (
+    {
+        "name": "Плащане на място",
+        "translations": {"en": "Pay at the hotel"},
+        "is_default": True,
+        "steps": [{"days": 2, "kind": "nights", "value": 1}],
+    },
+    {
+        "name": "Стандартна",
+        "translations": {"en": "Standard"},
+        "prepay_kind": "nights",
+        "prepay_value": 1,
+        "prepay_days_before": 7,
+        "steps": [{"days": 7, "kind": "nights", "value": 1}],
+    },
+    {
+        "name": "Невъзстановима",
+        "translations": {"en": "Non-refundable"},
+        "prepay_kind": "whole",
+        "prepay_days_after": 1,
+        "is_refundable": False,
+        "no_show_kind": "whole",
+        "no_show_value": 0,
+    },
+)
+
+
+def create_ready_policies(hotel: Property) -> None:
+    for values in READY_POLICIES:
+        save_policy(PaymentPolicy(property=hotel, **values))
+
+
+def _check_share(kind: str, value: int, field: str) -> int:
+    """The value as it is stored: 0 where there is nothing to count."""
+    if kind == ShareKind.NIGHTS and not 1 <= value <= MAX_POLICY_NIGHTS:
+        raise ValidationError({field: _("Enter from 1 to %(limit)s nights.") % {"limit": MAX_POLICY_NIGHTS}})
+    if kind == ShareKind.PERCENT and not 1 <= value <= 100:
+        raise ValidationError({field: _("Enter from 1 to 100 percent.")})
+    return value if kind in (ShareKind.NIGHTS, ShareKind.PERCENT) else 0
+
+
+def check_terms(policy: PaymentPolicy) -> None:
+    """Checks the conditions and clears what does not apply."""
+    policy.prepay_value = _check_share(policy.prepay_kind, policy.prepay_value, "prepay_value")
+    if policy.prepay_kind == ShareKind.NONE:
+        policy.prepay_days_after = policy.prepay_days_before = None
+    elif policy.prepay_days_after is None and policy.prepay_days_before is None:
+        raise ValidationError({"prepay_days_before": _("Enter until when the prepayment is due.")})
+
+    if not policy.is_refundable:
+        policy.steps = []
+        policy.no_show_kind, policy.no_show_value = ShareKind.WHOLE, 0
+        return
+    policy.no_show_value = _check_share(policy.no_show_kind, policy.no_show_value, "no_show_value")
+    if not 1 <= len(policy.steps) <= MAX_STEPS:
+        raise ValidationError({"steps": _("Enter from 1 to %(limit)s steps.") % {"limit": MAX_STEPS}})
+    steps = [
+        {
+            "days": step["days"],
+            "kind": str(step["kind"]),
+            "value": _check_share(step["kind"], step["value"], "steps"),
+        }
+        for step in policy.steps
+    ]
+    if len({step["days"] for step in steps}) < len(steps):
+        raise ValidationError({"steps": _("Two steps begin on the same day.")})
+    if any(not 0 <= step["days"] <= MAX_DAYS for step in steps):
+        raise ValidationError({"steps": _("The days before the arrival are too many.")})
+    policy.steps = sorted(steps, key=lambda step: -step["days"])
+
+
+@transaction.atomic
+def save_policy(policy: PaymentPolicy) -> None:
+    check_terms(policy)
+    Property.all_objects.select_for_update().get(pk=policy.property_id)
+    ensure_unique(PaymentPolicy, "name", policy.name, exclude_pk=policy.pk, property=policy.property_id)
+    others = PaymentPolicy.objects.filter(property=policy.property_id, is_default=True).exclude(pk=policy.pk)
+    previous = others.first()
+    if not policy.is_default and previous is None:
+        if policy.pk:
+            raise ValidationError({"is_default": _("Choose another default policy instead.")})
+        policy.is_default = True  # the first one of the hotel
+    if policy.is_default and not policy.is_active:
+        raise ValidationError({"is_active": _("The default policy must be active.")})
+    save_record(policy)
+    if policy.is_default and previous:
+        previous.is_default = False
+        save_record(previous)
+
+
+def delete_policy(policy: PaymentPolicy) -> None:
+    if policy.is_default:
+        raise ProtectedError(_("Choose another default policy first."), code="default_policy")
+    soft_delete(policy)
+
+
+@transaction.atomic
+def restore_policy(policy: PaymentPolicy) -> None:
+    Property.all_objects.select_for_update().get(pk=policy.property_id)
+    restore(policy)
+
+
+def preview(terms: Terms) -> dict:
+    """The conditions in words, and what they mean for three nights that are booked today."""
+    today = timezone.localdate()
+    furthest = max([terms.days_before or 0, *(step.days for step in terms.steps)])
+    arrival = today + timedelta(days=max(60, furthest + 30))
+    nights = [EXAMPLE_PRICE] * EXAMPLE_NIGHTS
+    return {
+        "description": describe(terms),
+        "example": {
+            "arrival": arrival,
+            "departure": arrival + timedelta(days=EXAMPLE_NIGHTS),
+            "night_price": EXAMPLE_PRICE,
+            "total": sum(nights),
+            "conditions": conditions(terms, nights, arrival=arrival, booked_on=today),
+        },
+    }
+
+
+def check_policy_choice(policy: PaymentPolicy, hotel_id: int) -> None:
+    if policy.property_id != hotel_id:
+        raise ValidationError({"policy": _("The policy belongs to another hotel.")})
+    if not policy.is_active:
+        raise ValidationError({"policy": _("It is not active.")})
+
+
+def default_policy(hotel_id: int) -> PaymentPolicy | None:
+    return PaymentPolicy.objects.filter(property=hotel_id, is_default=True).first()
+
+
+def policy_of(plan: RatePlan) -> PaymentPolicy | None:
+    return plan.policy or default_policy(plan.property_id)
+
+
+def terms_of(policy: PaymentPolicy | None) -> Terms:
+    return policy.terms() if policy else Terms()
 
 
 # --------------------------------------------------------------------------
@@ -34,8 +186,8 @@ def save_rate_plan(plan: RatePlan) -> None:
     unchanged = previous and previous.meal_plan_id == plan.meal_plan_id
     if not unchanged and not plan.meal_plan.is_active:
         raise ValidationError({"meal_plan": _("This meal plan is not active.")})
-    if not plan.is_refundable:
-        plan.free_cancellation_days = 0
+    if plan.policy and not (previous and previous.policy_id == plan.policy_id):
+        check_policy_choice(plan.policy, plan.property_id)
     for field in ("name", "code"):
         value = getattr(plan, field)
         ensure_unique(RatePlan, field, value, exclude_pk=plan.pk, property=plan.property_id)

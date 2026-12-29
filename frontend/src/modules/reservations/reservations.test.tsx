@@ -22,6 +22,7 @@ const offer = {
   problems: [],
   amenities: ["Климатик", "Балкон"],
   full_price_for: null,
+  conditions: ["Платете 100 € при настаняването."],
   nights: [],
   guest_count: 0,
   room_stays: [],
@@ -42,6 +43,10 @@ const room = {
   children_ages: [5],
   status: "confirmed",
   cancellation_reason: "",
+  policy: "00000000-0000-0000-0000-0000000000a1",
+  policy_name: "Стандартна",
+  policy_reason: "",
+  conditions: ["Безплатен отказ до 18.03.2027."],
   price: "100.00",
   calculated_price: "100.00",
   manual_price: null,
@@ -145,7 +150,7 @@ describe("new reservation", () => {
         payer: null,
         confirmed: true,
         hold_until: null,
-        deposit_amount: "0",
+        deposit_manual: false,
         rooms: [chosen, chosen],
       }),
     ]);
@@ -226,6 +231,31 @@ describe("reservation", () => {
     expect(await screen.findByText("Изтекло запитване")).toBeInTheDocument();
   });
 
+  it("tells the conditions, and another prepayment can be agreed", async () => {
+    const requests = open(`/reservations/${RESERVATION}`, {
+      [`GET ${ONE}`]: () => json({ ...reservation, deposit_text: "Платете 75 € до 18.03.2027." }),
+      [`PATCH ${ONE}`]: () => json(reservation),
+    });
+    expect(await screen.findByText("Платете 75 € до 18.03.2027.")).toBeInTheDocument();
+    expect(screen.getByText("Безплатен отказ до 18.03.2027.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Промени" }));
+    expect(dialog().queryByLabelText("Предплащане")).not.toBeInTheDocument();
+    await userEvent.click(dialog().getByLabelText(/^Друго предплащане за този клиент/));
+    await userEvent.type(dialog().getByLabelText("Предплащане"), "30");
+    await userEvent.type(dialog().getByLabelText("Причина за другото предплащане"), "Редовен гост");
+    await save();
+    await waitFor(() =>
+      expect(bodies(requests, "PATCH", ONE)).toEqual([
+        expect.objectContaining({
+          deposit_manual: true,
+          deposit_amount: "30",
+          deposit_due: null,
+          deposit_reason: "Редовен гост",
+        }),
+      ]),
+    );
+  });
+
   it("is cancelled with a reason", async () => {
     const requests = open(`/reservations/${RESERVATION}`, {
       [`POST ${ONE}cancel/`]: () => json({ ...reservation, status: "cancelled" }),
@@ -284,6 +314,50 @@ describe("reserved room", () => {
       expect(bodies(requests, "PATCH", ROOM_URL)).toEqual([
         expect.objectContaining({ manual_price: "80", manual_price_reason: "Постоянен гост" }),
       ]),
+    );
+  });
+
+  const POLICY = "00000000-0000-0000-0000-0000000000a2";
+  const policies = () =>
+    json([
+      {
+        id: POLICY,
+        name: "Гъвкава",
+        translations: {},
+        is_active: true,
+        is_default: false,
+        description: ["Безплатен отказ до деня на пристигането."],
+      },
+    ]);
+
+  it("gets another policy only with a reason, and otherwise keeps the agreed terms", async () => {
+    const requests = open(
+      `/reservations/${RESERVATION}`,
+      { [`PATCH ${ROOM_URL}`]: () => json(room), "GET /api/v1/payment-policies/options/": policies },
+      [...BASIC, "reservations.price"],
+    );
+    const openForm = async () =>
+      userEvent.click(await screen.findByRole("button", { name: /^Редактирай.*Двойна/ }));
+    await openForm();
+    await dialog().findByText(/По ценовата листа/);
+    await save();
+    await waitFor(() => expect(bodies(requests, "PATCH", ROOM_URL)).toHaveLength(1));
+    expect(bodies(requests, "PATCH", ROOM_URL)[0]).not.toHaveProperty("policy");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+    await openForm();
+    await userEvent.click(await dialog().findByRole("combobox", { name: "Плащане и отказ" }));
+    await userEvent.click(await screen.findByRole("option", { name: "Гъвкава" }));
+    expect(dialog().getByText("Безплатен отказ до деня на пристигането.")).toBeInTheDocument();
+    await save();
+    expect(await dialog().findByText("Полето е задължително.")).toBeInTheDocument();
+    await userEvent.type(dialog().getByLabelText(/^Причина за другата политика/), "Редовен гост");
+    await save();
+    await waitFor(() =>
+      expect(bodies(requests, "PATCH", ROOM_URL)[1]).toMatchObject({
+        policy: POLICY,
+        policy_reason: "Редовен гост",
+      }),
     );
   });
 

@@ -6088,6 +6088,312 @@ paths:
                 items:
                   $ref: '#/components/schemas/PaymentMethod'
           description: ''
+  /api/v1/payment-policies/:
+    get:
+      operationId: payment_policies_list
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: query
+        name: deleted
+        schema:
+          type: boolean
+        description: List only deleted records.
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: property
+        schema:
+          type: string
+          format: uuid
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - payment-policies
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPaymentPolicyList'
+          description: ''
+    post:
+      operationId: payment_policies_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      tags:
+      - payment-policies
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentPolicyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PaymentPolicyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaymentPolicyRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentPolicy'
+          description: ''
+  /api/v1/payment-policies/{public_id}/:
+    get:
+      operationId: payment_policies_retrieve
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - payment-policies
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentPolicy'
+          description: ''
+    patch:
+      operationId: payment_policies_partial_update
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - payment-policies
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPaymentPolicyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPaymentPolicyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPaymentPolicyRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentPolicy'
+          description: ''
+    delete:
+      operationId: payment_policies_destroy
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - payment-policies
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/payment-policies/{public_id}/history/:
+    get:
+      operationId: payment_policies_history_list
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - payment-policies
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/v1/payment-policies/{public_id}/restore/:
+    post:
+      operationId: payment_policies_restore_create
+      description: |-
+        List / create / read / update / soft delete / restore / history.
+
+        Subclasses set ``queryset`` (from ``Model.all_objects``), ``serializer_class``,
+        ``permission_module`` and ``search_fields``. Business rules go in services,
+        called from ``save_record`` and the ``perform_*`` methods. ``scope_queryset``
+        limits the records to those the user may work with.
+
+        Deleted records are visible only to users with ``<module>.manage``;
+        ``?deleted=true`` lists only them.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - payment-policies
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentPolicy'
+          description: ''
+  /api/v1/payment-policies/options/:
+    get:
+      operationId: payment_policies_options_list
+      description: 'For drop-down lists: all policies (of one hotel with ``?property=``),
+        for every user.'
+      parameters:
+      - in: query
+        name: property
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - payment-policies
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PaymentPolicy'
+          description: ''
+  /api/v1/payment-policies/preview/:
+    post:
+      operationId: payment_policies_preview_create
+      description: The conditions in words and with an example. Saves nothing.
+      tags:
+      - payment-policies
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PolicyTermsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PolicyTermsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PolicyTermsRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PolicyPreview'
+          description: ''
   /api/v1/payments/:
     get:
       operationId: payments_list
@@ -13252,7 +13558,7 @@ components:
           maxItems: 50
         status:
           allOf:
-          - $ref: '#/components/schemas/StatusEnum'
+          - $ref: '#/components/schemas/ReservedRoomStatusEnum'
           readOnly: true
       required:
       - adults
@@ -14330,7 +14636,7 @@ components:
           nullable: true
         room_status:
           allOf:
-          - $ref: '#/components/schemas/RoomStatusEnum'
+          - $ref: '#/components/schemas/ReservedRoomStatusEnum'
           readOnly: true
         departure:
           type: string
@@ -15217,14 +15523,6 @@ components:
       description: |-
         * `bg` - български език
         * `en` - английски
-    LatePenaltyEnum:
-      enum:
-      - first_night
-      - whole_stay
-      type: string
-      description: |-
-        * `first_night` - The first night
-        * `whole_stay` - The whole stay
     LinkToEnum:
       enum:
       - reservation
@@ -15404,6 +15702,25 @@ components:
         rate_plan_name:
           type: string
           readOnly: true
+        policy:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Null: that of the rate plan. Another one needs a reason.'
+        policy_name:
+          type: string
+          readOnly: true
+          nullable: true
+        policy_reason:
+          type: string
+          title: Reason for the other policy
+          maxLength: 200
+        conditions:
+          type: array
+          items:
+            type: string
+          readOnly: true
+          description: What a cancellation costs; for an inquiry also when it is paid.
         room:
           type: string
           format: uuid
@@ -15431,7 +15748,7 @@ components:
           maxItems: 50
         status:
           allOf:
-          - $ref: '#/components/schemas/StatusEnum'
+          - $ref: '#/components/schemas/ReservedRoomStatusEnum'
           readOnly: true
         cancellation_reason:
           type: string
@@ -15511,12 +15828,14 @@ components:
       - cancellation_reason
       - checked_in_at
       - checked_out_at
+      - conditions
       - departure
       - guest_count
       - id
       - is_deleted
       - nights
       - no_show_penalty
+      - policy_name
       - present_count
       - price
       - rate_plan
@@ -15536,6 +15855,15 @@ components:
         rate_plan:
           type: string
           format: uuid
+        policy:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Null: that of the rate plan. Another one needs a reason.'
+        policy_reason:
+          type: string
+          title: Reason for the other policy
+          maxLength: 200
         room:
           type: string
           format: uuid
@@ -15737,6 +16065,11 @@ components:
           type: array
           items:
             type: string
+        conditions:
+          type: array
+          items:
+            type: string
+          description: When it is paid and what a cancellation costs.
         full_price_for:
           type: integer
           nullable: true
@@ -15744,6 +16077,7 @@ components:
             plan has no discount for them.
       required:
       - amenities
+      - conditions
       - full_price_for
       - nights
       - problems
@@ -16403,6 +16737,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PaymentMethod'
+    PaginatedPaymentPolicyList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentPolicy'
     PaginatedPropertyList:
       type: object
       required:
@@ -17660,6 +18017,67 @@ components:
           title: Активен
         kind:
           $ref: '#/components/schemas/PaymentKindEnum'
+    PatchedPaymentPolicyRequest:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: Име
+          maxLength: 100
+        translations:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 100
+        is_active:
+          type: boolean
+          title: Активен
+        property:
+          type: string
+          format: uuid
+        is_default:
+          type: boolean
+          title: Used by default
+        prepay_kind:
+          allOf:
+          - $ref: '#/components/schemas/ShareKindEnum'
+          title: Prepayment
+        prepay_value:
+          type: integer
+          maximum: 65535
+          minimum: 0
+          title: Nights or percent
+        prepay_days_after:
+          type: integer
+          maximum: 365
+          minimum: 0
+          nullable: true
+          title: Due, days after the reservation
+        prepay_days_before:
+          type: integer
+          maximum: 365
+          minimum: 0
+          nullable: true
+          title: Due, days before the arrival
+        is_refundable:
+          type: boolean
+          title: Refundable
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/PolicyStepRequest'
+        no_show_kind:
+          allOf:
+          - $ref: '#/components/schemas/ShareKindEnum'
+          title: Cost of a no-show
+        no_show_value:
+          type: integer
+          maximum: 65535
+          minimum: 0
+          title: Nights or percent
     PatchedPaymentRequest:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -17803,18 +18221,11 @@ components:
         meal_plan:
           type: string
           format: uuid
-        is_refundable:
-          type: boolean
-          title: Refundable
-        free_cancellation_days:
-          type: integer
-          maximum: 65535
-          minimum: 0
-          title: Free cancellation, days before arrival
-        late_penalty:
-          allOf:
-          - $ref: '#/components/schemas/LatePenaltyEnum'
-          title: Penalty for a late cancellation
+        policy:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Null: the default one of the hotel.'
         description:
           type: string
     PatchedReservationRequest:
@@ -17856,6 +18267,13 @@ components:
           type: string
           format: date
           nullable: true
+        deposit_manual:
+          type: boolean
+          title: Another deposit was agreed
+        deposit_reason:
+          type: string
+          title: Reason for the other deposit
+          maxLength: 200
         notes:
           type: string
         rooms:
@@ -17873,6 +18291,15 @@ components:
         rate_plan:
           type: string
           format: uuid
+        policy:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Null: that of the rate plan. Another one needs a reason.'
+        policy_reason:
+          type: string
+          title: Reason for the other policy
+          maxLength: 200
         room:
           type: string
           format: uuid
@@ -18443,6 +18870,149 @@ components:
       required:
       - kind
       - name
+    PaymentPolicy:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          title: Име
+          maxLength: 100
+        translations:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 100
+        is_active:
+          type: boolean
+          title: Активен
+        is_deleted:
+          type: boolean
+          readOnly: true
+        property:
+          type: string
+          format: uuid
+        is_default:
+          type: boolean
+          title: Used by default
+        prepay_kind:
+          allOf:
+          - $ref: '#/components/schemas/ShareKindEnum'
+          title: Prepayment
+        prepay_value:
+          type: integer
+          maximum: 65535
+          minimum: 0
+          title: Nights or percent
+        prepay_days_after:
+          type: integer
+          maximum: 365
+          minimum: 0
+          nullable: true
+          title: Due, days after the reservation
+        prepay_days_before:
+          type: integer
+          maximum: 365
+          minimum: 0
+          nullable: true
+          title: Due, days before the arrival
+        is_refundable:
+          type: boolean
+          title: Refundable
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/PolicyStep'
+        no_show_kind:
+          allOf:
+          - $ref: '#/components/schemas/ShareKindEnum'
+          title: Cost of a no-show
+        no_show_value:
+          type: integer
+          maximum: 65535
+          minimum: 0
+          title: Nights or percent
+        description:
+          type: array
+          items:
+            type: string
+          readOnly: true
+          description: The conditions in words.
+      required:
+      - description
+      - id
+      - is_deleted
+      - name
+      - property
+    PaymentPolicyRequest:
+      type: object
+      description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
+        the parent record).
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: Име
+          maxLength: 100
+        translations:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 100
+        is_active:
+          type: boolean
+          title: Активен
+        property:
+          type: string
+          format: uuid
+        is_default:
+          type: boolean
+          title: Used by default
+        prepay_kind:
+          allOf:
+          - $ref: '#/components/schemas/ShareKindEnum'
+          title: Prepayment
+        prepay_value:
+          type: integer
+          maximum: 65535
+          minimum: 0
+          title: Nights or percent
+        prepay_days_after:
+          type: integer
+          maximum: 365
+          minimum: 0
+          nullable: true
+          title: Due, days after the reservation
+        prepay_days_before:
+          type: integer
+          maximum: 365
+          minimum: 0
+          nullable: true
+          title: Due, days before the arrival
+        is_refundable:
+          type: boolean
+          title: Refundable
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/PolicyStepRequest'
+        no_show_kind:
+          allOf:
+          - $ref: '#/components/schemas/ShareKindEnum'
+          title: Cost of a no-show
+        no_show_value:
+          type: integer
+          maximum: 65535
+          minimum: 0
+          title: Nights or percent
+      required:
+      - name
+      - property
     PaymentRequest:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -18511,6 +19081,128 @@ components:
       required:
       - id
       - name
+    PolicyExample:
+      type: object
+      properties:
+        arrival:
+          type: string
+          format: date
+        departure:
+          type: string
+          format: date
+        night_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        conditions:
+          type: array
+          items:
+            type: string
+      required:
+      - arrival
+      - conditions
+      - departure
+      - night_price
+      - total
+    PolicyPreview:
+      type: object
+      properties:
+        description:
+          type: array
+          items:
+            type: string
+        example:
+          allOf:
+          - $ref: '#/components/schemas/PolicyExample'
+          description: A stay that is booked today.
+      required:
+      - description
+      - example
+    PolicyStep:
+      type: object
+      description: The cost of a cancellation later than ``days`` days before the
+        arrival.
+      properties:
+        days:
+          type: integer
+          maximum: 365
+          minimum: 0
+        kind:
+          $ref: '#/components/schemas/ShareKindEnum'
+        value:
+          type: integer
+          maximum: 100
+          minimum: 0
+          default: 0
+          description: Nights or percent.
+      required:
+      - days
+      - kind
+    PolicyStepRequest:
+      type: object
+      description: The cost of a cancellation later than ``days`` days before the
+        arrival.
+      properties:
+        days:
+          type: integer
+          maximum: 365
+          minimum: 0
+        kind:
+          $ref: '#/components/schemas/ShareKindEnum'
+        value:
+          type: integer
+          maximum: 100
+          minimum: 0
+          default: 0
+          description: Nights or percent.
+      required:
+      - days
+      - kind
+    PolicyTermsRequest:
+      type: object
+      description: Only the conditions, to be explained before they are saved.
+      properties:
+        prepay_kind:
+          allOf:
+          - $ref: '#/components/schemas/ShareKindEnum'
+          title: Prepayment
+        prepay_value:
+          type: integer
+          maximum: 65535
+          minimum: 0
+          title: Nights or percent
+        prepay_days_after:
+          type: integer
+          maximum: 365
+          minimum: 0
+          nullable: true
+          title: Due, days after the reservation
+        prepay_days_before:
+          type: integer
+          maximum: 365
+          minimum: 0
+          nullable: true
+          title: Due, days before the arrival
+        is_refundable:
+          type: boolean
+          title: Refundable
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/PolicyStepRequest'
+        no_show_kind:
+          allOf:
+          - $ref: '#/components/schemas/ShareKindEnum'
+          title: Cost of a no-show
+        no_show_value:
+          type: integer
+          maximum: 65535
+          minimum: 0
+          title: Nights or percent
     PriceLine:
       type: object
       properties:
@@ -18859,21 +19551,18 @@ components:
         rate_plan_name:
           type: string
           readOnly: true
-        is_refundable:
-          type: boolean
-        free_cancellation_days:
-          type: integer
-        late_penalty:
-          $ref: '#/components/schemas/LatePenaltyEnum'
+        conditions:
+          type: array
+          items:
+            type: string
+          description: When it is paid and what a cancellation costs.
         total:
           type: string
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
       required:
       - amenities
-      - free_cancellation_days
-      - is_refundable
-      - late_penalty
+      - conditions
       - rate_plan
       - rate_plan_name
       - room_type
@@ -18977,26 +19666,31 @@ components:
         meal_plan:
           type: string
           format: uuid
-        is_refundable:
-          type: boolean
-          title: Refundable
-        free_cancellation_days:
-          type: integer
-          maximum: 65535
-          minimum: 0
-          title: Free cancellation, days before arrival
-        late_penalty:
-          allOf:
-          - $ref: '#/components/schemas/LatePenaltyEnum'
-          title: Penalty for a late cancellation
+        policy:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Null: the default one of the hotel.'
+        policy_name:
+          type: string
+          readOnly: true
+          description: The one that is used.
+        conditions:
+          type: array
+          items:
+            type: string
+          readOnly: true
+          description: Payment and cancellation in words.
         description:
           type: string
       required:
       - code
+      - conditions
       - id
       - is_deleted
       - meal_plan
       - name
+      - policy_name
       - property
     RatePlanRequest:
       type: object
@@ -19026,18 +19720,11 @@ components:
         meal_plan:
           type: string
           format: uuid
-        is_refundable:
-          type: boolean
-          title: Refundable
-        free_cancellation_days:
-          type: integer
-          maximum: 65535
-          minimum: 0
-          title: Free cancellation, days before arrival
-        late_penalty:
-          allOf:
-          - $ref: '#/components/schemas/LatePenaltyEnum'
-          title: Penalty for a late cancellation
+        policy:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Null: the default one of the hotel.'
         description:
           type: string
       required:
@@ -19219,6 +19906,17 @@ components:
           type: string
           format: date
           nullable: true
+        deposit_manual:
+          type: boolean
+          title: Another deposit was agreed
+        deposit_reason:
+          type: string
+          title: Reason for the other deposit
+          maxLength: 200
+        deposit_text:
+          type: string
+          readOnly: true
+          description: What the client has to pay and until when.
         notes:
           type: string
         rooms:
@@ -19227,7 +19925,7 @@ components:
             $ref: '#/components/schemas/NewReservedRoom'
         status:
           allOf:
-          - $ref: '#/components/schemas/StatusEnum'
+          - $ref: '#/components/schemas/ReservedRoomStatusEnum'
           readOnly: true
         arrival:
           type: string
@@ -19268,6 +19966,7 @@ components:
       - client
       - client_name
       - departure
+      - deposit_text
       - id
       - is_deleted
       - is_expired
@@ -19334,6 +20033,13 @@ components:
           type: string
           format: date
           nullable: true
+        deposit_manual:
+          type: boolean
+          title: Another deposit was agreed
+        deposit_reason:
+          type: string
+          title: Reason for the other deposit
+          maxLength: 200
         notes:
           type: string
         rooms:
@@ -19407,6 +20113,25 @@ components:
         rate_plan_name:
           type: string
           readOnly: true
+        policy:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Null: that of the rate plan. Another one needs a reason.'
+        policy_name:
+          type: string
+          readOnly: true
+          nullable: true
+        policy_reason:
+          type: string
+          title: Reason for the other policy
+          maxLength: 200
+        conditions:
+          type: array
+          items:
+            type: string
+          readOnly: true
+          description: What a cancellation costs; for an inquiry also when it is paid.
         room:
           type: string
           format: uuid
@@ -19434,7 +20159,7 @@ components:
           maxItems: 50
         status:
           allOf:
-          - $ref: '#/components/schemas/StatusEnum'
+          - $ref: '#/components/schemas/ReservedRoomStatusEnum'
           readOnly: true
         cancellation_reason:
           type: string
@@ -19517,12 +20242,14 @@ components:
       - cancellation_reason
       - checked_in_at
       - checked_out_at
+      - conditions
       - departure
       - guest_count
       - id
       - is_deleted
       - nights
       - no_show_penalty
+      - policy_name
       - present_count
       - price
       - rate_plan
@@ -19544,6 +20271,15 @@ components:
         rate_plan:
           type: string
           format: uuid
+        policy:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Null: that of the rate plan. Another one needs a reason.'
+        policy_reason:
+          type: string
+          title: Reason for the other policy
+          maxLength: 200
         room:
           type: string
           format: uuid
@@ -19585,6 +20321,22 @@ components:
       - rate_plan
       - reservation
       - room_type
+    ReservedRoomStatusEnum:
+      enum:
+      - inquiry
+      - confirmed
+      - checked_in
+      - checked_out
+      - cancelled
+      - no_show
+      type: string
+      description: |-
+        * `inquiry` - Запитване
+        * `confirmed` - Потвърдена
+        * `checked_in` - Настанена
+        * `checked_out` - Напуснала
+        * `cancelled` - Анулирана
+        * `no_show` - Неявил се
     ResetPasswordRequest:
       type: object
       properties:
@@ -19860,6 +20612,11 @@ components:
           type: array
           items:
             type: string
+        conditions:
+          type: array
+          items:
+            type: string
+          description: When it is paid and what a cancellation costs.
         full_price_for:
           type: integer
           nullable: true
@@ -19870,6 +20627,7 @@ components:
           description: Free rooms of the type for the whole stay.
       required:
       - amenities
+      - conditions
       - free
       - full_price_for
       - nights
@@ -20106,22 +20864,6 @@ components:
       - arrival
       - departure
       - property
-    RoomStatusEnum:
-      enum:
-      - inquiry
-      - confirmed
-      - checked_in
-      - checked_out
-      - cancelled
-      - no_show
-      type: string
-      description: |-
-        * `inquiry` - Запитване
-        * `confirmed` - Потвърдена
-        * `checked_in` - Настанена
-        * `checked_out` - Напуснала
-        * `cancelled` - Анулирана
-        * `no_show` - Неявил се
     RoomStay:
       type: object
       properties:
@@ -20553,6 +21295,18 @@ components:
       description: |-
         * `M` - Male
         * `F` - Female
+    ShareKindEnum:
+      enum:
+      - none
+      - nights
+      - percent
+      - whole
+      type: string
+      description: |-
+        * `none` - Нищо
+        * `nights` - Първите нощувки
+        * `percent` - Процент от престоя
+        * `whole` - Целият престой
     SourceEnum:
       enum:
       - phone
@@ -20581,22 +21335,6 @@ components:
         * `draft` - Draft
         * `issued` - Издаден
         * `cancelled` - Анулиран
-    StatusEnum:
-      enum:
-      - inquiry
-      - confirmed
-      - checked_in
-      - checked_out
-      - cancelled
-      - no_show
-      type: string
-      description: |-
-        * `inquiry` - Запитване
-        * `confirmed` - Потвърдена
-        * `checked_in` - Настанена
-        * `checked_out` - Напуснала
-        * `cancelled` - Анулирана
-        * `no_show` - Неявил се
     StayRequest:
       type: object
       properties:

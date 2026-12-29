@@ -45,7 +45,10 @@ follow from the decisions are in `AGENTS.md` and in the module files.
 * **A guest does not have to pay before leaving.** The program warns, the reception decides.
 * **Payment and invoice are separate.** They often do not match one to one (advances, several companies).
 * **Services and penalties are never deleted**, only cancelled with a reason.
-* **The amount and the VAT of a penalty** come from the plan and the category; the final word is the accountant's.
+* **The terms are copied into the reservation**, because what the client was told must not change with the policy.
+* **The policy is apart from the rate plan and explained by the server in words**, so that it is set once and everybody understands
+  it. One text for all screens cannot say different things.
+* **The amount and the VAT of a penalty** come from the agreed terms and the category; the final word is the accountant's.
 
 ## Personal data and security
 

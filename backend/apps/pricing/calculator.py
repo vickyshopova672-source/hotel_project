@@ -19,6 +19,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
+from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.translation import get_language
 from django.utils.translation import gettext as _
@@ -28,6 +29,8 @@ from apps.organizations.models import Property
 from apps.rooms.models import RoomType
 
 from .models import Adjustment, ChildDiscount, DailyRate, ExtraPersonCharge, OccupancyDiscount, RatePlan
+from .policies import Terms, conditions
+from .services import default_policy, terms_of
 
 MAX_NIGHTS = 365
 
@@ -60,6 +63,7 @@ class Offer:
     rate_plan: RatePlan
     nights: list[Night] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)
+    terms: Terms = field(default_factory=Terms)
 
     @property
     def total(self) -> Decimal | None:
@@ -70,6 +74,14 @@ class Offer:
     @property
     def full_price_for(self) -> int | None:
         return next((night.full_price_for for night in self.nights if night.full_price_for), None)
+
+    @property
+    def conditions(self) -> list[str]:
+        """When it is paid and what a cancellation costs, if it is booked today."""
+        if self.problems or not self.nights:
+            return []
+        prices = [night.total for night in self.nights]
+        return conditions(self.terms, prices, arrival=self.nights[0].day, booked_on=timezone.localdate())
 
 
 class PriceError(Exception):
@@ -272,8 +284,11 @@ def calculate_offers(
     party = make_party(adults, children_ages)
     days = [arrival + timedelta(days=number) for number in range((departure - arrival).days)]
     room_types = list(RoomType.objects.filter(property=hotel, is_active=True).prefetch_related("amenities"))
-    plans = list(RatePlan.objects.filter(property=hotel, is_active=True))
+    plans = list(RatePlan.objects.filter(property=hotel, is_active=True).select_related("policy"))
     offers = _calculate(room_types, plans, days, party)
+    default = default_policy(hotel.pk)
+    for offer in offers:
+        offer.terms = terms_of(offer.rate_plan.policy or default)
     # Those without a price are last.
     return sorted(offers, key=lambda o: (o.total is None, o.total or 0, o.room_type.name, o.rate_plan.name))
 

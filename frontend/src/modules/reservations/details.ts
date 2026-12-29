@@ -9,6 +9,8 @@ export const detailsValues = (reservation: Reservation | null) => ({
   hold_until: reservation?.hold_until ?? "",
   deposit_amount: (Number(reservation?.deposit_amount ?? 0) || "") as number | string,
   deposit_due: reservation?.deposit_due ?? "",
+  deposit_manual: reservation?.deposit_manual ?? false,
+  deposit_reason: reservation?.deposit_reason ?? "",
   notes: reservation?.notes ?? "",
 });
 export type DetailsValues = ReturnType<typeof detailsValues>;
@@ -19,7 +21,12 @@ export const detailsInput = (values: DetailsValues) => ({
   source: values.source,
   external_reference: values.external_reference,
   hold_until: values.hold_until || null,
-  deposit_amount: String(values.deposit_amount || 0),
-  deposit_due: values.deposit_due || null,
+  // Without it the server takes the prepayment from the policy.
+  deposit_manual: values.deposit_manual,
+  ...(values.deposit_manual && {
+    deposit_amount: String(values.deposit_amount || 0),
+    deposit_due: values.deposit_due || null,
+    deposit_reason: values.deposit_reason,
+  }),
   notes: values.notes,
 });

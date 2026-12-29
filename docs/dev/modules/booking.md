@@ -6,6 +6,7 @@ The public page `/book/<slug>` of a hotel. The only part that works without logi
 
 * It shows only the rate plans chosen in `BookingPage` and only what can be booked now. It never tells how many rooms are left.
 * A request becomes an inquiry (`source=website`) that keeps the room for `hold_days`. The reception confirms it.
+* The conditions for payment and cancellation are the texts of `pricing.policies`, with dates and amounts for the stay.
 * The visitor sends the total that they saw. If the price has changed, the request is refused.
 * Against blocking the hotel with invented requests: limits in `services.py` (nights, days ahead, unanswered requests per hotel
   and per e-mail) and per address in the settings (`booking_search`, `booking_request`).

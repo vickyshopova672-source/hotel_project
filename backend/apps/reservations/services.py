@@ -20,11 +20,13 @@ from apps.core.services import check_parents_alive, restore, save_record, soft_d
 from apps.organizations.models import Property
 from apps.pricing.calculator import calculate_nights, check_stay
 from apps.pricing.models import CENT
+from apps.pricing.policies import Prepayment, Terms
+from apps.pricing.services import check_policy_choice, policy_of, terms_of
 
 from .availability import free_by_night, free_rooms_for, nights, remaining_period
 from .charges import charge_penalty, drop_penalties
 from .guests import forget_guests
-from .models import OPEN, Payment, Reservation, ReservedNight, ReservedRoom, Status
+from .models import DROPPED, OPEN, Payment, Reservation, ReservedNight, ReservedRoom, Status
 
 
 def lock_hotel(hotel_id: int) -> None:
@@ -57,6 +59,63 @@ def _check_details(reservation: Reservation) -> None:
         reservation.payer = None
     if not reservation.deposit_amount:
         reservation.deposit_due = None
+    if not reservation.deposit_manual:
+        _follow_policy(reservation)
+
+
+# --------------------------------------------------------------------------
+# The deposit
+# --------------------------------------------------------------------------
+def usual_deposit(reservation: Reservation) -> Prepayment | None:
+    """What the policies of the rooms ask for: the sum, by the earliest day. None if all are cancelled."""
+    rooms = [
+        room
+        for room in ReservedRoom.objects.filter(reservation=reservation).prefetch_related("nights")
+        if room.status not in DROPPED
+    ]
+    if not rooms:
+        return None
+    parts = [
+        Terms.from_dict(room.terms).prepayment(
+            room.night_amounts,
+            arrival=room.arrival,
+            booked_on=reservation.confirmed_on or timezone.localdate(),
+        )
+        for room in rooms
+        if room.status != Status.INQUIRY  # it is asked for with the confirmation
+    ]
+    return Prepayment(
+        sum((part.amount for part in parts), Decimal(0)),
+        min((part.due for part in parts if part.due), default=None),
+    )
+
+
+def _follow_policy(reservation: Reservation) -> bool:
+    """True if the deposit has changed. That of a cancelled reservation stays as it was."""
+    reservation.deposit_reason = ""
+    usual = usual_deposit(reservation) if reservation.pk else None
+    if usual is None or usual == Prepayment(reservation.deposit_amount, reservation.deposit_due):
+        return False
+    reservation.deposit_amount, reservation.deposit_due = usual.amount, usual.due
+    return True
+
+
+def _update_deposit(reservation: Reservation) -> None:
+    """After a change of the rooms."""
+    if not reservation.deposit_manual and _follow_policy(reservation):
+        save_record(reservation)
+
+
+def _check_other_deposit(reservation: Reservation) -> None:
+    """A reason is needed only when the policies ask for something else."""
+    if not reservation.deposit_manual:
+        return
+    usual = usual_deposit(reservation)
+    agreed = Prepayment(reservation.deposit_amount, reservation.deposit_due)
+    if usual is None or not usual.amount or usual == agreed:
+        reservation.deposit_reason = ""
+    elif not reservation.deposit_reason.strip():
+        raise ValidationError({"deposit_reason": _("Enter the reason for the other deposit.")})
 
 
 @transaction.atomic
@@ -69,6 +128,7 @@ def save_reservation(reservation: Reservation) -> None:
     elif reservation.hold_until != previous.hold_until:
         _check_hold(reservation)
         lock_hotel(reservation.property_id)
+    _check_other_deposit(reservation)
     save_record(reservation)
     if has_inquiries and previous.is_expired and not reservation.is_expired:
         # The rooms were given up in the meantime and are taken again.
@@ -80,8 +140,11 @@ def create_reservation(reservation: Reservation, rooms: list[ReservedRoom], *, c
     if not rooms:
         raise ValidationError({"rooms": _("Add at least one room.")})
     _check_details(reservation)
+    if not reservation.deposit_manual:
+        reservation.deposit_amount, reservation.deposit_due = Decimal(0), None
     if confirmed:
         reservation.hold_until = None
+        reservation.confirmed_on = timezone.localdate()
     else:
         _check_hold(reservation)
     lock_hotel(reservation.property_id)
@@ -91,7 +154,9 @@ def create_reservation(reservation: Reservation, rooms: list[ReservedRoom], *, c
     for reserved in rooms:
         reserved.reservation = reservation
         reserved.status = Status.CONFIRMED if confirmed else Status.INQUIRY
-        save_reserved_room(reserved)
+        _save_room(reserved)
+    _check_other_deposit(reservation)
+    _update_deposit(reservation)
 
 
 # --------------------------------------------------------------------------
@@ -213,7 +278,7 @@ def _check_choice(reserved: ReservedRoom, previous: ReservedRoom | None) -> None
 
 def _check_hosted(reserved: ReservedRoom, previous: ReservedRoom) -> None:
     """After check-in only the departure, the guests and the agreed price can change."""
-    for field in ("arrival", "room_type_id", "rate_plan_id", "room_id"):
+    for field in ("arrival", "room_type_id", "rate_plan_id", "policy_id", "room_id"):
         if getattr(reserved, field) != getattr(previous, field):
             raise ConflictError(
                 _("The guests are already in. Only the departure, the guests and the price can change."),
@@ -230,8 +295,33 @@ def _check_manual_price(reserved: ReservedRoom) -> None:
         raise ValidationError({"manual_price_reason": _("Enter the reason for the agreed price.")})
 
 
+def _take_terms(reserved: ReservedRoom, previous: ReservedRoom | None) -> None:
+    """The policy of the plan, or another one with a reason. Terms agreed earlier do not change."""
+    same_plan = previous is not None and previous.rate_plan_id == reserved.rate_plan_id
+    if previous and reserved.policy_id == previous.policy_id and (same_plan or previous.policy_reason):
+        if previous.policy_reason and not reserved.policy_reason.strip():
+            reserved.policy_reason = previous.policy_reason
+        elif not previous.policy_reason:
+            reserved.policy_reason = ""
+        return
+    usual = policy_of(reserved.rate_plan)
+    follows_plan = previous is not None and not same_plan and reserved.policy_id == previous.policy_id
+    if reserved.policy is None or follows_plan or reserved.policy == usual:
+        reserved.policy, reserved.policy_reason = usual, ""
+    else:
+        check_policy_choice(reserved.policy, reserved.reservation.property_id)
+        if not reserved.policy_reason.strip():
+            raise ValidationError({"policy_reason": _("Enter the reason for the other policy.")})
+    reserved.terms = terms_of(reserved.policy).to_dict()
+
+
 @transaction.atomic
 def save_reserved_room(reserved: ReservedRoom) -> None:
+    _save_room(reserved)
+    _update_deposit(reserved.reservation)
+
+
+def _save_room(reserved: ReservedRoom) -> None:
     previous = ReservedRoom.objects.filter(pk=reserved.pk).first()
     hosted = reserved.status == Status.CHECKED_IN
     if reserved.status not in OPEN and not hosted:
@@ -251,6 +341,7 @@ def save_reserved_room(reserved: ReservedRoom) -> None:
     if dates_changed and reserved.departure < earliest:
         raise ValidationError({"departure": _("The date is in the past.")})
     _check_manual_price(reserved)
+    _take_terms(reserved, previous)
     if previous and previous.room_type_id != reserved.room_type_id and previous.room_id == reserved.room_id:
         reserved.room = None  # it is of the previous type
     lock_hotel(reserved.reservation.property_id)
@@ -292,6 +383,9 @@ def confirm(reservation: Reservation) -> None:
         reserved.status = Status.CONFIRMED
         save_record(reserved)
     reservation.hold_until = None
+    reservation.confirmed_on = timezone.localdate()
+    if not reservation.deposit_manual:
+        _follow_policy(reservation)
     save_record(reservation)
     check_rooms_free(reservation)
     for listener in _confirmed_listeners:
@@ -325,6 +419,7 @@ def cancel_room(
     reserved = ReservedRoom.objects.select_for_update().get(pk=reserved.pk)
     penalties = {} if penalty is None else {reserved.pk: penalty}
     _drop(reserved, Status.CANCELLED, reason, penalties, penalty_reason)
+    _update_deposit(reserved.reservation)
 
 
 @transaction.atomic
@@ -341,6 +436,7 @@ def cancel(
         raise ConflictError(_("There is nothing to cancel."), code="nothing_to_cancel")
     for reserved in rooms:
         _drop(reserved, Status.CANCELLED, reason, penalties, penalty_reason)
+    _update_deposit(reservation)
 
 
 @transaction.atomic
@@ -351,6 +447,7 @@ def mark_no_show(reserved: ReservedRoom, *, penalty: Decimal | None = None, pena
             _("Only a confirmed guest whose arrival date has come can be a no-show."), code="not_due_yet"
         )
     _drop(reserved, Status.NO_SHOW, "", {} if penalty is None else {reserved.pk: penalty}, penalty_reason)
+    _update_deposit(reserved.reservation)
 
 
 @transaction.atomic
@@ -365,6 +462,7 @@ def reopen_room(reserved: ReservedRoom) -> None:
     reserved.cancellation_reason = ""
     check_free(reserved)
     save_record(reserved)
+    _update_deposit(reserved.reservation)
 
 
 # --------------------------------------------------------------------------
@@ -397,6 +495,7 @@ def delete_room(reserved: ReservedRoom) -> None:
         )
     soft_delete(reserved)
     forget_guests(reserved)
+    _update_deposit(reserved.reservation)
 
 
 @transaction.atomic
@@ -405,6 +504,7 @@ def restore_room(reserved: ReservedRoom) -> None:
     restore(reserved)
     if ReservedRoom.objects.keeping_rooms().filter(pk=reserved.pk).exists():
         check_free(reserved)
+    _update_deposit(reserved.reservation)
 
 
 # --------------------------------------------------------------------------

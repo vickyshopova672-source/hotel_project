@@ -143,6 +143,14 @@ export function ReservedRoomsTab({ reservation }: { reservation: Reservation }) 
                 <Text size="xs" c="dimmed">
                   {room.rate_plan_name}
                 </Text>
+                {room.policy_reason && (
+                  <Text size="xs" c="dimmed">
+                    {t("reservations.otherPolicy", {
+                      name: room.policy_name ?? "",
+                      reason: room.policy_reason,
+                    })}
+                  </Text>
+                )}
               </>
             ),
           },

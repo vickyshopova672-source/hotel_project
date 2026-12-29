@@ -22,6 +22,7 @@ import { useAction } from "../../crud/useAction";
 import { useErrorMessage } from "../../i18n/useErrorMessage";
 import { useLabels } from "../../i18n/useLabels";
 import { useHotelOptions } from "../organizations/options";
+import { Conditions } from "../pricing/Conditions";
 import { addDays, toIso } from "../pricing/dates";
 import { OfferCard } from "../pricing/OfferCard";
 import { emptyStayFields, newStay, StayFields, stayInput, type StayValues } from "../pricing/StayFields";
@@ -227,6 +228,7 @@ function Details({ hotel, choices, onRemove }: DetailsProps) {
                   {formatDate(stay.arrival)} – {formatDate(stay.departure)} · {guestsText(stay)} ·{" "}
                   {offer.rate_plan_name}
                 </Text>
+                <Conditions lines={offer.conditions} size="xs" />
               </div>
               <Group>
                 <Text>{formatMoney(offer.total ?? "0")}</Text>

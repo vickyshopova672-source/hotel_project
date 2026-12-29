@@ -25,9 +25,7 @@ const offer = {
   amenities: ["Климатик"],
   rate_plan: PLAN,
   rate_plan_name: "Със закуска",
-  is_refundable: true,
-  free_cancellation_days: 3,
-  late_penalty: "first_night",
+  conditions: ["Без предплащане: плаща се на място.", "Безплатен отказ до 04.07.2027."],
   total: "200.00",
 };
 
@@ -66,6 +64,7 @@ describe("the page for guests", () => {
   it("takes a request without login", async () => {
     const { requests } = openPage();
     await chooseRoom();
+    expect(screen.getAllByText("Безплатен отказ до 04.07.2027.").length).toBeGreaterThan(0);
     await send();
     expect(screen.getByText("Въведете валиден имейл.")).toBeInTheDocument();
     expect(requests.some(({ path }) => path.endsWith("/requests/"))).toBe(false);

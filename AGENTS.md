@@ -52,6 +52,7 @@ database, many users. The interface is in Bulgarian and English.
 | What | Where |
 |---|---|
 | Price of a stay | `backend/apps/pricing/calculator.py` |
+| When a stay is paid, what a cancellation costs, and the words for it | `backend/apps/pricing/policies.py` |
 | Which rooms are free | `backend/apps/reservations/availability.py` |
 | VAT and net amounts | `backend/apps/invoicing/calculation.py` |
 | Taking an invoice number | `take_invoice_number()` in `backend/apps/organizations/services.py`, called by `issue()` |

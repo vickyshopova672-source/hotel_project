@@ -6,9 +6,9 @@ import { RecordPage } from "../../crud/RecordPage";
 import { useLocalName, useMealPlanOptions } from "../nomenclatures/options";
 import { ChildDiscountsTab, DiscountsTab, ExtraChargesTab } from "./AdjustmentTabs";
 import { ratePlans } from "./api";
+import { Conditions } from "./Conditions";
 import { PriceCalendar } from "./PriceCalendar";
 import { RateChangesTab } from "./RateChangesTab";
-import { useCancellationText } from "./useCancellationText";
 
 /** One rate plan: its prices by day and how they change with the guests. */
 export function RatePlanPage() {
@@ -16,7 +16,6 @@ export function RatePlanPage() {
   const { hotelId = "" } = useParams();
   const localName = useLocalName();
   const mealPlans = useMealPlanOptions();
-  const cancellation = useCancellationText();
   return (
     <RecordPage
       resource={ratePlans}
@@ -30,7 +29,8 @@ export function RatePlanPage() {
           label: t("fields.meal_plan"),
           value: mealPlans.find(({ value }) => value === plan.meal_plan)?.label,
         },
-        { label: t("prices.cancellation"), value: cancellation(plan) },
+        { label: t("policies.policy"), value: plan.policy_name },
+        { label: t("policies.conditions"), value: <Conditions lines={plan.conditions} /> },
         { label: t("fields.description"), value: plan.description },
       ]}
       tabs={[

@@ -13,6 +13,8 @@ Our companies, hotels, buildings, outlets, invoice books, and who may work with 
   first document only the program moves `next_number`. A used book cannot be deleted.
 * `take_invoice_number()` runs in the same transaction as the document that takes the number, with the book locked.
 
+* A module that has to prepare something for a new hotel registers `on_property_created` (pricing adds the ready policies).
+
 ## Access
 
 Roles say **what** a user may do, `UserAccess` says **for which** companies and hotels. A new user has access to none.

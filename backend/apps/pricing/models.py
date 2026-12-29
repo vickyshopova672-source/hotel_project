@@ -1,6 +1,7 @@
 """Prices of the rooms.
 
     Property --< RatePlan >-- MealPlan        "Bed and breakfast", "Non-refundable"
+    Property --< PaymentPolicy --< RatePlan   when it is paid and what a cancellation costs
     RatePlan + RoomType --< DailyRate         the price of the room for one night
     RatePlan --< OccupancyDiscount            fewer guests than the regular places
     RatePlan --< ExtraPersonCharge            every guest above them, by age group
@@ -8,14 +9,15 @@
     RatePlan --< RateChange                   who set which prices and when
 
 A daily price is for the whole room with its regular places taken (``RoomType.standard_occupancy``).
-How it all adds up to the price of a stay is in ``calculator.py``. Prices are in euro and include VAT.
+How it all adds up to the price of a stay is in ``calculator.py``, what a policy means in ``policies.py``.
+Prices are in euro and include VAT.
 """
 
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.conf import settings
-from django.core.validators import MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import F, Q
 from django.utils.translation import gettext_lazy as _
@@ -26,7 +28,9 @@ from apps.nomenclatures.models import AgeGroup, MealPlan, Nomenclature
 from apps.organizations.models import Property
 from apps.rooms.models import RoomType
 
-CENT = Decimal("0.01")
+from .policies import CENT, Share, ShareKind, Step, Terms
+
+MAX_DAYS = 365
 
 
 class PriceField(models.DecimalField):
@@ -39,6 +43,49 @@ class LatePenalty(models.TextChoices):
 
     FIRST_NIGHT = "first_night", _("The first night")
     WHOLE_STAY = "whole_stay", _("The whole stay")
+
+
+class PaymentPolicy(Nomenclature):
+    """Reservations keep a copy of the conditions: a change is only for those made after it."""
+
+    property = models.ForeignKey(Property, models.PROTECT, related_name="payment_policies")
+    # For the rate plans that have no policy of their own. Every hotel with policies has exactly one.
+    is_default = models.BooleanField(_("used by default"), default=False)
+
+    prepay_kind = models.CharField(
+        _("prepayment"), max_length=10, choices=ShareKind.choices, default=ShareKind.NONE
+    )
+    prepay_value = models.PositiveSmallIntegerField(_("nights or percent"), default=0)
+    prepay_days_after = models.PositiveSmallIntegerField(
+        _("due, days after the reservation"), null=True, blank=True, validators=[MaxValueValidator(MAX_DAYS)]
+    )
+    prepay_days_before = models.PositiveSmallIntegerField(
+        _("due, days before the arrival"), null=True, blank=True, validators=[MaxValueValidator(MAX_DAYS)]
+    )
+
+    is_refundable = models.BooleanField(_("refundable"), default=True)
+    # [{"days": 7, "kind": "nights", "value": 1}]: the cost of a cancellation later than 7 days before.
+    steps = models.JSONField(_("cost of a late cancellation"), default=list, blank=True)
+    no_show_kind = models.CharField(
+        _("cost of a no-show"), max_length=10, choices=ShareKind.choices, default=ShareKind.NIGHTS
+    )
+    no_show_value = models.PositiveSmallIntegerField(_("nights or percent"), default=1)
+
+    class Meta:
+        verbose_name = _("payment and cancellation policy")
+        verbose_name_plural = _("payment and cancellation policies")
+        ordering = ["name"]
+        constraints = [unique_alive("property", "name", name="pricing_policy_name_unique_alive")]
+
+    def terms(self) -> Terms:
+        return Terms(
+            prepay=Share(self.prepay_kind, self.prepay_value),
+            days_after=self.prepay_days_after,
+            days_before=self.prepay_days_before,
+            is_refundable=self.is_refundable,
+            steps=tuple(Step(step["days"], Share(step["kind"], step["value"])) for step in self.steps),
+            no_show=Share(self.no_show_kind, self.no_show_value),
+        )
 
 
 class RatePlan(Nomenclature):
@@ -58,11 +105,20 @@ class RatePlan(Nomenclature):
     meal_plan = models.ForeignKey(
         MealPlan, models.PROTECT, verbose_name=_("meal plan"), related_name="rate_plans"
     )
+    policy = models.ForeignKey(
+        PaymentPolicy,
+        models.PROTECT,
+        verbose_name=_("payment and cancellation policy"),
+        related_name="rate_plans",
+        null=True,
+        blank=True,
+        help_text="Empty: the default one of the hotel.",
+    )
+    # Not used since there are policies: the three fields below wait to be removed.
     is_refundable = models.BooleanField(_("refundable"), default=True)
     free_cancellation_days = models.PositiveSmallIntegerField(
         _("free cancellation, days before arrival"), default=0
     )
-    # Also for a no-show. A plan that is not refundable always takes the whole stay.
     late_penalty = models.CharField(
         _("penalty for a late cancellation"),
         max_length=20,

@@ -2,7 +2,8 @@ import { api, type Schemas, unwrap } from "../../api/client";
 import { makeResource } from "../../crud/resource";
 
 export type RatePlan = Schemas["RatePlan"];
-export type LatePenalty = Schemas["LatePenaltyEnum"];
+export type PaymentPolicy = Schemas["PaymentPolicy"];
+export type ShareKind = Schemas["ShareKindEnum"];
 export type OccupancyDiscount = Schemas["OccupancyDiscount"];
 export type ExtraPersonCharge = Schemas["ExtraPersonCharge"];
 export type ChildDiscount = Schemas["ChildDiscount"];
@@ -16,6 +17,13 @@ export const extraPersonCharges = makeResource<"ExtraPersonCharge">(
 );
 
 export const childDiscounts = makeResource<"ChildDiscount">("/api/v1/child-discounts/", "prices");
+
+export const policies = makeResource<"PaymentPolicy">("/api/v1/payment-policies/", "prices");
+export const fetchPolicies = (property: string) =>
+  unwrap(api.GET("/api/v1/payment-policies/options/", { params: { query: { property } } }));
+/** What the conditions mean, in words and with an example. Saves nothing. */
+export const previewPolicy = (body: Schemas["PolicyTermsRequest"]) =>
+  unwrap(api.POST("/api/v1/payment-policies/preview/", { body }));
 
 const byId = (id: string) => ({ path: { public_id: id } });
 

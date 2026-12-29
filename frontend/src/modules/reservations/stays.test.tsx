@@ -34,6 +34,7 @@ const room = {
   children_ages: [],
   status: "confirmed",
   cancellation_reason: "",
+  conditions: [],
   price: "100.00",
   calculated_price: "100.00",
   manual_price: null,

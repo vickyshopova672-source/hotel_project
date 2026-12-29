@@ -61,6 +61,12 @@ export function useLabels() {
     (value: unknown, field?: string): string => {
       if (value === null || value === undefined || value === "") return "—";
       if (typeof value === "boolean") return value ? t("common.yes") : t("common.no");
+      if (field === "steps" && Array.isArray(value)) {
+        const steps = value as { days: number; kind: string; value: number }[];
+        const text = ({ days, kind, value: count }: (typeof steps)[number]) =>
+          `${days} ${t("policies.days")}: ${label("choices", `share_kind.${kind}`)} ${count || ""}`.trim();
+        return steps.map(text).join("; ") || "—";
+      }
       if (Array.isArray(value)) return value.map((v) => permissionLabel(String(v))).join(", ") || "—";
       if (typeof value === "object") {
         const entries = Object.entries(value).map(([key, item]) => `${key}: ${String(item)}`);

@@ -27,8 +27,8 @@ import { LanguageSwitcher } from "../../components/LanguageSwitcher";
 import { changeLanguage, type Language, LANGUAGES } from "../../i18n";
 import { useErrorMessage } from "../../i18n/useErrorMessage";
 import { useLabels } from "../../i18n/useLabels";
+import { Conditions } from "../pricing/Conditions";
 import { emptyStayFields, newStay, StayFields, stayInput, type StayValues } from "../pricing/StayFields";
-import { useCancellationText } from "../pricing/useCancellationText";
 import { useGuestsText } from "../reservations/useGuestsText";
 import {
   fetchPublicHotel,
@@ -153,7 +153,6 @@ function Booking({ slug, privacyUrl, onDone }: BookingProps) {
   const { t } = useTranslation();
   const { formatMoney } = useLabels();
   const problem = useProblem();
-  const cancellationText = useCancellationText();
   const [chosen, setChosen] = useState<PublicOffer | null>(null);
   const form = useForm({
     initialValues: newStay(),
@@ -212,8 +211,8 @@ function Booking({ slug, privacyUrl, onDone }: BookingProps) {
             <Box maw={520}>
               <Text fw={600}>{offer.room_type_name}</Text>
               <Text size="sm">{offer.rate_plan_name}</Text>
-              <Text size="sm" c="dimmed">
-                {cancellationText(offer)}
+              <Text component="div" c="dimmed">
+                <Conditions lines={offer.conditions} />
               </Text>
               {offer.amenities.length > 0 && (
                 <Text size="xs" c="dimmed">
@@ -257,7 +256,6 @@ function RequestForm(props: RequestFormProps) {
   const { t } = useTranslation();
   const { formatDate, formatMoney } = useLabels();
   const errorMessage = useErrorMessage();
-  const cancellationText = useCancellationText();
   const guestsText = useGuestsText();
   const [alert, setAlert] = useState<string | null>(null);
   const required = isNotEmpty(t("validation.required"));
@@ -310,8 +308,8 @@ function RequestForm(props: RequestFormProps) {
               <Text size="sm">
                 {formatDate(stay.arrival)} – {formatDate(stay.departure)} · {guestsText(stay)}
               </Text>
-              <Text size="sm" c="dimmed">
-                {cancellationText(offer)}
+              <Text component="div" c="dimmed">
+                <Conditions lines={offer.conditions} />
               </Text>
             </div>
             <Text fw={700} size="xl">

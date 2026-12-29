@@ -210,6 +210,8 @@ SPECTACULAR_SETTINGS = {
         "ReportColumnTypeEnum": "apps.reports.table.ColumnType",
         "ReportPeriodEnum": "apps.reports.registry.PeriodKind",
         "PaymentKindEnum": "apps.nomenclatures.models.PaymentKind",
+        "ShareKindEnum": "apps.pricing.policies.ShareKind",
+        "ReservedRoomStatusEnum": "apps.reservations.models.Status",
     },
 }
 

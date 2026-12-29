@@ -35,7 +35,8 @@ Python 3.12, Django 5.2, DRF, drf-spectacular, django-simple-history, pytest, ru
 * `core.context.get_current_user()` is the author. Jobs and code without a user run in `acting_as(...)`.
 * A module that others depend on does not import them. They register listeners in `AppConfig.ready()`:
   `parties.privacy.register_personal_data`, `reservations.services.on_confirmed`,
-  `reservations.retention.on_guests_anonymized`, `accounts.user_services.register_manage_check`.
+  `reservations.retention.on_guests_anonymized`, `accounts.user_services.register_manage_check`,
+  `organizations.services.on_property_created`.
 * Security and business events go through `audit.services.record_event`, without personal data.
 * What must happen after saving (e-mail) goes in `transaction.on_commit`, and its failure must not spoil the operation.
 * A filter like `__date` on a datetime needs time zone tables that MySQL may not have: use `core.dates.start_of`.

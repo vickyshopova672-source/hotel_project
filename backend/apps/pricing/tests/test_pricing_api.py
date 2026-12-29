@@ -64,12 +64,9 @@ def test_plan_rules(boss, hotel, other_hotel, meal):
         "name": "Без възстановяване",
         "code": "NR",
         "meal_plan": str(meal.public_id),
-        "is_refundable": False,
-        "free_cancellation_days": 5,
     }
     created = post(boss, "rate-plans", data)
     assert created.status_code == 201, created.json()
-    assert created.json()["free_cancellation_days"] == 0
     assert set(errors(post(boss, "rate-plans", data))) & {"name", "code"}
     assert post(boss, "rate-plans", {**data, "property": str(other_hotel.public_id)}).status_code == 201
     MealPlan.objects.filter(pk=meal.pk).update(is_active=False)

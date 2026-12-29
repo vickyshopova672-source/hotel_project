@@ -16,6 +16,7 @@ _HIDDEN_FIELDS = {
     "search_text",
     "number_key",
     "display_name",
+    "terms",  # the name of the policy says it
     "personal_number_index",
     "document_number_index",
 }

@@ -221,9 +221,7 @@ def test_what_cannot_be_sold_says_why(plan, double):
 
 
 def test_offers_are_sorted_by_price(hotel, plan, double):
-    cheap = RatePlan.objects.create(
-        property=hotel, name="Cheap", code="C", meal_plan=plan.meal_plan, is_refundable=False
-    )
+    cheap = RatePlan.objects.create(property=hotel, name="Cheap", code="C", meal_plan=plan.meal_plan)
     empty = RatePlan.objects.create(property=hotel, name="A", code="A", meal_plan=plan.meal_plan)
     RatePlan.objects.create(property=hotel, name="Off", code="O", meal_plan=plan.meal_plan, is_active=False)
     set_prices(cheap, date_from=MONDAY, date_to=MONDAY, weekdays=EVERY_DAY, prices={double: D("90")})
@@ -241,7 +239,7 @@ def test_number_of_queries_does_not_grow(plan, django_assert_max_num_queries):
             max_adults=2,
             max_occupancy=2,
         )
-    with django_assert_max_num_queries(8):
+    with django_assert_max_num_queries(9):
         calculate_offers(plan.property, arrival=MONDAY, departure=date(2027, 7, 31), adults=2)
 
 

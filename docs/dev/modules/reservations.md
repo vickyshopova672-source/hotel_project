@@ -40,8 +40,18 @@ The centre of the system: reservations, room chart, guests, check-in, payments, 
 * `Payment` is only a note that money was received or returned. It issues no invoice and no receipt.
 * `Charge` is a service or a penalty. The service takes its price from the list; another one needs the right and a reason. It is
   never deleted: it is cancelled with a reason, and once invoiced only a credit note corrects it.
-* Cancelling or a no-show proposes a penalty from the rate plan. An inquiry costs nothing.
+* Cancelling or a no-show proposes a penalty by the agreed terms. An inquiry costs nothing.
 * To pay = nights + services + penalties - paid.
+
+## Terms and prepayment
+
+* `ReservedRoom.terms` is a **copy** of the policy from the day of booking. It is taken again only when the plan or the policy of
+  the room changes, never when the policy itself is edited.
+* `policy_reason` is filled in only for an exception (another policy than that of the plan). It needs `reservations.price`.
+* `deposit_amount` and `deposit_due` follow the terms of the rooms (`_update_deposit`): the sum, by the earliest day. With
+  `deposit_manual` they stay as agreed; a reason and the right are needed only if the terms ask for something else.
+* An inquiry is asked for a prepayment when it is confirmed; the term is counted from `confirmed_on`.
+* An unpaid prepayment has no consequence yet: see the specification.
 
 ## Connections
 

@@ -20,7 +20,8 @@ from apps.core.exceptions import ConflictError, ForbiddenError
 from apps.core.languages import in_every_language
 from apps.core.services import save_record
 from apps.nomenclatures.models import VatCategory
-from apps.pricing.models import CENT, LatePenalty
+from apps.pricing.models import CENT
+from apps.pricing.policies import Terms
 
 from .models import Charge, ChargeKind, Reservation, ReservedRoom, Status
 
@@ -121,18 +122,12 @@ def cancel_charge(charge: Charge, *, reason: str) -> None:
 # Penalties
 # --------------------------------------------------------------------------
 def proposed_penalty(reserved: ReservedRoom, *, no_show: bool = False, on: date | None = None) -> Decimal:
-    """By the rate plan. An inquiry was never confirmed and costs nothing."""
+    """By the agreed terms. An inquiry was never confirmed and costs nothing."""
     if reserved.status != Status.CONFIRMED or reserved.price <= 0:
         return Decimal(0)
-    plan = reserved.rate_plan
-    on = on or timezone.localdate()
-    late = no_show or not plan.is_refundable or (reserved.arrival - on).days < plan.free_cancellation_days
-    if not late:
-        return Decimal(0)
-    if not plan.is_refundable or plan.late_penalty == LatePenalty.WHOLE_STAY:
-        return reserved.price
-    first = min(reserved.nights.all(), key=lambda night: night.day, default=None)
-    return first.amount if first else Decimal(0)
+    return Terms.from_dict(reserved.terms).penalty(
+        reserved.night_amounts, arrival=reserved.arrival, on=on or timezone.localdate(), no_show=no_show
+    )
 
 
 def penalty_category() -> VatCategory:

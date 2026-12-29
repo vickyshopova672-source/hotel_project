@@ -20,7 +20,14 @@ pytestmark = pytest.mark.django_db
 # Creating
 # --------------------------------------------------------------------------
 def test_reservation_with_two_rooms(boss, book, hotel):
-    created = book(boss, {}, {"departure": day(11), "adults": 1}, deposit_amount="50", deposit_due=day(3))
+    created = book(
+        boss,
+        {},
+        {"departure": day(11), "adults": 1},
+        deposit_manual=True,
+        deposit_amount="50",
+        deposit_due=day(3),
+    )
     assert created["number"] == 1
     assert created["status"] == "confirmed"
     assert (created["arrival"], created["departure"]) == (day(10), day(12))

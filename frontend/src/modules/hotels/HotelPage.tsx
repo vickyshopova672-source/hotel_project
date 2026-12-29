@@ -8,6 +8,7 @@ import { BookingPageTab } from "../booking/BookingPageTab";
 import { TouristTaxTab } from "../invoicing/TouristTaxTab";
 import { type Hotel, hotels } from "../organizations/api";
 import { CalculatorTab } from "../pricing/CalculatorTab";
+import { PoliciesTab } from "../pricing/PoliciesTab";
 import { RatePlansTab } from "../pricing/RatePlansTab";
 import { OutagesTab } from "../rooms/OutagesTab";
 import { RoomsTab } from "../rooms/RoomsTab";
@@ -69,6 +70,11 @@ export function HotelPage() {
                 key: "prices",
                 label: t("prices.plans"),
                 render: (hotel: Hotel) => <RatePlansTab hotelId={hotel.id} />,
+              },
+              {
+                key: "policies",
+                label: t("policies.tab"),
+                render: (hotel: Hotel) => <PoliciesTab hotelId={hotel.id} />,
               },
               {
                 key: "calculator",

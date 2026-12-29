@@ -1,4 +1,4 @@
-import { NumberInput, Select, SimpleGrid, Textarea, TextInput } from "@mantine/core";
+import { NumberInput, Select, SimpleGrid, Switch, Textarea, TextInput } from "@mantine/core";
 import type { UseFormReturnType } from "@mantine/form";
 import { useTranslation } from "react-i18next";
 
@@ -52,22 +52,39 @@ export function DetailsFields<V extends DetailsValues>(props: DetailsFieldsProps
           maxLength={50}
           {...form.getInputProps("external_reference")}
         />
-        <NumberInput
-          label={t("fields.deposit_amount")}
-          min={0}
-          max={99999999}
-          decimalScale={2}
-          allowNegative={false}
-          suffix=" €"
-          {...form.getInputProps("deposit_amount")}
-        />
-        <TextInput
-          type="date"
-          label={t("fields.deposit_due")}
-          disabled={!form.values.deposit_amount}
-          {...form.getInputProps("deposit_due")}
-        />
       </SimpleGrid>
+      <Switch
+        label={t("reservations.otherDeposit")}
+        description={t("reservations.otherDepositHint")}
+        {...form.getInputProps("deposit_manual", { type: "checkbox" })}
+      />
+      {form.values.deposit_manual && (
+        <>
+          <SimpleGrid cols={{ base: 1, xs: 2 }}>
+            <NumberInput
+              label={t("fields.deposit_amount")}
+              min={0}
+              max={99999999}
+              decimalScale={2}
+              allowNegative={false}
+              suffix=" €"
+              {...form.getInputProps("deposit_amount")}
+            />
+            <TextInput
+              type="date"
+              label={t("fields.deposit_due")}
+              disabled={!form.values.deposit_amount}
+              {...form.getInputProps("deposit_due")}
+            />
+          </SimpleGrid>
+          <TextInput
+            label={t("fields.deposit_reason")}
+            description={t("reservations.depositReasonHint")}
+            maxLength={200}
+            {...form.getInputProps("deposit_reason")}
+          />
+        </>
+      )}
       <Textarea label={t("fields.notes")} rows={2} {...form.getInputProps("notes")} />
     </>
   );

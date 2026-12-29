@@ -37,7 +37,7 @@ from apps.core.models import (
 from apps.nomenclatures.models import AgeGroup, PaymentMethod, VatCategory, country_code
 from apps.organizations.models import Company, Property
 from apps.parties.models import Client
-from apps.pricing.models import CENT, PriceField, RatePlan
+from apps.pricing.models import CENT, PaymentPolicy, PriceField, RatePlan
 from apps.rooms.models import Room, RoomType
 
 
@@ -89,6 +89,11 @@ class Reservation(BaseModel):
     hold_until = models.DateField(_("kept until"), null=True, blank=True)
     deposit_amount = PriceField(_("deposit"), default=0, validators=[MinValueValidator(0)])
     deposit_due = models.DateField(_("deposit due"), null=True, blank=True)
+    # The deposit follows the policies of the rooms, unless something else was agreed with the client.
+    deposit_manual = models.BooleanField(_("another deposit was agreed"), default=False)
+    deposit_reason = models.CharField(_("reason for the other deposit"), max_length=200, blank=True)
+    # From this day the term for the deposit is counted.
+    confirmed_on = models.DateField(_("confirmed on"), null=True, blank=True, editable=False)
     notes = models.TextField(_("notes"), blank=True)
 
     class Meta:
@@ -192,6 +197,18 @@ class ReservedRoom(BaseModel):
     rate_plan = models.ForeignKey(
         RatePlan, models.PROTECT, verbose_name=_("rate plan"), related_name="reserved_rooms"
     )
+    # That of the plan, or another one with a reason. What counts are the terms: a copy from the
+    # day on which they were agreed.
+    policy = models.ForeignKey(
+        PaymentPolicy,
+        models.PROTECT,
+        verbose_name=_("payment and cancellation policy"),
+        related_name="+",
+        null=True,
+        blank=True,
+    )
+    policy_reason = models.CharField(_("reason for the other policy"), max_length=200, blank=True)
+    terms = models.JSONField(_("agreed terms"), default=dict, editable=False)
     room = models.ForeignKey(
         Room, models.PROTECT, verbose_name=_("room"), related_name="reserved_rooms", null=True, blank=True
     )
@@ -232,6 +249,10 @@ class ReservedRoom(BaseModel):
         """By the price list; None if it had no price for some of the nights."""
         prices = [night.calculated for night in self.nights.all()]
         return None if None in prices else sum(prices, Decimal(0))
+
+    @property
+    def night_amounts(self) -> list[Decimal]:
+        return [night.amount for night in sorted(self.nights.all(), key=lambda night: night.day)]
 
     @property
     def expected_guests(self) -> int:

@@ -1252,3 +1252,162 @@ msgstr "Това е единственият гост в стаята. Отме�
 
 msgid "By the guests who have come, as in the invoices. For tonight: by the reservations, more may come."
 msgstr "По пристигналите гости, както във фактурите. За тази нощ: по резервациите, защото може да дойдат още."
+
+msgid "Nothing"
+msgstr "Нищо"
+
+msgid "The first nights"
+msgstr "Първите нощувки"
+
+msgid "Percent of the stay"
+msgstr "Процент от престоя"
+
+msgid "The whole stay"
+msgstr "Целият престой"
+
+msgid "the first night"
+msgstr "първата нощувка"
+
+#, python-format
+msgid "the first %(count)s nights"
+msgstr "първите %(count)s нощувки"
+
+#, python-format
+msgid "%(percent)s%% of the stay"
+msgstr "%(percent)s%% от престоя"
+
+msgid "the whole stay"
+msgstr "целият престой"
+
+msgid "nothing"
+msgstr "нищо"
+
+msgid "the day of arrival"
+msgstr "деня на пристигането"
+
+msgid "on the day of the reservation"
+msgstr "в деня на резервацията"
+
+#, python-format
+msgid "up to %(when)s"
+msgstr "до %(when)s"
+
+#, python-format
+msgid "%(first)s or %(second)s, whichever is earlier"
+msgstr "%(first)s или %(second)s – което е по-рано"
+
+msgid "No prepayment: the stay is paid at the hotel."
+msgstr "Без предплащане: плаща се на място."
+
+#, python-format
+msgid "Prepayment: %(share)s, %(when)s."
+msgstr "Предплащане: %(share)s, %(when)s."
+
+msgid "Non-refundable: a cancellation or a no-show costs the whole stay."
+msgstr "Невъзстановима: при отказ или неявяване се дължи целият престой."
+
+#, python-format
+msgid "Free cancellation up to %(when)s."
+msgstr "Безплатен отказ до %(when)s."
+
+#, python-format
+msgid "A cancellation later than %(when)s costs: %(share)s."
+msgstr "При отказ по-късно от %(when)s се дължи: %(share)s."
+
+#, python-format
+msgid "A no-show costs: %(share)s."
+msgstr "При неявяване се дължи: %(share)s."
+
+#, python-format
+msgid "Pay %(amount)s on arrival."
+msgstr "Платете %(amount)s при настаняването."
+
+#, python-format
+msgid "Pay %(amount)s by %(day)s."
+msgstr "Платете %(amount)s до %(day)s."
+
+#, python-format
+msgid "Non-refundable: a cancellation or a no-show costs %(amount)s."
+msgstr "Невъзстановима: при отказ или неявяване се дължат %(amount)s."
+
+#, python-format
+msgid "Free cancellation until %(day)s."
+msgstr "Безплатен отказ до %(day)s."
+
+#, python-format
+msgid "A cancellation now costs %(amount)s."
+msgstr "При отказ сега се дължат %(amount)s."
+
+#, python-format
+msgid "A cancellation from %(day)s costs %(amount)s."
+msgstr "При отказ от %(day)s се дължат %(amount)s."
+
+#, python-format
+msgid "A no-show costs %(amount)s."
+msgstr "При неявяване се дължат %(amount)s."
+
+#, python-format
+msgid "Enter from 1 to %(limit)s nights."
+msgstr "Въведете от 1 до %(limit)s нощувки."
+
+msgid "Enter from 1 to 100 percent."
+msgstr "Въведете от 1 до 100 процента."
+
+msgid "Enter until when the prepayment is due."
+msgstr "Въведете докога се плаща."
+
+#, python-format
+msgid "Enter from 1 to %(limit)s steps."
+msgstr "Въведете от 1 до %(limit)s стъпки."
+
+msgid "Two steps begin on the same day."
+msgstr "Две от стъпките са с еднакъв брой дни."
+
+msgid "The days before the arrival are too many."
+msgstr "Дните преди пристигането са твърде много."
+
+msgid "Choose another default policy instead."
+msgstr "Вместо това изберете друга политика по подразбиране."
+
+msgid "The default policy must be active."
+msgstr "Политиката по подразбиране трябва да е активна."
+
+msgid "Choose another default policy first."
+msgstr "Първо изберете друга политика по подразбиране."
+
+msgid "The policy belongs to another hotel."
+msgstr "Политиката е на друг хотел."
+
+msgid "Enter the reason for the other policy."
+msgstr "Въведете причина за другата политика."
+
+msgid "Enter the reason for the other deposit."
+msgstr "Въведете причина за другото предплащане."
+
+msgid "You are not allowed to choose another policy."
+msgstr "Нямате право да избирате друга политика."
+
+msgid "You are not allowed to agree another deposit."
+msgstr "Нямате право да уговаряте друго предплащане."
+
+msgid "payment and cancellation policy"
+msgstr "политика за плащане и анулиране"
+
+msgid "payment and cancellation policies"
+msgstr "политики за плащане и анулиране"
+
+#, python-format
+msgid "%(days)s day before the arrival"
+msgid_plural "%(days)s days before the arrival"
+msgstr[0] "%(days)s ден преди пристигането"
+msgstr[1] "%(days)s дни преди пристигането"
+
+#, python-format
+msgid "up to %(days)s day after the reservation"
+msgid_plural "up to %(days)s days after the reservation"
+msgstr[0] "до %(days)s ден след резервацията"
+msgstr[1] "до %(days)s дни след резервацията"
+
+#, python-format
+msgid "The prepayment of %(amount)s is paid."
+msgstr "Предплащането от %(amount)s е платено."

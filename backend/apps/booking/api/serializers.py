@@ -5,7 +5,7 @@ from apps.booking.models import BookingPage
 from apps.core.api.fields import PublicIdRelatedField
 from apps.organizations.models import Property
 from apps.pricing.api.serializers import LocalNameField, LocalNamesField, StaySerializer
-from apps.pricing.models import LatePenalty, RatePlan
+from apps.pricing.models import RatePlan
 from apps.reservations.models import Reservation
 from apps.rooms.models import RoomType
 
@@ -80,9 +80,9 @@ class PublicOfferSerializer(serializers.Serializer):
     amenities = LocalNamesField(source="room_type.amenities")
     rate_plan = serializers.UUIDField(source="rate_plan.public_id")
     rate_plan_name = LocalNameField(source="rate_plan")
-    is_refundable = serializers.BooleanField(source="rate_plan.is_refundable")
-    free_cancellation_days = serializers.IntegerField(source="rate_plan.free_cancellation_days")
-    late_penalty = serializers.ChoiceField(source="rate_plan.late_penalty", choices=LatePenalty.choices)
+    conditions = serializers.ListField(
+        child=serializers.CharField(), help_text="When it is paid and what a cancellation costs."
+    )
     total = serializers.DecimalField(max_digits=10, decimal_places=2)
 
 

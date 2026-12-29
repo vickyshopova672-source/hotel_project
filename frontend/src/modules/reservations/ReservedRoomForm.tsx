@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { usePermissions } from "../../auth/permissions";
 import { FormModal } from "../../crud/FormModal";
 import { useLabels } from "../../i18n/useLabels";
+import { PolicySelect } from "../pricing/PolicySelect";
 import { emptyStayFields, StayFields, stayInput } from "../pricing/StayFields";
 import { findRooms, type Reservation, type ReservedRoom, reservedRooms, ROOM_OFFERS_KEY } from "./api";
 
@@ -27,6 +28,7 @@ export function ReservedRoomForm({ reservation, room, onClose }: ReservedRoomFor
   const { formatMoney } = useLabels();
   const canSetPrice = usePermissions()("reservations.price");
   const required = t("validation.required");
+  const chosenPolicy = room?.policy_reason ? (room.policy ?? "") : "";
   const form = useForm({
     initialValues: {
       arrival: room?.arrival ?? reservation.arrival,
@@ -35,6 +37,9 @@ export function ReservedRoomForm({ reservation, room, onClose }: ReservedRoomFor
       children_ages: (room?.children_ages ?? []) as (number | string)[],
       room_type: room?.room_type ?? (null as string | null),
       rate_plan: room?.rate_plan ?? (null as string | null),
+      // Only an exception is shown as chosen; "" is the policy of the plan.
+      policy: chosenPolicy,
+      policy_reason: room?.policy_reason ?? "",
       manual_price: (room?.manual_price ?? "") as number | string,
       manual_price_reason: room?.manual_price_reason ?? "",
     },
@@ -44,6 +49,7 @@ export function ReservedRoomForm({ reservation, room, onClose }: ReservedRoomFor
       ...(!values.rate_plan && { rate_plan: required }),
       ...(values.manual_price !== "" &&
         !values.manual_price_reason.trim() && { manual_price_reason: required }),
+      ...(values.policy && !values.policy_reason.trim() && { policy_reason: required }),
     }),
   });
   const { values } = form;
@@ -79,7 +85,15 @@ export function ReservedRoomForm({ reservation, room, onClose }: ReservedRoomFor
       title={room ? t("reservations.editRoom") : t("reservations.addRoom")}
       form={form}
       onClose={onClose}
-      onSubmit={({ manual_price, manual_price_reason, room_type, rate_plan, ...rest }) => {
+      onSubmit={({
+        manual_price,
+        manual_price_reason,
+        policy,
+        policy_reason,
+        room_type,
+        rate_plan,
+        ...rest
+      }) => {
         const input = {
           ...stayInput(rest),
           reservation: reservation.id,
@@ -89,6 +103,9 @@ export function ReservedRoomForm({ reservation, room, onClose }: ReservedRoomFor
             manual_price: manual_price === "" ? null : String(manual_price),
             manual_price_reason: manual_price === "" ? "" : manual_price_reason,
           }),
+          // Untouched, it is not sent: the terms agreed with the client stay as they are.
+          ...(policy !== chosenPolicy && { policy: policy || null }),
+          ...(policy && { policy_reason }),
         };
         return room ? reservedRooms.update(room.id, input) : reservedRooms.create(input);
       }}
@@ -133,6 +150,26 @@ export function ReservedRoomForm({ reservation, room, onClose }: ReservedRoomFor
             </Text>
           )}
         </div>
+      )}
+      {canSetPrice && !arrived && (
+        <>
+          <PolicySelect
+            hotelId={reservation.property}
+            label={t("policies.policy")}
+            description={t("reservations.policyHint")}
+            usual={t("policies.usualOfPlan")}
+            usualConditions={room && !chosenPolicy ? room.conditions : offer?.conditions}
+            {...form.getInputProps("policy")}
+          />
+          {values.policy && (
+            <TextInput
+              label={t("fields.policy_reason")}
+              required
+              maxLength={200}
+              {...form.getInputProps("policy_reason")}
+            />
+          )}
+        </>
       )}
       {canSetPrice && (
         <SimpleGrid cols={{ base: 1, xs: 2 }}>

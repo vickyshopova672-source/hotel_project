@@ -9,6 +9,7 @@ import { RecordPage } from "../../crud/RecordPage";
 import { useAction } from "../../crud/useAction";
 import { useLabels } from "../../i18n/useLabels";
 import { InvoicesTab } from "../invoicing/InvoicesTab";
+import { Conditions } from "../pricing/Conditions";
 import { addDays, toIso } from "../pricing/dates";
 import {
   cancelReservation,
@@ -36,11 +37,22 @@ export function ReservationPage() {
     const text = name || t("clients.anonymized");
     return can("clients.view") ? <RecordLink to={`/clients/${id}`}>{text}</RecordLink> : text;
   };
-  const deposit = ({ deposit_amount = "0", deposit_due }: Reservation) =>
-    Number(deposit_amount) > 0 &&
-    [formatMoney(deposit_amount), deposit_due && t("reservations.until", { date: formatDate(deposit_due) })]
-      .filter(Boolean)
-      .join(" ");
+  /** What was agreed with the client, in words. Rooms with the same conditions are told once. */
+  const conditions = ({ deposit_text, deposit_reason, rooms }: Reservation) => {
+    const open = rooms.filter((room) => room.conditions.length > 0);
+    if (open.length === 0) return null;
+    const texts = new Set(open.map((room) => room.conditions.join(" ")));
+    return (
+      <>
+        {deposit_text && <Conditions lines={[[deposit_text, deposit_reason].filter(Boolean).join(" ")]} />}
+        {texts.size === 1 ? (
+          <Conditions lines={open[0]!.conditions} />
+        ) : (
+          <Conditions lines={open.map((room) => `${room.room_type_name}: ${room.conditions.join(" ")}`)} />
+        )}
+      </>
+    );
+  };
 
   return (
     <RecordPage
@@ -60,12 +72,12 @@ export function ReservationPage() {
         { label: t("fields.external_reference"), value: row.external_reference },
         ...(row.hold_until ? [{ label: t("fields.hold_until"), value: formatDate(row.hold_until) }] : []),
         { label: t("reservations.total"), value: formatMoney(row.total) },
-        { label: t("fields.deposit_amount"), value: deposit(row) },
         { label: t("reservations.paid"), value: formatMoney(row.paid) },
         ...(Number(row.charged) ? [{ label: t("charges.title"), value: formatMoney(row.charged) }] : []),
         Number(row.balance) < 0
           ? { label: t("reservations.overpaid"), value: formatMoney(String(-Number(row.balance))) }
           : { label: t("reservations.balance"), value: formatMoney(row.balance) },
+        { label: t("policies.conditions"), value: conditions(row) },
         { label: t("fields.notes"), value: row.notes },
       ]}
       tabs={[

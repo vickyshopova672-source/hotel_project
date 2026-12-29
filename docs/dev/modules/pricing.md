@@ -1,10 +1,10 @@
 # pricing
 
-Rate plans, daily prices and the price of a stay.
+Rate plans, daily prices, the price of a stay, and when it is paid and what a cancellation costs.
 
 ## Model
 
-`RatePlan` (meals, cancellation rules) -> `DailyRate` for a room type and a night. A daily price is for the **whole room**
+`RatePlan` (meals, policy) -> `DailyRate` for a room type and a night. A daily price is for the **whole room**
 with its regular places taken, in euro with VAT and tourist tax. `OccupancyDiscount` is for fewer guests,
 `ExtraPersonCharge` for every guest above the regular places and `ChildDiscount` for children on the regular places, both
 by age group. Day x type x plan is also how channel managers work.
@@ -21,5 +21,13 @@ by age group. Day x type x plan is also how channel managers work.
   that many adults the child discount changes nothing. On an extra bed only `ExtraPersonCharge` counts.
 * **Without a discount fewer guests pay for the whole room.** The offer then has `full_price_for` and the screen says so. It is
   not an error: the discount is set per plan by the hotel.
+* `policies.py` is the only place that calculates and **explains** a `PaymentPolicy`: `describe()` in general, `conditions()`
+  with dates and amounts. Screens, e-mails and the booking page show these texts and do not make their own.
+* A plan without a policy uses the default one of the hotel, so changing the default is enough. There is always exactly one
+  default; a new hotel gets three ready policies (`create_ready_policies`).
+* A cancellation later than `days` days before the arrival costs the step with the fewest such days. The day itself is still free.
+* The earlier of the two terms for the prepayment counts. If it has passed when booking, the prepayment is paid on arrival.
+* `is_refundable`, `free_cancellation_days` and `late_penalty` of `RatePlan` are **not used** any more. They are kept only
+  until the owner agrees to delete the columns.
 * Reservations store the agreed price. Changing prices does not change them.
 * Whether a room is free is not known here; `reservations.availability` knows it.

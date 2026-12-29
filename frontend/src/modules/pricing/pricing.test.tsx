@@ -20,8 +20,9 @@ const plan = named(PLAN, "Стандартна", {
   property: HOTEL,
   code: "STD",
   meal_plan: "m1",
-  is_refundable: true,
-  free_cancellation_days: 3,
+  policy: null,
+  policy_name: "Плащане на място",
+  conditions: ["Безплатен отказ до 2 дни преди пристигането."],
   description: "",
 });
 const types = [named("t1", "Двойна", { code: "DBL" }), named("t2", "Единична", { code: "SGL" })];
@@ -66,9 +67,8 @@ describe("rate plans", () => {
     open(`/hotels/${HOTEL}?tab=prices`);
     expect(await screen.findByRole("link", { name: "Стандартна" })).toHaveAttribute("href", PLAN_PAGE);
     expect(await screen.findByText("Нощувка със закуска")).toBeInTheDocument();
-    expect(
-      screen.getByText("безплатна анулация до 3 дни преди пристигане, после първата нощувка"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Плащане на място")).toBeInTheDocument();
+    expect(screen.getByText("Безплатен отказ до 2 дни преди пристигането.")).toBeInTheDocument();
   });
 
   it("shows the prices by month", async () => {
@@ -185,6 +185,7 @@ describe("price calculator", () => {
     problems: [],
     amenities: [],
     full_price_for: null,
+    conditions: [],
     ...extra,
   });
 

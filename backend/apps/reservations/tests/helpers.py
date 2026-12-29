@@ -5,10 +5,12 @@ from decimal import Decimal
 
 from django.utils import timezone
 
-from apps.pricing.services import set_prices
+from apps.pricing.models import PaymentPolicy
+from apps.pricing.services import save_policy, set_prices
 
 API = "/api/v1/"
 D = Decimal
+TWO_WEEKS = {"days": 14, "kind": "nights", "value": 1}
 
 
 def day(number: int) -> str:
@@ -20,6 +22,14 @@ def price_list(plan, room_type, price, start=-30, end=90):
     today = timezone.localdate()
     period = {"date_from": today + timedelta(days=start), "date_to": today + timedelta(days=end)}
     set_prices(plan, **period, weekdays=range(1, 8), prices={room_type: D(price)})
+
+
+def set_policy(plan, name="Условия", **terms) -> PaymentPolicy:
+    policy = PaymentPolicy(property=plan.property, name=name, **{"steps": [TWO_WEEKS], **terms})
+    save_policy(policy)
+    plan.policy = policy
+    plan.save()
+    return policy
 
 
 def stay_data(room_type, plan, **extra):

@@ -9,7 +9,7 @@ export type Guest = Schemas["Guest"];
 export type GuestInput = Schemas["GuestRequest"];
 export type RoomOffer = Schemas["RoomOffer"];
 export type NewRoom = Schemas["NewReservedRoomRequest"];
-export type Status = Schemas["StatusEnum"];
+export type Status = Schemas["ReservedRoomStatusEnum"];
 
 const MODULE = "reservations";
 export const reservations = makeResource<"Reservation">("/api/v1/reservations/", MODULE);
