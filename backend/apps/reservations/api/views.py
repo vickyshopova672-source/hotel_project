@@ -27,7 +27,7 @@ from apps.pricing.services import policy_of
 from apps.reservations import charges, guests, services, stays
 from apps.reservations.availability import free_by_night, free_rooms_for
 from apps.reservations.charges import proposed_penalty
-from apps.reservations.folio import folio_of
+from apps.reservations.folio import folio_of, settlement
 from apps.reservations.models import (
     DROPPED,
     Charge,
@@ -65,6 +65,8 @@ from .serializers import (
     RoomOfferSerializer,
     RoomSearchSerializer,
     ServiceOfferSerializer,
+    SettlementQuerySerializer,
+    SettlementSerializer,
 )
 
 
@@ -94,6 +96,12 @@ def _penalty_right(user, reserved: ReservedRoom, amount, *, no_show: bool = Fals
     if amount is not None and amount != proposed_penalty(reserved, no_show=no_show):
         if not user.has_permission("reservations.price"):
             raise ForbiddenError(_("You are not allowed to change the proposed penalty."))
+
+
+def _penalties_by_room(reservation: Reservation, items: list[dict], field: str) -> dict:
+    if any(item["reserved_room"].reservation_id != reservation.pk for item in items):
+        raise ValidationError({field: _("The room is from another reservation.")})
+    return {item["reserved_room"].pk: item["amount"] for item in items}
 
 
 def _validated(serializer_class, request) -> dict:
@@ -225,18 +233,25 @@ class ReservationViewSet(BaseModelViewSet):
         """The account: which nights and services are paid."""
         return Response(FolioSerializer(folio_of(self.get_object())).data)
 
+    @extend_schema(request=SettlementQuerySerializer, responses={200: SettlementSerializer})
+    @action(detail=True, methods=["post"])
+    def settlement(self, request, *args, **kwargs):
+        """Before a cancellation or a no-show: what is kept and what is returned. Saves nothing."""
+        reservation = self.get_object()
+        penalties = _penalties_by_room(
+            reservation, _validated(SettlementQuerySerializer, request)["rooms"], "rooms"
+        )
+        return Response(SettlementSerializer(settlement(reservation, penalties)).data)
+
     @extend_schema(request=ReservationCancelSerializer, responses={200: ReservationSerializer})
     @action(detail=True, methods=["post"])
     def cancel(self, request, *args, **kwargs):
         reservation = self.get_object()
         data = _validated(ReservationCancelSerializer, request)
-        penalties = {}
-        for item in data.get("penalties", []):
-            reserved = item["reserved_room"]
-            if reserved.reservation_id != reservation.pk:
-                raise ValidationError({"penalties": _("The room is from another reservation.")})
-            _penalty_right(request.user, reserved, item["amount"])
-            penalties[reserved.pk] = item["amount"]
+        items = data.get("penalties", [])
+        penalties = _penalties_by_room(reservation, items, "penalties")
+        for item in items:
+            _penalty_right(request.user, item["reserved_room"], item["amount"])
         services.cancel(
             reservation, reason=data["reason"], penalties=penalties, penalty_reason=data["penalty_reason"]
         )

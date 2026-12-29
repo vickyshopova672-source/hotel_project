@@ -32,12 +32,16 @@ import { CancelForm, penaltyRoom } from "./CancelForm";
 import { ChargesTab } from "./ChargesTab";
 import { CheckInModal } from "./CheckInModal";
 import { GuestList } from "./GuestList";
-import { AcceptPaymentForm } from "./PaymentForms";
+import { AcceptPaymentForm, RefundForm } from "./PaymentForms";
 import { PaymentsTab } from "./PaymentsTab";
 import { ReservationForm } from "./ReservationForm";
 import { ReservedRoomsTab } from "./ReservedRoomsTab";
 import { StatusBadge } from "./StatusBadge";
 import { CheckOutForm } from "./StayForms";
+
+/** Nobody comes any more, so whatever is overpaid has to be returned. */
+const isFinished = ({ status }: Reservation) =>
+  status === "cancelled" || status === "no_show" || status === "checked_out";
 
 export function ReservationPage() {
   const { t } = useTranslation();
@@ -86,9 +90,14 @@ export function ReservationPage() {
           : []),
         { label: t("reservations.total"), value: formatMoney(row.total) },
         { label: t("reservations.paid"), value: formatMoney(row.paid) },
-        ...(Number(row.charged) ? [{ label: t("charges.title"), value: formatMoney(row.charged) }] : []),
+        ...(Number(row.charged)
+          ? [{ label: t("charges.withPenalties"), value: formatMoney(row.charged) }]
+          : []),
         Number(row.balance) < 0
-          ? { label: t("reservations.overpaid"), value: formatMoney(String(-Number(row.balance))) }
+          ? {
+              label: isFinished(row) ? t("settlement.toReturn") : t("reservations.overpaid"),
+              value: formatMoney(String(-Number(row.balance))),
+            }
           : { label: t("reservations.balance"), value: formatMoney(row.balance) },
         { label: t("policies.conditions"), value: conditions(row) },
         { label: t("fields.notes"), value: row.notes },
@@ -149,7 +158,9 @@ function Guests({ row }: { row: Reservation }) {
 function Actions({ reservation }: { reservation: Reservation }) {
   const { t } = useTranslation();
   const canEnterGuests = usePermissions()("guests.manage");
-  const [dialog, setDialog] = useState<"edit" | "cancel" | "pay" | "checkIn" | "checkOut" | null>(null);
+  const [dialog, setDialog] = useState<"edit" | "cancel" | "pay" | "refund" | "checkIn" | "checkOut" | null>(
+    null,
+  );
   const today = toIso(new Date());
   // In the week before the arrival the guests may come earlier.
   const soon = toIso(addDays(new Date(), 7));
@@ -200,6 +211,11 @@ function Actions({ reservation }: { reservation: Reservation }) {
           {t("stays.checkOut")}
         </Button>
       )}
+      {isFinished(reservation) && Number(reservation.balance) < 0 && (
+        <Button leftSection={<IconArrowBackUp size={18} />} onClick={() => setDialog("refund")}>
+          {t("folio.refund")}
+        </Button>
+      )}
       {Number(reservation.balance) > 0 && (
         <Button variant="light" leftSection={<IconCash size={18} />} onClick={() => setDialog("pay")}>
           {t("folio.accept")}
@@ -220,6 +236,7 @@ function Actions({ reservation }: { reservation: Reservation }) {
       )}
       {dialog === "edit" && <ReservationForm reservation={reservation} onClose={close} />}
       {dialog === "pay" && <AcceptPaymentForm reservation={reservation} onClose={close} />}
+      {dialog === "refund" && <RefundForm reservation={reservation} onClose={close} />}
       {dialog === "checkIn" && arriving && (
         <CheckInModal roomId={arriving.id} client={reservation.client} onClose={close} />
       )}
@@ -228,6 +245,7 @@ function Actions({ reservation }: { reservation: Reservation }) {
       )}
       {dialog === "cancel" && (
         <CancelForm
+          reservationId={reservation.id}
           message={t("reservations.cancelMessage", { number: reservation.number })}
           rooms={reservation.rooms
             .filter(({ status }) => isOpen(status))

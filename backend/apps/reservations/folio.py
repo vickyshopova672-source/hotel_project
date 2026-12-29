@@ -100,3 +100,49 @@ def folio_of(reservation: Reservation) -> Folio:
     if rooms and deposit > 0:
         folio.deposit = deposit
     return folio
+
+
+# --------------------------------------------------------------------------
+# A cancellation or a no-show
+# --------------------------------------------------------------------------
+@dataclass(frozen=True)
+class Settlement:
+    """What happens with the received money if some rooms are dropped."""
+
+    paid: Decimal
+    penalty: Decimal
+    # Rooms that stay, services and earlier penalties.
+    other: Decimal
+
+    @property
+    def due(self) -> Decimal:
+        return self.penalty + self.other
+
+    @property
+    def kept(self) -> Decimal:
+        return min(self.paid, self.due)
+
+    @property
+    def to_return(self) -> Decimal:
+        return max(self.paid - self.due, Decimal(0))
+
+    @property
+    def left_to_pay(self) -> Decimal:
+        return max(self.due - self.paid, Decimal(0))
+
+
+def settlement(reservation: Reservation, penalties: dict[int, Decimal]) -> Settlement:
+    """``penalties`` by the id of each dropped room. Changes nothing."""
+    dropped = sum(
+        (
+            room.price
+            for room in reservation.rooms.all()
+            if room.pk in penalties and room.status not in DROPPED
+        ),
+        Decimal(0),
+    )
+    return Settlement(
+        paid=reservation.paid,
+        penalty=sum(penalties.values(), Decimal(0)),
+        other=reservation.total - dropped,
+    )

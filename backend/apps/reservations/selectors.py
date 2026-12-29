@@ -4,7 +4,21 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
 
-from django.db.models import Exists, OuterRef, Q, TextChoices
+from django.db.models import (
+    Case,
+    DecimalField,
+    Exists,
+    F,
+    OuterRef,
+    Q,
+    QuerySet,
+    Subquery,
+    Sum,
+    TextChoices,
+    Value,
+    When,
+)
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
@@ -12,7 +26,7 @@ from apps.organizations.models import Property
 from apps.rooms.models import Room, RoomOutage, RoomType
 
 from .availability import free_by_night, outages_in
-from .models import Reservation, ReservedRoom, Status
+from .models import DROPPED, OPEN, Charge, Payment, Reservation, ReservedRoom, Status
 
 
 @dataclass
@@ -87,17 +101,47 @@ class AwaitedKind(TextChoices):
     REST = "rest", _("The rest")
     ARRIVAL = "arrival", _("On arrival")
     IN_HOUSE = "in_house", _("In the hotel")
+    REFUND = "refund", _("To be returned")
 
 
 @dataclass
 class Awaited:
-    """Money that a client had to pay, or has to pay soon. Not of those who have left: see the reports."""
+    """Money that a client had to pay, or has to pay soon, or that has to be returned to them.
+
+    Not the debts of those who have left: see the reports.
+    """
 
     reservation: Reservation
     kind: AwaitedKind
     due: date
     amount: Decimal
     is_late: bool
+
+
+def _refunds(hotels) -> QuerySet[Reservation]:
+    """Finished or cancelled reservations for which more has been received than is due.
+
+    Summed in the database: there are many old reservations, nearly all settled.
+    """
+
+    def total_of(queryset, amount):
+        rows = queryset.filter(reservation=OuterRef("pk")).order_by().values("reservation")
+        return Coalesce(
+            Subquery(rows.annotate(sum=Sum(amount)).values("sum")), Value(0), output_field=DecimalField()
+        )
+
+    rooms = ReservedRoom.objects
+    signed = Case(When(is_refund=True, then=-F("amount")), default=F("amount"), output_field=DecimalField())
+    return (
+        Reservation.objects.filter(property__in=hotels)
+        .exclude(Exists(rooms.filter(reservation=OuterRef("pk"), status__in=(*OPEN, Status.CHECKED_IN))))
+        .annotate(
+            received=total_of(Payment.objects, signed),
+            to_pay=total_of(rooms.exclude(status__in=DROPPED), "price")
+            + total_of(Charge.objects.filter(is_cancelled=False), "amount"),
+        )
+        .filter(received__gt=F("to_pay"))
+    )
 
 
 def _awaited(reservation: Reservation, today: date) -> Awaited | None:
@@ -135,15 +179,18 @@ def awaited_payments(hotels) -> list[Awaited]:
     rooms = ReservedRoom.objects.filter(reservation=OuterRef("pk"))
     ahead = rooms.filter(status=Status.CONFIRMED, departure__gt=today)
     has_term = Q(deposit_due__lte=until) | Q(rest_due__lte=until) | Q(hold_until__lt=today)
-    found = (
-        Reservation.objects.filter(property__in=hotels)
-        .filter(
-            Exists(rooms.filter(status=Status.CHECKED_IN))
-            | Exists(ahead.filter(arrival__lte=today))
-            | (Exists(ahead) & has_term)
-        )
-        .select_related("client", "property")
-        .prefetch_related("rooms", "payments", "charges")
+    found = Reservation.objects.filter(property__in=hotels).filter(
+        Exists(rooms.filter(status=Status.CHECKED_IN))
+        | Exists(ahead.filter(arrival__lte=today))
+        | (Exists(ahead) & has_term)
     )
-    items = [item for item in (_awaited(reservation, today) for reservation in found) if item]
+
+    def load(queryset) -> QuerySet[Reservation]:
+        return queryset.select_related("client", "property").prefetch_related("rooms", "payments", "charges")
+
+    items = [item for item in (_awaited(reservation, today) for reservation in load(found)) if item]
+    items += [
+        Awaited(reservation, AwaitedKind.REFUND, today, -reservation.balance, False)
+        for reservation in load(_refunds(hotels))
+    ]
     return sorted(items, key=lambda item: (item.due, item.reservation.number))

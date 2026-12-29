@@ -8185,6 +8185,41 @@ paths:
               schema:
                 $ref: '#/components/schemas/Reservation'
           description: ''
+  /api/v1/reservations/{public_id}/settlement/:
+    post:
+      operationId: reservations_settlement_create
+      description: 'Before a cancellation or a no-show: what is kept and what is returned.
+        Saves nothing.'
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - reservations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SettlementQueryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SettlementQueryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SettlementQueryRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settlement'
+          description: ''
   /api/v1/reservations/{public_id}/take-back/:
     post:
       operationId: reservations_take_back_create
@@ -13186,6 +13221,7 @@ components:
       - rest
       - arrival
       - in_house
+      - refund
       type: string
       description: |-
         * `released` - Изгоряла
@@ -13194,6 +13230,7 @@ components:
         * `rest` - Остатък
         * `arrival` - При настаняване
         * `in_house` - В хотела
+        * `refund` - За връщане
     BankAccount:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -21572,6 +21609,51 @@ components:
           type: integer
       required:
       - nights
+    Settlement:
+      type: object
+      properties:
+        paid:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        penalty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        other:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          description: Rooms that stay, services and earlier penalties.
+        kept:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        to_return:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        left_to_pay:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - kept
+      - left_to_pay
+      - other
+      - paid
+      - penalty
+      - to_return
+    SettlementQueryRequest:
+      type: object
+      properties:
+        rooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoomPenaltyRequest'
+          description: The dropped rooms.
+      required:
+      - rooms
     SexEnum:
       enum:
       - M

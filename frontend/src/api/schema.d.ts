@@ -4071,6 +4071,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reservations/{public_id}/settlement/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Before a cancellation or a no-show: what is kept and what is returned. Saves nothing. */
+        post: operations["reservations_settlement_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reservations/{public_id}/take-back/": {
         parameters: {
             query?: never;
@@ -6754,9 +6771,10 @@ export interface components {
          *     * `rest` - Остатък
          *     * `arrival` - При настаняване
          *     * `in_house` - В хотела
+         *     * `refund` - За връщане
          * @enum {string}
          */
-        AwaitedKindEnum: "released" | "releases" | "deposit" | "rest" | "arrival" | "in_house";
+        AwaitedKindEnum: "released" | "releases" | "deposit" | "rest" | "arrival" | "in_house" | "refund";
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         BankAccount: {
             /** Format: uuid */
@@ -10881,6 +10899,27 @@ export interface components {
         };
         SetPricesResult: {
             nights: number;
+        };
+        Settlement: {
+            /** Format: decimal */
+            paid: string;
+            /** Format: decimal */
+            penalty: string;
+            /**
+             * Format: decimal
+             * @description Rooms that stay, services and earlier penalties.
+             */
+            other: string;
+            /** Format: decimal */
+            kept: string;
+            /** Format: decimal */
+            to_return: string;
+            /** Format: decimal */
+            left_to_pay: string;
+        };
+        SettlementQueryRequest: {
+            /** @description The dropped rooms. */
+            rooms: components["schemas"]["RoomPenaltyRequest"][];
         };
         /**
          * @description * `M` - Male
@@ -17340,6 +17379,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
+    reservations_settlement_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettlementQueryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SettlementQueryRequest"];
+                "multipart/form-data": components["schemas"]["SettlementQueryRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Settlement"];
                 };
             };
         };

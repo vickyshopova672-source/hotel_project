@@ -240,6 +240,19 @@ class RoomPenaltySerializer(serializers.Serializer):
     amount = price_field(min_value=0)
 
 
+class SettlementQuerySerializer(serializers.Serializer):
+    rooms = RoomPenaltySerializer(many=True, allow_empty=False, help_text="The dropped rooms.")
+
+
+class SettlementSerializer(serializers.Serializer):
+    paid = price_field()
+    penalty = price_field()
+    other = price_field(help_text="Rooms that stay, services and earlier penalties.")
+    kept = price_field()
+    to_return = price_field()
+    left_to_pay = price_field()
+
+
 class ReservationCancelSerializer(ReasonSerializer):
     penalties = RoomPenaltySerializer(
         many=True, required=False, help_text="Rooms that are not here get the proposed penalty."

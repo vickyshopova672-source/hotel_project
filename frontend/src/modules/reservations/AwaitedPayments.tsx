@@ -14,6 +14,7 @@ const COLORS: Record<AwaitedPayment["kind"], string> = {
   rest: "gray",
   arrival: "teal",
   in_house: "violet",
+  refund: "pink",
 };
 
 /** For the dashboard: which clients have to pay before they come, and what is given up. */

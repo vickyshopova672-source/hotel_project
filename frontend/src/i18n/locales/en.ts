@@ -102,11 +102,11 @@ const en: Messages = {
   dashboard: {
     title: "Welcome, {{name}}",
     intro: "Choose from the menu what you want to work with.",
-    awaited: "Waiting for a payment",
+    awaited: "Payments that wait",
     awaitedHint:
-      "The late ones, those due within 14 days, those arriving today and guests in the hotel who have not paid everything.",
-    nothingAwaited: "No reservations are waiting for a payment.",
-    amountDue: "To pay",
+      "The late ones, those due within 14 days, those arriving today and guests in the hotel who have not paid everything, and money to return.",
+    nothingAwaited: "No payments are waiting.",
+    amountDue: "Amount",
     deadline: "Due",
     kinds: {
       released: "given up",
@@ -115,6 +115,7 @@ const en: Messages = {
       rest: "the rest",
       arrival: "pays on arrival",
       in_house: "in the hotel",
+      refund: "to return to the client",
     },
     late: "late",
     paidAnyway: "{{amount}} paid, decide what happens",
@@ -992,9 +993,24 @@ const en: Messages = {
     proposed: "Proposed: {{price}}",
     ageGroupHint: "If there is a separate price for the age.",
     penalty: "Penalty",
+    withPenalties: "Services and penalties",
     penaltyHint: "Suggested by the conditions of the reservation.",
     penaltyReason: "Reason for another penalty",
     penaltyVatHint: "Penalties are invoiced with this category. Only one can be such.",
+  },
+  settlement: {
+    title: "Account of the cancellation",
+    paid: "Paid so far",
+    other: "Due for the other rooms and services",
+    kept: "Kept",
+    toReturn: "To return to the client",
+    leftToPay: "Left to pay",
+    returnHint:
+      "After saving press “Return money” when you really return it. The dashboard reminds until then.",
+    owedHint: "The penalty goes to the account. It is paid like anything else.",
+    nothingToReturn: "There is nothing to return.",
+    waive: "Waive everything",
+    byConditions: "Back to the conditions",
   },
   folio: {
     tab: "Account",

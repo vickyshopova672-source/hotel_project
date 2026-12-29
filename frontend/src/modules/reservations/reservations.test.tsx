@@ -262,7 +262,7 @@ describe("reservation", () => {
     });
     await userEvent.click(await screen.findByRole("button", { name: "Анулирай" }));
     await userEvent.type(await screen.findByLabelText("Причина"), "Болест");
-    await save();
+    await userEvent.click(dialog().getByRole("button", { name: "Анулирай" }));
     await waitFor(() =>
       expect(bodies(requests, "POST", `${ONE}cancel/`)).toEqual([
         { reason: "Болест", penalties: [], penalty_reason: "" },
@@ -565,7 +565,7 @@ describe("dashboard", () => {
 
   it("says when nothing is waiting", async () => {
     open("/", { [AWAITED]: () => json([]) });
-    expect(await screen.findByText("Няма резервации, които чакат плащане.")).toBeInTheDocument();
+    expect(await screen.findByText("Няма плащания, които чакат.")).toBeInTheDocument();
   });
 
   it("asks nothing without the right for reservations", async () => {

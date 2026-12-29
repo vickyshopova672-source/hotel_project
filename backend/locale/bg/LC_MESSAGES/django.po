@@ -1482,3 +1482,6 @@ msgstr "В хотела"
 
 msgid "the first extra guests are free"
 msgstr "първите допълнителни гости са безплатни"
+
+msgid "To be returned"
+msgstr "За връщане"

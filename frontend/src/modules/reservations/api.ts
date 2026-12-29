@@ -60,6 +60,21 @@ export const cancelReservation = (id: string, { reason = "", penalties, penaltyR
     }),
   );
 
+/** What is kept and what is returned if the rooms are dropped with these penalties. Saves nothing. */
+export const settlementKey = (id: string) => [reservations.key, "settlement", id];
+export const fetchSettlement = (id: string, amounts: Record<string, number | string>) =>
+  unwrap(
+    api.POST("/api/v1/reservations/{public_id}/settlement/", {
+      ...byId(id),
+      body: {
+        rooms: Object.entries(amounts).map(([reserved_room, amount]) => ({
+          reserved_room,
+          amount: String(amount || 0),
+        })),
+      },
+    }),
+  );
+
 const penaltyOf = (id: string, { penalties, penaltyReason }: Dropping) => ({
   ...(id in penalties && { penalty: penalties[id] }),
   penalty_reason: penaltyReason,

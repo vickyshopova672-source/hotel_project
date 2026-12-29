@@ -15,6 +15,8 @@ interface FormModalProps<V extends object> {
   onClose: () => void;
   successMessage?: string;
   submitLabel?: string;
+  /** For the button that closes the dialog, where "cancel" would be ambiguous. */
+  closeLabel?: string;
   size?: string;
   children: ReactNode;
 }
@@ -73,7 +75,7 @@ export function FormModal<V extends object>(props: FormModalProps<V>) {
           {props.children}
           <Group justify="flex-end">
             <Button variant="default" onClick={props.onClose}>
-              {t("common.cancel")}
+              {props.closeLabel ?? t("common.cancel")}
             </Button>
             <Button type="submit" loading={save.isPending}>
               {props.submitLabel ?? t("common.save")}

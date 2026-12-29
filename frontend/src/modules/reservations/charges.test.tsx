@@ -213,7 +213,7 @@ describe("penalty", () => {
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByRole("textbox", { name: "Сума" })).toHaveValue("100 €");
     expect(within(dialog).getByRole("textbox", { name: "Сума" })).toBeDisabled();
-    await user.click(within(dialog).getByRole("button", { name: "Запази" }));
+    await user.click(within(dialog).getByRole("button", { name: "Анулирай" }));
     await waitFor(() =>
       expect(bodies(requests, "POST", `${ONE}cancel/`)).toEqual([
         { reason: "", penalties: [], penalty_reason: "" },
@@ -232,17 +232,63 @@ describe("penalty", () => {
     const amount = within(dialog).getByRole("textbox", { name: "Сума" });
     await user.clear(amount);
     await user.type(amount, "30");
-    await user.click(within(dialog).getByRole("button", { name: "Запази" }));
+    await user.click(within(dialog).getByRole("button", { name: "Анулирай" }));
     expect(await within(dialog).findByText("Полето е задължително.")).toBeVisible();
     await user.type(
       within(dialog).getByRole("textbox", { name: /Причина за друга неустойка/ }),
       "Стар клиент",
     );
-    await user.click(within(dialog).getByRole("button", { name: "Запази" }));
+    await user.click(within(dialog).getByRole("button", { name: "Анулирай" }));
     await waitFor(() =>
       expect(bodies(requests, "POST", `${ONE}cancel/`)).toEqual([
         { reason: "", penalties: [{ reserved_room: ROOM, amount: "30" }], penalty_reason: "Стар клиент" },
       ]),
     );
+  });
+
+  it("shows what is kept and returned, and everything can be waived", async () => {
+    const { requests, user } = open(
+      `/reservations/${RESERVATION}`,
+      {
+        [`POST ${ONE}cancel/`]: () => json({ ...reservation, status: "cancelled" }),
+        [`POST ${ONE}settlement/`]: ({ body }) => {
+          const [{ amount }] = (body as { rooms: [{ amount: string }] }).rooms;
+          const waived = Number(amount) === 0;
+          return json({
+            paid: "250.00",
+            penalty: waived ? "0.00" : "100.00",
+            other: "10.00",
+            kept: waived ? "10.00" : "110.00",
+            to_return: waived ? "240.00" : "140.00",
+            left_to_pay: "0.00",
+          });
+        },
+      },
+      ["reservations.price"],
+    );
+    await user.click(await screen.findByRole("button", { name: "Анулирай" }));
+    const dialog = await screen.findByRole("dialog");
+    const box = await within(dialog).findByRole("region", { name: "Сметка при отказ" });
+    expect(within(box).getByText("За връщане на клиента")).toBeVisible();
+    expect(within(box).getByText(/^140,00/)).toBeVisible();
+    await user.click(within(dialog).getByRole("button", { name: "Опрости всичко" }));
+    expect(await within(box).findByText(/^240,00/)).toBeVisible();
+    await user.type(within(dialog).getByRole("textbox", { name: /Причина за друга неустойка/ }), "Болен");
+    await user.click(within(dialog).getByRole("button", { name: "Анулирай" }));
+    await waitFor(() =>
+      expect(bodies(requests, "POST", `${ONE}cancel/`)).toEqual([
+        { reason: "", penalties: [{ reserved_room: ROOM, amount: "0" }], penalty_reason: "Болен" },
+      ]),
+    );
+  });
+
+  it("asks to return the money after the cancellation", async () => {
+    const { user } = open(`/reservations/${RESERVATION}`, {
+      [`GET ${ONE}`]: () =>
+        json({ ...reservation, status: "cancelled", rooms: [{ ...room, status: "cancelled" }] }),
+    });
+    expect(await screen.findByText("За връщане на клиента")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Върни пари" }));
+    expect(await within(await screen.findByRole("dialog")).findByLabelText(/^Сума/)).toHaveValue("40.00 €");
   });
 });

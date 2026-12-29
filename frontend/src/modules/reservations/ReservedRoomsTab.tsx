@@ -247,6 +247,7 @@ export function ReservedRoomsTab({ reservation }: { reservation: Reservation }) 
       )}
       {dialog?.type === "cancel" && (
         <CancelForm
+          reservationId={reservation.id}
           message={t("reservations.cancelRoomMessage", { name: dialog.room.room_type_name })}
           rooms={[penaltyRoom(dialog.room, dialog.room.cancellation_penalty)]}
           onSubmit={(values) => cancelRoom(dialog.room.id, values)}
@@ -255,6 +256,7 @@ export function ReservedRoomsTab({ reservation }: { reservation: Reservation }) 
       )}
       {dialog?.type === "noShow" && (
         <CancelForm
+          reservationId={reservation.id}
           title={t("reservations.markNoShow")}
           message={t("reservations.noShowMessage", { name: dialog.room.room_type_name })}
           withReason={false}
