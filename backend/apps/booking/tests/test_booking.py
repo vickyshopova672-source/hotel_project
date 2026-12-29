@@ -13,7 +13,7 @@ from apps.parties.models import Client
 from apps.pricing.models import RatePlan
 from apps.reservations.models import Reservation, ReservedRoom
 from apps.reservations.tests.conftest import book, double, maria, plan, rooms  # noqa: F401
-from apps.reservations.tests.helpers import API, code, day, errors, patch, post, price_list
+from apps.reservations.tests.helpers import API, code, day, errors, patch, post, price_list, set_policy
 from apps.rooms.models import RoomType
 
 pytestmark = pytest.mark.django_db
@@ -120,10 +120,51 @@ def test_a_request_waits_for_the_reception(visitor, boss, offer, django_capture_
     assert "Потвърдена" in mail.outbox[2].subject and mail.outbox[2].to == ["elena@example.com"]
 
 
+def test_the_guest_is_told_the_conditions(
+    boss,
+    visitor,
+    offer,
+    plan,  # noqa: F811
+    django_capture_on_commit_callbacks,
+):
+    set_policy(
+        plan,
+        prepay_kind="nights",
+        prepay_value=1,
+        prepay_days_before=7,
+        release_unpaid=True,
+        steps=[{"days": 7, "kind": "nights", "value": 1}],
+    )
+    with django_capture_on_commit_callbacks(execute=True):
+        post(visitor, f"{PAGE}/requests", wanted(offer))
+    reservation = Reservation.objects.get()
+    with django_capture_on_commit_callbacks(execute=True):
+        assert post(boss, f"reservations/{reservation.public_id}/confirm").status_code == 200
+    received, _to_hotel, confirmed = (message.body for message in mail.outbox)
+    due = ".".join(reversed(day(3).split("-")))
+    for body in (received, confirmed):
+        assert f"Платете 100 € до {due}, иначе резервацията изгаря." in body
+        assert f"Безплатен отказ до {due}." in body
+    assert "начините да платите" in confirmed and "начините да платите" not in received
+    assert "Без предплащане" not in confirmed
+
+
+def test_who_pays_at_the_hotel_is_not_asked_to_pay_in_advance(
+    boss, visitor, offer, django_capture_on_commit_callbacks
+):
+    post(visitor, f"{PAGE}/requests", wanted(offer))
+    with django_capture_on_commit_callbacks(execute=True):
+        post(boss, f"reservations/{Reservation.objects.get().public_id}/confirm")
+    (confirmed,) = mail.outbox
+    assert "Без предплащане: плаща се на място." in confirmed.body
+    assert "начините да платите" not in confirmed.body
+
+
 def test_the_guest_is_answered_in_the_chosen_language(visitor, offer, django_capture_on_commit_callbacks):
     with django_capture_on_commit_callbacks(execute=True):
         visitor.post(f"{API}{PAGE}/requests/", wanted(offer), format="json", HTTP_ACCEPT_LANGUAGE="en")
     to_guest, to_hotel = mail.outbox
+    assert "Payment and cancellation:" in to_guest.body and "Free cancellation" in to_guest.body
     assert to_guest.subject.startswith("Request No. 1") and "заявка" in to_hotel.subject
     assert Client.objects.get().language == "en"
 

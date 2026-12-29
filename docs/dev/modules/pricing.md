@@ -21,6 +21,7 @@ by age group. Day x type x plan is also how channel managers work.
 * A child on a regular place gets `ChildDiscount`: a percent of the price of **one place** (room / regular places), rounded once
   to a whole euro. **A stay with children never costs less than for the adults alone**, so without an `OccupancyDiscount` for
   that many adults the child discount changes nothing. On an extra bed only `ExtraPersonCharge` counts.
+* `Offer.missing` says what somebody has to enter (a price or a charge), so that the screens can lead there.
 * **Without a discount fewer guests pay for the whole room.** The offer then has `full_price_for` and the screen says so. It is
   not an error: the discount is set per plan by the hotel.
 * `policies.py` is the only place that calculates and **explains** a `PaymentPolicy`: `describe()` in general, `conditions()`

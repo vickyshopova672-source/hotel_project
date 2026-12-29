@@ -10,6 +10,8 @@ The public page `/book/<slug>` of a hotel. The only part that works without logi
 * The visitor sends the total that they saw. If the price has changed, the request is refused.
 * Against blocking the hotel with invented requests: limits in `services.py` (nights, days ahead, unanswered requests per hotel
   and per e-mail) and per address in the settings (`booking_search`, `booking_request`).
+* The e-mails tell the same conditions as the page, by `reservations.folio`. The dates are final only in the one for the
+  confirmation: a term may be counted from that day.
 * E-mails never contain what the visitor typed: otherwise the page could be used to send foreign texts from our address.
 * A known client is matched silently by name and e-mail and is **never changed**, and the visitor is not told.
 * The request runs in `acting_as(None)`, even if an employee is logged in on the same computer.

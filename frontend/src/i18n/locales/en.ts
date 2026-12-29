@@ -735,6 +735,8 @@ const en: Messages = {
     editCharge: "Edit charge",
     extraChargesHint:
       "Paid for every guest above the regular places. Without a charge for an age group the room cannot be sold with such an extra guest.",
+    enterPrices: "Enter prices",
+    enterCharge: "Enter a charge",
     freeGuestsHint:
       "For example 1: the first extra guest of this age does not pay, the next ones do. 0 = everybody pays.",
     firstFree_one: "the first one is free",

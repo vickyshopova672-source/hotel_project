@@ -1,4 +1,3 @@
-from django.utils import timezone
 from django.utils.translation import get_language
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
@@ -17,16 +16,8 @@ from apps.pricing.api.serializers import (
     price_field,
 )
 from apps.pricing.models import RatePlan
-from apps.pricing.policies import (
-    Prepayment,
-    Terms,
-    cancellation_text,
-    conditions,
-    prepayment_text,
-    rest_text,
-)
 from apps.reservations.charges import invoiced_ids, proposed_penalty
-from apps.reservations.folio import Line, LineState
+from apps.reservations.folio import Line, LineState, deposit_text, room_conditions
 from apps.reservations.models import (
     OPEN,
     Charge,
@@ -136,12 +127,7 @@ class NewReservedRoomSerializer(serializers.ModelSerializer):
         ]
 
     def get_conditions(self, reserved: ReservedRoom) -> list[str]:
-        if reserved.status not in OPEN:
-            return []
-        terms, today = Terms.from_dict(reserved.terms), timezone.localdate()
-        if reserved.status == Status.INQUIRY:
-            return conditions(terms, reserved.night_amounts, arrival=reserved.arrival, booked_on=today)
-        return cancellation_text(terms, reserved.night_amounts, arrival=reserved.arrival, on=today)
+        return room_conditions(reserved)
 
     @extend_schema_field(price_field(allow_null=True))
     def get_cancellation_penalty(self, reserved: ReservedRoom):
@@ -325,16 +311,7 @@ class ReservationSerializer(CreateOnlyFieldsMixin, serializers.ModelSerializer):
         create_only_fields = ["property", "rooms", "confirmed"]
 
     def get_deposit_text(self, reservation: Reservation) -> str:
-        if reservation.status == Status.INQUIRY and not reservation.deposit_amount:
-            return ""  # the conditions of the rooms say what will be asked for
-        # It is given up only while it has a term: not after a payment, nor when it was taken back.
-        deposit = Prepayment(
-            reservation.deposit_amount, reservation.deposit_due, release=reservation.hold_until is not None
-        )
-        text = prepayment_text(deposit, reservation.arrival, paid=reservation.paid, on=timezone.localdate())
-        if reservation.rest_due and reservation.balance > 0:
-            return f"{text} {rest_text(reservation.rest_due)}"
-        return text
+        return deposit_text(reservation)
 
     def get_fields(self):
         fields = super().get_fields()

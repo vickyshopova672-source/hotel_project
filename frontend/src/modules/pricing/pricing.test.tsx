@@ -234,6 +234,32 @@ describe("price calculator", () => {
     });
   });
 
+  it("leads to where the missing price or charge is entered", async () => {
+    open(CALCULATOR, {
+      "POST /api/v1/price-quotes/": () =>
+        json([
+          offer({ problems: ["Няма цена."], missing: "price", missing_day: "2027-08-05" }),
+          offer({ room_type: "t2", problems: ["Няма доплащане."], missing: "charge", missing_day: null }),
+          offer({ room_type: "t3", problems: ["Гостите са повече."], missing: null, missing_day: null }),
+        ]),
+    });
+    await click("Изчисли");
+    const plan = `/hotels/${HOTEL}/rate-plans/${PLAN}`;
+    expect(await screen.findByRole("link", { name: "Въведи цени" })).toHaveAttribute(
+      "href",
+      `${plan}?tab=calendar&month=2027-08`,
+    );
+    expect(screen.getByRole("link", { name: "Въведи доплащане" })).toHaveAttribute(
+      "href",
+      `${plan}?tab=extra`,
+    );
+  });
+
+  it("opens the calendar on the asked month", async () => {
+    open(`${PLAN_PAGE}?tab=calendar&month=2028-02`);
+    expect(await screen.findByRole("heading", { name: /февруари 2028/ })).toBeInTheDocument();
+  });
+
   it("says that one guest pays for a full room and where to change it", async () => {
     open(CALCULATOR, {
       "POST /api/v1/price-quotes/": () => json([offer({ total: "100.00", full_price_for: 1 })]),

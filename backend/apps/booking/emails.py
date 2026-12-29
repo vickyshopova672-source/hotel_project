@@ -13,6 +13,7 @@ from django.utils.formats import date_format
 from django.utils.translation import get_language, override
 from django.utils.translation import gettext as _
 
+from apps.reservations.folio import deposit_text, room_conditions
 from apps.reservations.models import Reservation, Source
 
 logger = logging.getLogger(__name__)
@@ -39,10 +40,22 @@ def _stay(reservation: Reservation) -> list[str]:
     ]
 
 
+def _conditions(reservation: Reservation) -> list[str]:
+    """What the client was shown on the page, with the dates and amounts that are agreed now."""
+    rooms = list(reservation.rooms.select_related("room_type").prefetch_related("nights"))
+    lines = [deposit_text(reservation)]
+    for room in rooms:
+        name = f"{room.room_type.name_in(get_language())}: " if len(rooms) > 1 else ""
+        lines += [f"{name}{line}" for line in room_conditions(room)]
+    return list(filter(None, lines))
+
+
 def _tell_guest(reservation: Reservation, subject: str, *text: str) -> None:
     hotel = reservation.property
     contacts = filter(None, [hotel.name, hotel.address, hotel.city, hotel.phone, hotel.email])
-    _send(subject, [*text, "", *_stay(reservation), "", *contacts], reservation.client.email, hotel.email)
+    agreed = [_("Payment and cancellation:"), *_conditions(reservation)]
+    lines = [*text, "", *_stay(reservation), "", *agreed, "", *contacts]
+    _send(subject, lines, reservation.client.email, hotel.email)
 
 
 def tell_guest_received(reservation: Reservation) -> None:
@@ -74,12 +87,16 @@ def tell_guest_confirmed(reservation: Reservation) -> None:
         return
 
     def send() -> None:
+        # Read again: the one that was confirmed may still have its rooms as they were before.
+        confirmed = Reservation.objects.select_related("property", "client").get(pk=reservation.pk)
+        has_term = confirmed.deposit_due is not None and confirmed.deposit_due < confirmed.arrival
         with override(reservation.client.language):
             _tell_guest(
-                reservation,
+                confirmed,
                 _("Confirmed reservation No. %(number)s, %(hotel)s")
                 % {"number": reservation.number, "hotel": reservation.property.name},
                 _("Your reservation is confirmed. We are expecting you!"),
+                *([_("Please contact us about the ways to pay in advance.")] if has_term else []),
             )
 
     transaction.on_commit(send)

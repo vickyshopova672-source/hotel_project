@@ -1,4 +1,4 @@
-"""The account of a reservation: what the received money covers, night by night.
+"""The account of a reservation: what the received money covers, night by night, and the terms in words.
 
 Payments belong to the whole reservation and are never tied to a night. They cover the nights in
 order and then the services and penalties. Nothing here is stored, so the account can never differ
@@ -10,9 +10,19 @@ from datetime import date
 from decimal import Decimal
 
 from django.db.models import TextChoices
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from .models import DROPPED, Charge, Reservation, ReservedRoom
+from apps.pricing.policies import (
+    Prepayment,
+    Terms,
+    cancellation_text,
+    conditions,
+    prepayment_text,
+    rest_text,
+)
+
+from .models import DROPPED, OPEN, Charge, Reservation, ReservedRoom, Status
 
 
 class LineState(TextChoices):
@@ -146,3 +156,30 @@ def settlement(reservation: Reservation, penalties: dict[int, Decimal]) -> Settl
         penalty=sum(penalties.values(), Decimal(0)),
         other=reservation.total - dropped,
     )
+
+
+# --------------------------------------------------------------------------
+# In words: the same on the screens and in the e-mails
+# --------------------------------------------------------------------------
+def deposit_text(reservation: Reservation) -> str:
+    """What the client has to pay and until when."""
+    if reservation.status == Status.INQUIRY and not reservation.deposit_amount:
+        return ""  # the conditions of the rooms say what will be asked for
+    # It is given up only while it has a term: not after a payment, nor when it was taken back.
+    deposit = Prepayment(
+        reservation.deposit_amount, reservation.deposit_due, release=reservation.hold_until is not None
+    )
+    text = prepayment_text(deposit, reservation.arrival, paid=reservation.paid, on=timezone.localdate())
+    if reservation.rest_due and reservation.balance > 0:
+        return f"{text} {rest_text(reservation.rest_due)}"
+    return text
+
+
+def room_conditions(reserved: ReservedRoom) -> list[str]:
+    """What a cancellation costs; for an inquiry also when it will have to be paid."""
+    if reserved.status not in OPEN:
+        return []
+    terms, today = Terms.from_dict(reserved.terms), timezone.localdate()
+    if reserved.status == Status.INQUIRY:
+        return conditions(terms, reserved.night_amounts, arrival=reserved.arrival, booked_on=today)
+    return cancellation_text(terms, reserved.night_amounts, arrival=reserved.arrival, on=today)

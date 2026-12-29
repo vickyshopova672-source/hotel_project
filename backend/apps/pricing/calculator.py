@@ -65,6 +65,9 @@ class Offer:
     rate_plan: RatePlan
     nights: list[Night] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)
+    # What somebody has to enter, so that it can be sold: "price" from ``missing_day`` on, or "charge".
+    missing: str | None = None
+    missing_day: date | None = None
     terms: Terms = field(default_factory=Terms)
 
     @property
@@ -243,6 +246,7 @@ def _offer(room_type, rate_plan, days, party, prices, rules) -> Offer:
         return offer
     missing = [day for day in days if prices.get((rate_plan.pk, room_type.pk, day)) is None]
     if missing:
+        offer.missing, offer.missing_day = "price", missing[0]
         offer.problems.append(
             _("There is no price for %(count)s of the nights, the first one is %(day)s.")
             % {"count": len(missing), "day": date_format(missing[0], "SHORT_DATE_FORMAT")}
@@ -253,6 +257,7 @@ def _offer(room_type, rate_plan, days, party, prices, rules) -> Offer:
             price_night(day, prices[rate_plan.pk, room_type.pk, day], room_type, party, rules) for day in days
         ]
     except PriceError as error:
+        offer.missing = "charge"
         offer.problems.append(str(error))
     return offer
 

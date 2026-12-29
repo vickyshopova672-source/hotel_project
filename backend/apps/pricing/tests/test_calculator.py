@@ -234,11 +234,14 @@ def test_the_most_precise_rule_is_used(plan, double, ages):
 def test_what_cannot_be_sold_says_why(plan, double):
     assert "Гостите са повече" in offer(plan, adults=4).problems[0]
     assert "Гостите са повече" in offer(plan, adults=1, children=[1, 2, 3]).problems[0]
-    assert "Няма доплащане" in offer(plan, adults=3).problems[0]
+    assert offer(plan, adults=4).missing is None  # nothing to enter: they do not fit
+    extra = offer(plan, adults=3)
+    assert "Няма доплащане" in extra.problems[0] and extra.missing == "charge"
     set_prices(plan, date_from=MONDAY, date_to=MONDAY, weekdays=EVERY_DAY, prices={double: None})
     stopped = offer(plan, departure=date(2027, 7, 8))
     assert stopped.total is None
     assert "за 1 от нощувките" in stopped.problems[0]
+    assert (stopped.missing, stopped.missing_day) == ("price", MONDAY)
 
 
 def test_offers_are_sorted_by_price(hotel, plan, double):

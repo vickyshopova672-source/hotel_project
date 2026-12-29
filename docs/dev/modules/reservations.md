@@ -49,6 +49,7 @@ The centre of the system: reservations, room chart, guests, check-in, payments, 
 
 ## Terms and prepayment
 
+* What was agreed is told in words only by `deposit_text()` and `room_conditions()`, on the screens and in the e-mails.
 * `ReservedRoom.terms` is a **copy** of the policy from the day of booking. It is taken again only when the plan or the policy of
   the room changes, never when the policy itself is edited.
 * `policy_reason` is filled in only for an exception (another policy than that of the plan). It needs `reservations.price`.

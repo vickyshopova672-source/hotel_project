@@ -47,6 +47,9 @@ follow from the decisions are in `AGENTS.md` and in the module files.
 * **Services and penalties are never deleted**, only cancelled with a reason.
 * **An unpaid reservation is given up by the day, not by a job, and only if the hotel has chosen it.** Any received money stops it:
   a program must not decide what happens with the money of a client.
+* **The ready policies only remind and the default one asks for nothing in advance**, so that nothing changes for a hotel that has
+  not chosen.
+* **A client can pay any time and nobody takes money from a card.** The system has no connection with a bank and only notes payments.
 * **The terms are copied into the reservation**, because what the client was told must not change with the policy.
 * **The policy is apart from the rate plan and explained by the server in words**, so that it is set once and everybody understands
   it. One text for all screens cannot say different things.

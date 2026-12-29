@@ -15919,6 +15919,14 @@ components:
       required:
       - code
       - name
+    MissingEnum:
+      enum:
+      - price
+      - charge
+      type: string
+      description: |-
+        * `price` - price
+        * `charge` - charge
     ModeEnum:
       enum:
       - percent
@@ -16213,6 +16221,9 @@ components:
       required:
       - kind
       - reason
+    NullEnum:
+      enum:
+      - null
     OccupancyDiscount:
       type: object
       description: Fields in ``Meta.create_only_fields`` cannot be changed later (e.g.
@@ -16335,6 +16346,21 @@ components:
           type: array
           items:
             type: string
+        missing:
+          nullable: true
+          description: |-
+            What has to be entered in the rate plan, so that it can be sold.
+
+            * `price` - price
+            * `charge` - charge
+          oneOf:
+          - $ref: '#/components/schemas/MissingEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        missing_day:
+          type: string
+          format: date
+          nullable: true
+          description: The first night without a price.
         conditions:
           type: array
           items:
@@ -16349,6 +16375,8 @@ components:
       - amenities
       - conditions
       - full_price_for
+      - missing
+      - missing_day
       - nights
       - problems
       - rate_plan
@@ -20934,6 +20962,21 @@ components:
           type: array
           items:
             type: string
+        missing:
+          nullable: true
+          description: |-
+            What has to be entered in the rate plan, so that it can be sold.
+
+            * `price` - price
+            * `charge` - charge
+          oneOf:
+          - $ref: '#/components/schemas/MissingEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        missing_day:
+          type: string
+          format: date
+          nullable: true
+          description: The first night without a price.
         conditions:
           type: array
           items:
@@ -20952,6 +20995,8 @@ components:
       - conditions
       - free
       - full_price_for
+      - missing
+      - missing_day
       - nights
       - problems
       - rate_plan

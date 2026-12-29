@@ -21,6 +21,12 @@ export function OfferCard({ offer, hotelId, children }: OfferCardProps) {
   const { formatDate, formatMoney } = useLabels();
   const [open, setOpen] = useState(false);
 
+  const planPage = `/hotels/${hotelId}/rate-plans/${offer.rate_plan}`;
+  const whereToEnter =
+    offer.missing === "price"
+      ? `${planPage}?tab=calendar&month=${(offer.missing_day ?? "").slice(0, 7)}`
+      : `${planPage}?tab=extra`;
+
   const lineText = (line: Offer["nights"][number]["lines"][number]) => {
     if (line.kind === "discount") return t("prices.lineDiscount", { total: line.guests ?? 0 });
     if (line.kind === "extra") return t("prices.lineExtra", { name: line.age_group_name ?? "" });
@@ -61,7 +67,12 @@ export function OfferCard({ offer, hotelId, children }: OfferCardProps) {
       )}
       {offer.problems.map((problem) => (
         <Text key={problem} size="sm" c="orange.8" mt="xs">
-          {problem}
+          {problem}{" "}
+          {canSetPrices && offer.missing && (
+            <Anchor component={Link} target="_blank" to={whereToEnter} size="sm">
+              {t(offer.missing === "price" ? "prices.enterPrices" : "prices.enterCharge")}
+            </Anchor>
+          )}
         </Text>
       ))}
       {offer.full_price_for && (
@@ -72,7 +83,7 @@ export function OfferCard({ offer, hotelId, children }: OfferCardProps) {
               component={Link}
               // In a new tab: what is entered here stays.
               target="_blank"
-              to={`/hotels/${hotelId}/rate-plans/${offer.rate_plan}?tab=discounts`}
+              to={`${planPage}?tab=discounts`}
               size="sm"
             >
               {t("prices.setDiscount")}

@@ -274,6 +274,12 @@ class OfferSerializer(serializers.Serializer):
     total = price_field(allow_null=True)
     nights = PriceNightSerializer(many=True)
     problems = serializers.ListField(child=serializers.CharField())
+    missing = serializers.ChoiceField(
+        choices=["price", "charge"],
+        allow_null=True,
+        help_text="What has to be entered in the rate plan, so that it can be sold.",
+    )
+    missing_day = serializers.DateField(allow_null=True, help_text="The first night without a price.")
     conditions = serializers.ListField(
         child=serializers.CharField(), help_text="When it is paid and what a cancellation costs."
     )

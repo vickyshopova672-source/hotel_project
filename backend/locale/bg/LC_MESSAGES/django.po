@@ -1485,3 +1485,9 @@ msgstr "първите допълнителни гости са безплатн
 
 msgid "To be returned"
 msgstr "За връщане"
+
+msgid "Payment and cancellation:"
+msgstr "Плащане и отказ:"
+
+msgid "Please contact us about the ways to pay in advance."
+msgstr "За начините да платите предварително се свържете с нас."

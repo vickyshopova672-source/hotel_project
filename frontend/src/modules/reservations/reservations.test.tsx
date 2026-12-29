@@ -125,6 +125,20 @@ describe("new reservation", () => {
     await userEvent.click(await screen.findByRole("option", { name: "Мария Иванова · 0888" }));
   };
 
+  it("forgets the room from the chart when another hotel is chosen", async () => {
+    open(`/reservations/new?hotel=${HOTEL}&arrival=${today}&room=${NUMBER}&number=403&type=${TYPE}`, {
+      "GET /api/v1/properties/options/": () =>
+        json([
+          { id: HOTEL, name: "Хотел Море", is_active: true },
+          { id: id(99), name: "Хотел Рила", is_active: true },
+        ]),
+    });
+    expect(await screen.findByText(/стая 403/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("combobox", { name: /^Хотел/ }));
+    await userEvent.click(await screen.findByRole("option", { name: "Хотел Рила" }));
+    expect(screen.queryByText(/стая 403/)).not.toBeInTheDocument();
+  });
+
   it("reserves several rooms, but not more than the free ones", async () => {
     const requests = await start({ "POST /api/v1/reservations/": () => json(reservation, 201) });
     expect(screen.getByText("Климатик · Балкон")).toBeInTheDocument();

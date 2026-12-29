@@ -8002,6 +8002,12 @@ export interface components {
             dinner?: boolean;
         };
         /**
+         * @description * `price` - price
+         *     * `charge` - charge
+         * @enum {string}
+         */
+        MissingEnum: "price" | "charge";
+        /**
          * @description * `percent` - Percent of the room price
          *     * `amount` - Amount per night
          * @enum {string}
@@ -8132,6 +8138,8 @@ export interface components {
             kind: components["schemas"]["NoteKindEnum"];
             reason: string;
         };
+        /** @enum {unknown} */
+        NullEnum: null;
         /** @description Fields in ``Meta.create_only_fields`` cannot be changed later (e.g. the parent record). */
         OccupancyDiscount: {
             /** Format: uuid */
@@ -8193,6 +8201,18 @@ export interface components {
             total: string | null;
             nights: components["schemas"]["PriceNight"][];
             problems: string[];
+            /**
+             * @description What has to be entered in the rate plan, so that it can be sold.
+             *
+             *     * `price` - price
+             *     * `charge` - charge
+             */
+            missing: (components["schemas"]["MissingEnum"] | components["schemas"]["NullEnum"]) | null;
+            /**
+             * Format: date
+             * @description The first night without a price.
+             */
+            missing_day: string | null;
             /** @description When it is paid and what a cancellation costs. */
             conditions: string[];
             /** @description So few guests pay the price of the whole room, because the plan has no discount for them. */
@@ -10595,6 +10615,18 @@ export interface components {
             total: string | null;
             nights: components["schemas"]["PriceNight"][];
             problems: string[];
+            /**
+             * @description What has to be entered in the rate plan, so that it can be sold.
+             *
+             *     * `price` - price
+             *     * `charge` - charge
+             */
+            missing: (components["schemas"]["MissingEnum"] | components["schemas"]["NullEnum"]) | null;
+            /**
+             * Format: date
+             * @description The first night without a price.
+             */
+            missing_day: string | null;
             /** @description When it is paid and what a cancellation costs. */
             conditions: string[];
             /** @description So few guests pay the price of the whole room, because the plan has no discount for them. */

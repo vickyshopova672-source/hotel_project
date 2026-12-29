@@ -94,7 +94,7 @@ export function NewReservationPage() {
       <Title order={2}>{t("reservations.create")}</Title>
       <Paper withBorder p="md">
         <form noValidate onSubmit={form.onSubmit((values) => search.mutate(values))}>
-          {wantedRoom.number && (
+          {wantedRoom.number && hotel === params.get("hotel") && (
             <Text size="sm" mb="sm">
               {t("chart.wantedRoom", { number: wantedRoom.number })}
             </Text>

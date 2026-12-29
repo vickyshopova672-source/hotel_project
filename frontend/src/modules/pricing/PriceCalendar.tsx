@@ -3,6 +3,7 @@ import { IconCalendarDollar, IconChevronLeft, IconChevronRight } from "@tabler/i
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router";
 
 import { usePermissions } from "../../auth/permissions";
 import { useErrorMessage } from "../../i18n/useErrorMessage";
@@ -19,7 +20,11 @@ export function PriceCalendar({ planId, hotelId }: { planId: string; hotelId: st
   const { formatMoney } = useLabels();
   const canManage = usePermissions()("prices.manage");
   const { types, options, loaded } = useRoomTypes(hotelId);
-  const [month, setMonth] = useState(() => startOfMonth(new Date()));
+  // ?month=2027-01 from a search that found no price.
+  const asked = useSearchParams()[0].get("month") ?? "";
+  const [month, setMonth] = useState(() =>
+    startOfMonth(/^\d{4}-(0[1-9]|1[0-2])$/.test(asked) ? new Date(`${asked}-01T00:00`) : new Date()),
+  );
   const [editing, setEditing] = useState(false);
 
   const days = daysOfMonth(month).map((date) => ({ date, iso: toIso(date), weekday: isoWeekday(date) }));
