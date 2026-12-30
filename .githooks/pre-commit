@@ -1,0 +1,11 @@
+#!/bin/sh
+# Turned on once for every copy of the repository:  git config core.hooksPath .githooks
+# It only reminds. A commit is never stopped, not even when Python is missing.
+root=$(git rev-parse --show-toplevel) || exit 0
+for python in "$root/backend/.venv/Scripts/python.exe" "$root/backend/.venv/bin/python" python3 python; do
+  if "$python" -c "" 2>/dev/null; then
+    "$python" "$root/scripts/docs_reminder.py"
+    break
+  fi
+done
+exit 0

@@ -104,7 +104,7 @@ jobs:
         working-directory: backend
       - name: Style
         working-directory: backend
-        run: ruff check . && ruff format --check .
+        run: ruff check . ../scripts && ruff format --check . ../scripts
       - name: No forgotten migration
         working-directory: backend
         run: python manage.py makemigrations --check --dry-run

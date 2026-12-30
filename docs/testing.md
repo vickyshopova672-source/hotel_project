@@ -431,7 +431,7 @@ cd C:\Users\User\hotel_project\frontend; npm.cmd run dev
 Не пипат вашите данни: сървърните тестове ползват отделна временна база, а екранните – измислен сървър.
 Не е нужно системата да е пусната.
 
-### Сървърът – 568 теста
+### Сървърът – 573 теста
 
 Нужно е само MySQL да работи.
 
@@ -443,7 +443,7 @@ cd C:\Users\User\hotel_project\backend
 .\.venv\Scripts\python -m pytest
 ```
 
-Накрая трябва да пише `568 passed`. Само един модул:
+Накрая трябва да пише `573 passed`. Само един модул:
 
 ```powershell
 .\.venv\Scripts\python -m pytest apps\organizations

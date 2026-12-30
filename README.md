@@ -36,6 +36,12 @@ cd frontend
 npm.cmd install
 ```
 
+The reminder about the documentation before a commit, once:
+
+```powershell
+git config core.hooksPath .githooks
+```
+
 ## Start
 
 In two terminals, from this folder:

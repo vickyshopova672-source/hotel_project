@@ -38,7 +38,7 @@ cd deploy && docker compose -f compose.test.yml up -d --wait && cd ../backend
 run(){ DB_ENGINE=$1 DB_HOST=127.0.0.1 DB_PORT=$2 DB_USER=$3 DB_PASSWORD=test DB_NAME=hotel_$4 \
   .venv/Scripts/python -m pytest -q --create-db -p no:cacheprovider ${@:5} 2>&1 | tail -15; }
 A="apps/reservations apps/reports apps/esti apps/accounts apps/audit"
-B="apps/booking apps/invoicing apps/catalog apps/core apps/nomenclatures apps/organizations apps/parties apps/pricing apps/rooms"
+B="tests apps/booking apps/invoicing apps/catalog apps/core apps/nomenclatures apps/organizations apps/parties apps/pricing apps/rooms"
 run mysql 53306 root a $A & run mysql 53306 root b $B &
 run postgresql 55432 postgres a $A & run postgresql 55432 postgres b $B & wait
 cd ../deploy && docker compose -f compose.test.yml down
@@ -83,7 +83,15 @@ SQLite is only for this. It is not one of the supported databases.
 
 After a push GitHub runs `.github/workflows/tests.yml`: the server tests on both databases, the screens, style, migrations and
 whether the API types are regenerated. It works without `.env`, so a new setting needs a safe default or a value there. A red
-result is repaired before anything else. There is no commit hook yet: nothing checks before the commit but you.
+result is repaired before anything else.
+
+Before a commit `scripts/docs_reminder.py` names the modules whose code is committed without a change in `docs/dev/modules/`.
+Read it: if a rule, a reason or a trap has changed, describe it before you go on. It never stops the commit and nothing has to be
+written only to silence it. It is turned on once for every new copy of the repository (worktrees share it):
+
+```bash
+git config core.hooksPath .githooks
+```
 
 ## Shared files and conflicts
 
