@@ -28,6 +28,7 @@ npm.cmd --prefix frontend run dev
 | Screens | `npm.cmd test` | `frontend` |
 | Types and style | `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run format:check` | `frontend` |
 | Both databases | `scripts\test-all-dbs.ps1` | root |
+| The API types | `npm.cmd run api:generate`, always with the MySQL settings: SQLite gives other limits of the numbers | `frontend` |
 
 While working run the module; before finishing run everything on both databases. The full backend run is slow. In Git Bash
 this runs it in four parallel parts, in about 100 seconds:
@@ -77,7 +78,12 @@ SQLite is only for this. It is not one of the supported databases.
 4. Commit after a "yes". The first line says what changed for the user, the text says why. `.claude/` stays out:
    `git add -A -- . ':!.claude'`. Look at the list of files for secrets before you commit.
 
-There is no remote repository, no automatic test run and no commit hook yet: these checks depend on you.
+5. Push only when the owner says "качи": that is a separate yes. The repository is **public**, so everything in a commit can be read
+   by anybody, also later in the history. Before a push make sure that there are no secrets and no real people in it.
+
+After a push GitHub runs `.github/workflows/tests.yml`: the server tests on both databases, the screens, style, migrations and
+whether the API types are regenerated. It works without `.env`, so a new setting needs a safe default or a value there. A red
+result is repaired before anything else. There is no commit hook yet: nothing checks before the commit but you.
 
 ## Shared files and conflicts
 

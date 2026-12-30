@@ -77,5 +77,7 @@ follow from the decisions are in `AGENTS.md` and in the module files.
 
 * **Documentation for agents is in the repository**, in `AGENTS.md` and `docs/dev/`, because the work goes on in different chats.
   A list of all files (`docs/files.md`) was dropped: it repeated the code and went out of date.
+* **The repository is public on GitHub**, by decision of the owner. The history was searched for real passwords, keys and personal
+  data before the first push and nothing was found. There is no licence.
 * **Specs are temporary.** They live while the feature is made; lasting rules move to the module files.
 * **Technical files are in English, plans and features in Bulgarian**, because the owner reads and approves the latter.

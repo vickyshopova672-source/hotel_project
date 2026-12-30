@@ -473,6 +473,12 @@ npm.cmd test
 powershell -ExecutionPolicy Bypass -File C:\Users\User\hotel_project\scripts\test-all-dbs.ps1
 ```
 
+### Автоматично в GitHub
+
+При всяко качване GitHub сам пуска всички тестове на чист компютър. Резултатът е в
+[Actions](https://github.com/vickyshopova672-source/hotel_project/actions): зелена отметка – всичко минава, червен кръст – нещо
+се е счупило. До всеки запис в списъка има същата отметка.
+
 ### Ако тест се провали
 
 Накрая пише `FAILED` и името на теста, а над него – какво се е очаквало и какво е излязло. Копирайте този
